@@ -646,3 +646,109 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
 #preview-frame-wrap::-webkit-scrollbar-track {
   background: #f1f1f1;
 }
+/* Sobrescribe width:100% para los controles dentro de fecha compuesta */
+.fc-row input,
+.fc-row select {
+  width: auto;
+}
+
+.fc-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.fc-anio {
+  flex: 0 0 90px;
+  max-width: 90px;
+}
+
+.fc-mes {
+  flex: 1 1 120px;
+  min-width: 120px;
+}
+
+.fc-dia {
+  flex: 0 0 80px;
+  max-width: 80px;
+}
+/* Campo de captura de fechas */
+.fc-msg {
+  display: block;
+  color: var(--danger-color);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  min-height: 1em;
+}
+.fc-error .fc-anio,
+.fc-error .fc-mes,
+.fc-error .fc-dia {
+  border-color: var(--danger-color);
+}
+
+/* Línea divisoria con pico triangular decorativo */
+.tesis-seccion:not(:last-child),
+.tesis-subseccion:not(:last-child) {
+  position: relative;
+  border-bottom: none !important;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tesis-seccion:not(:last-child)::after,
+.tesis-subseccion:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><path d='M0 7 L95 7 L100 13 L105 7 L200 7' fill='none' stroke='%23666' stroke-width='1.5' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* Dropdowns (reutilizable para tesis y otros módulos) */
+.dd-container {
+  background: var(--card-bg, #2a2a2a);
+  border: 1px solid var(--border-color, #444);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.dd-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  background-color: var(--card-bg, #2a2a2a);
+  color: var(--text-primary, #e0e0e0);
+  border-bottom: 1px solid var(--border-color, #444);
+  transition: background-color 0.2s;
+}
+
+.dd-item:last-child {
+  border-bottom: none;
+}
+
+.dd-item:hover {
+  background-color: var(--hover-bg, #3a3a3a);
+}
+
+#group-generacion.fc-error #tesis-generacion-display {
+  border-color: var(--danger-color);
+}
+
+#group-generacion.fc-error .seccion-leyenda {
+  display: block;
+  color: var(--danger-color);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+#group-generacion .seccion-leyenda {
+  display: none;
+}

@@ -157,21 +157,21 @@ module.exports = () => {
           LEFT JOIN formatos_constancia f
             ON f.tipo_constancia_id = t.id AND f.es_actual = 1
           WHERE t.estado = ?
-          ORDER BY 
+            ORDER BY 
             CASE t.clave 
-              WHEN 'CAP' THEN 1
-              WHEN 'DDT' THEN 2
-              WHEN 'DJG' THEN 3
-              WHEN 'DTA' THEN 4
-              WHEN 'DT' THEN 5
-              WHEN 'PE' THEN 6
-              WHEN 'SNP' THEN 7
-              WHEN 'EV' THEN 8
-              WHEN 'EE' THEN 9
-              WHEN 'TUT' THEN 10
-              WHEN 'JE' THEN 11
-              WHEN 'CA' THEN 12
-              WHEN 'NAB' THEN 13
+              WHEN 'EE'   THEN 1
+              WHEN 'TUT'  THEN 2
+              WHEN 'DDT'  THEN 3
+              WHEN 'DT'   THEN 4
+              WHEN 'DJG'  THEN 5
+              WHEN 'JE'   THEN 6
+              WHEN 'EV'   THEN 7
+              WHEN 'CAP'  THEN 8
+              WHEN 'DTA'  THEN 9
+              WHEN 'PE'   THEN 10
+              WHEN 'SNP'  THEN 11
+              WHEN 'CA'   THEN 12
+              WHEN 'NAB'  THEN 13
               ELSE 99
             END,
             t.nombre ASC

@@ -587,7 +587,7 @@ span.status-dot {
 
 /* Contenido Principal */
 .content-area {
-  padding: 25px;
+  padding: 10px 12px;
   overflow-y: auto;
   flex-grow: 1;
   position: relative;

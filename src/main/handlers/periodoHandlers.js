@@ -4,7 +4,7 @@ const { getDB, generarIdGlobal } = require("../database");
 
 module.exports = () => {
 
-  ipcMain.handle("obtener-periodos", async () => {
+  ipcMain.handle("listar-periodos", async () => {
     try {
       const db = getDB();
       const rows = db
@@ -114,11 +114,11 @@ module.exports = () => {
         }
 
         console.log(
-          `✅ Periodo ${id} actualizado: ${periodo.estado} → ${nuevoEstado}`,
+          `Periodo ${id} actualizado: ${periodo.estado} → ${nuevoEstado}`,
         );
         return { success: true };
       } catch (err) {
-        console.error("❌ Error actualizando periodo:", err);
+        console.error("Error actualizando periodo:", err);
         return { success: false, error: err.message };
       }
     },

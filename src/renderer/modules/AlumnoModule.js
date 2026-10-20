@@ -27,8 +27,6 @@ export class AlumnoModule {
   }
 
   async init() {
-    console.log(`📘 [${this.constructor.name}] Iniciando...`);
-
     // 1. Inyectar modal (idempotente)
     this._injectModal();
 
@@ -37,7 +35,6 @@ export class AlumnoModule {
 
     // 3. Cargar datos (lazy load)
     if (!this.data?.length) {
-      console.log(`📡 [${this.constructor.name}] Cargando datos desde IPC...`);
       await this._loadData();
     } else {
       console.log(`💾 [${this.constructor.name}] Usando datos en caché...`);
@@ -46,9 +43,6 @@ export class AlumnoModule {
     // 4. Validar tbody
     const tbody = document.getElementById(this.tbodyId);
     if (!tbody) {
-      console.error(
-        `❌ [${this.constructor.name}] tbody "${this.tbodyId}" no encontrado`,
-      );
       Toast.error("Error de inicialización: tabla no encontrada", 5000);
       return;
     }
@@ -70,9 +64,6 @@ export class AlumnoModule {
     // 6. Renderizar datos o estado vacío
     if (this.data?.length) {
       this.table.setData(this.data);
-      console.log(
-        `✅ [${this.constructor.name}] Tabla renderizada con ${this.data.length} registros`,
-      );
     } else {
       this._renderEmptyState();
       console.log(`ℹ️ [${this.constructor.name}] Sin registros para mostrar`);
@@ -115,7 +106,6 @@ export class AlumnoModule {
 
     // 10. Marcar como inicializado
     this.initialized = true;
-    console.log(`✅ [${this.constructor.name}] Inicialización completa`);
   }
 
   _injectModal() {
@@ -129,7 +119,7 @@ export class AlumnoModule {
     document.body.appendChild(template.firstElementChild);
     this.modalElement = document.getElementById("modal-alumno");
     this._modalInjected = true;
-    console.log("✅ [AlumnoModule] Modal inyectado");
+    console.log("[AlumnoModule] Modal inyectado");
   }
 
   async _waitForDOM(elementId, timeout = 2000) {
@@ -138,9 +128,6 @@ export class AlumnoModule {
       if (document.getElementById(elementId)) return true;
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    console.error(
-      `❌ [${this.constructor.name}] Timeout: "${elementId}" no encontrado`,
-    );
     return false;
   }
 
@@ -151,11 +138,11 @@ export class AlumnoModule {
         this.data = res.rows || res.data;
         return true;
       }
-      console.warn("⚠️ [AlumnoModule] Error en respuesta IPC:", res.error);
+      console.warn("[AlumnoModule] Error en respuesta IPC:", res.error);
       Toast.warning("No se pudieron cargar los alumnos", 4000);
       return false;
     } catch (error) {
-      console.error("❌ [AlumnoModule] Error cargando datos:", error);
+      console.error("[AlumnoModule] Error cargando datos:", error);
       Toast.error("Error de conexión al cargar alumnos", 5000);
       return false;
     }
@@ -222,7 +209,7 @@ export class AlumnoModule {
     const btnNuevo = document.getElementById("btn-nuevo-alumno");
     const modal = this.modalElement;
     if (!btnNuevo || !modal) {
-      console.warn("⚠️ [AlumnoModule] Elementos del modal no encontrados");
+      console.warn("[AlumnoModule] Elementos del modal no encontrados");
       return;
     }
 
@@ -377,7 +364,7 @@ export class AlumnoModule {
   }
 
   async openEditModalFromMenu(rowId) {
-    console.log("🔍 openEditModalFromMenu llamado con rowId:", rowId);
+    console.log("openEditModalFromMenu llamado con rowId:", rowId);
 
     const alumno = this.data.find(
       (a) =>
@@ -388,22 +375,17 @@ export class AlumnoModule {
     );
 
     if (!alumno) {
-      console.error("❌ Alumno no encontrado para editar:", rowId);
+      console.error("Alumno no encontrado para editar:", rowId);
       Toast.error("No se encontró el alumno para editar", 5000);
       return;
     }
 
-    console.log("✅ Alumno encontrado para editar:", alumno);
-
     if (!this.modalElement) this._injectModal();
-
     this._openModal(alumno);
-
-    console.log("✅ Modal de edición abierto para alumno:", alumno.matricula);
   }
 
   async toggleAlumnoStatus(rowId) {
-    console.log("🔍 toggleAlumnoStatus llamado con rowId:", rowId);
+    console.log("toggleAlumnoStatus llamado con rowId:", rowId);
 
     const alumno = this.data.find(
       (a) =>
@@ -414,12 +396,12 @@ export class AlumnoModule {
     );
 
     if (!alumno) {
-      console.error("❌ Alumno no encontrado para rowId:", rowId);
+      console.error("Alumno no encontrado para rowId:", rowId);
       Toast.error("No se encontró el alumno para realizar la acción", 5000);
       return;
     }
 
-    console.log("✅ Alumno encontrado:", {
+    console.log("Alumno encontrado:", {
       id: alumno.id,
       matricula: alumno.matricula,
       nombres: alumno.nombres,
@@ -447,12 +429,12 @@ export class AlumnoModule {
       mensajeConfirmacion,
     );
     if (!confirmado) {
-      console.log("⚠️ Usuario canceló la acción");
+      console.log("Usuario canceló la acción");
       return;
     }
 
     try {
-      console.log("📡 Enviando actualización a backend:", {
+      console.log("Enviando actualización a backend:", {
         id: alumno.id,
         nuevoEstado,
       });
@@ -469,14 +451,14 @@ export class AlumnoModule {
         await this._loadData();
         this.table?.setData(this.data);
       } else {
-        console.error("❌ Error del backend:", res.error);
+        console.error("Error del backend:", res.error);
         Toast.error(
           `Error: ${res.error || "No se pudo actualizar el estado"}`,
           6000,
         );
       }
     } catch (err) {
-      console.error("💥 Error de conexión:", err);
+      console.error("Error de conexión:", err);
       Toast.error("Error de conexión al actualizar estado", 6000);
     }
   }
@@ -573,7 +555,7 @@ export class AlumnoModule {
         );
       }
     } catch (error) {
-      console.error("💥 Error guardando alumno:", error);
+      console.error("Error guardando alumno:", error);
       Toast.error("Error de conexión: no se pudo guardar el alumno", 6000);
     } finally {
       if (btnSave) {
@@ -656,7 +638,7 @@ export class AlumnoModule {
 
     const alumno = this.data.find((a) => a.id == alumnoId);
     if (!alumno) {
-      console.error(`❌ Alumno no encontrado: ${alumnoId}`);
+      console.error(`Alumno no encontrado: ${alumnoId}`);
       Toast.error("No se encontró el alumno seleccionado", 4000);
       return;
     }
@@ -676,7 +658,7 @@ export class AlumnoModule {
       entityName: nombreCompleto,
       matricula: alumno.matricula,
     });
-    console.log(`✅ [AlumnoModule] Modal abierto para: ${nombreCompleto}`);
+    console.log(`[AlumnoModule] Modal abierto para: ${nombreCompleto}`);
   }
 
   destroy() {
@@ -687,6 +669,6 @@ export class AlumnoModule {
     this.modalElement = null;
     this._modalInjected = false;
     this.table = null;
-    console.log("🧹 [AlumnoModule] Recursos liberados");
+    console.log("[AlumnoModule] Recursos liberados");
   }
 }

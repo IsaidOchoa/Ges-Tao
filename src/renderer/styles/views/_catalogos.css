@@ -605,7 +605,7 @@
   opacity: 1;
 }
 
-/* Contenedor de pestañas con scroll suave */
+/* Contenedor de pestañas con scroll */
 .tabs-container {
   display: flex;
   gap: 4px;
@@ -623,7 +623,7 @@
   display: none;
 }
 
-/* Botones de pestaña (manteniendo estilos existentes) */
+/* Botones de pestaña */
 .tab-btn {
   flex-shrink: 0;
   background: transparent;
@@ -657,21 +657,21 @@
   animation: slideHint 0.6s ease-in-out;
 }
 
-.table-tesis { min-width: 2100px; }        /* fuerza scroll horizontal */
+.table-tesis { min-width: 2100px; }
 .catalog-table-wrapper { overflow-x: auto; }
 
-/* ===== Modal de Tesis: ancho, 2 columnas, sin corte ===== */
+/* ===== Modal de Tesis: ===== */
 #modal-tesis .modal-content {
   width: 980px;
   max-width: 95vw;
-  max-height: 88vh;          /* nunca excede la ventana */
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
 }
 
 #modal-tesis .modal-body {
-  overflow-y: auto;          /* scroll interno si aún falta espacio */
-  padding: 1rem 1.5rem;
+  overflow-y: auto;
+  padding: 0px 10px;
 }
 
 .tesis-form-grid {
@@ -710,4 +710,48 @@
   letter-spacing: 0.5px;
   border-style: dashed;
   cursor: not-allowed;
+}
+
+.seccion-bloqueada {
+  opacity: 0.4;
+}
+
+/* ===== Modal de tesis: secciones y sub-secciones ===== */
+
+/* Leyenda: visible solo cuando la sección está bloqueada */
+.seccion-leyenda {
+  display: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+.seccion-bloqueada .seccion-leyenda {
+  display: block;
+}
+
+/* Línea divisoria al final de cada sección (columna izquierda) */
+.tesis-seccion {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.tesis-seccion:last-of-type {
+  border-bottom: none;
+}
+
+/* Sub-secciones de la columna derecha (Dirección, Jurado) */
+.tesis-subseccion {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.tesis-subseccion:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+/* Ajuste de padding del modal (ajusta el valor al de tus otros modales si difiere) */
+.modal-tesis .modal-body {
+  padding: 1rem 1.25rem;
 }

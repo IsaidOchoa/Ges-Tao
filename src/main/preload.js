@@ -106,7 +106,7 @@ try {
       ipcRenderer.invoke("actualizar-estado-ee", data),
 
     listarPeriodos: () => {
-      return ipcRenderer.invoke("obtener-periodos");
+      return ipcRenderer.invoke("listar-periodos");
     },
 
     actualizarEstadoPeriodo: (data) =>

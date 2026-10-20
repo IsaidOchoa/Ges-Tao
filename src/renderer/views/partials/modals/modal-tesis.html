@@ -7,87 +7,225 @@
 
     <div class="modal-body">
       <form id="form-tesis">
-        <input type="hidden" id="tesis-id">
+        <input type="hidden" id="tesis-id" />
 
         <div class="tesis-form-grid">
           <!-- COLUMNA IZQUIERDA: datos del acta -->
           <div class="tesis-col">
+            <!-- Fila de control: folio + estado (fuera de secciones) -->
             <div class="form-row">
               <div class="form-group">
                 <label>Folio</label>
-                <input id="tesis-folio" class="form-control input-readonly-compact" readonly placeholder="Se asigna al guardar">
+                <input
+                  id="tesis-folio"
+                  class="form-control input-readonly-compact"
+                  readonly
+                  placeholder="Se asigna al guardar"
+                />
               </div>
               <div class="form-group">
-                <label>Estado <i class="fa-solid fa-circle-info field-tip" data-tip="estado" tabindex="0"></i></label>
+                <label>
+                  Estado
+                  <i
+                    class="fa-solid fa-circle-info field-tip"
+                    data-tip="estado"
+                    tabindex="0"
+                  ></i>
+                </label>
                 <select id="tesis-estado" class="form-control">
+                  <option value="en_curso">En curso</option>
+                  <option value="en_defensa">Lista para defensa</option>
                   <option value="aprobada">Aprobada</option>
                   <option value="cancelada">Cancelada</option>
                 </select>
               </div>
             </div>
 
-            <h4 class="tesis-col-title">Datos del examen</h4>
-            <div class="form-row">
+            <!-- SECCIÓN BASE -->
+            <h4 class="tesis-col-title">Datos del alumno y del trabajo</h4>
+            <div data-seccion="base" class="tesis-seccion">
+              <small class="seccion-leyenda"
+                >Acta cancelada: edición deshabilitada.</small
+              >
+
               <div class="form-group">
-                <label>Fecha del examen <i class="fa-solid fa-circle-info field-tip" data-tip="fecha-examen" tabindex="0"></i></label>
-                <input type="date" id="tesis-fecha" class="form-control">
+                <label>Alumno *</label>
+                <select id="tesis-alumno" class="form-control"></select>
               </div>
+
+              <!-- Generación (automática, derivada del alumno) -->
+              <div class="form-group" id="group-generacion">
+                <label>Generación</label>
+                <div
+                  style="display: flex; gap: 0.5rem; align-items: flex-start"
+                >
+                  <input
+                    type="text"
+                    id="tesis-generacion-display"
+                    class="form-control input-readonly-compact"
+                    readonly
+                    placeholder="Se carga automáticamente al seleccionar un alumno"
+                    style="flex: 1"
+                  />
+                  <button
+                    type="button"
+                    id="btn-editar-alumno-generacion"
+                    class="btn btn-secondary btn-sm"
+                    title="Gestionar relaciones del alumno (asignar generación)"
+                    style="display: none"
+                  >
+                    <i class="fa-solid fa-share-nodes"></i>
+                  </button>
+                </div>
+                <input type="hidden" id="tesis-generacion-id" />
+                <small class="seccion-leyenda" id="tesis-generacion-warning">
+                  El alumno seleccionado no tiene generación registrada.
+                  Asigne una generación al alumno para continuar.
+                </small>
+              </div>
+
+              <!-- Select de Periodo (Filtrado) -->
               <div class="form-group">
-                <label>Hora del examen <i class="fa-solid fa-circle-info field-tip" data-tip="hora-examen" tabindex="0"></i></label>
-                <input type="time" id="tesis-hora" class="form-control">
+                <label>
+                  Periodo de inicio *
+                  <i
+                    class="fa-solid fa-circle-info field-tip"
+                    data-tip="periodo-inicio"
+                    tabindex="0"
+                  ></i>
+                </label>
+                <select id="tesis-periodo-inicio" class="form-control" disabled>
+                  <option value="">Seleccione una generación primero...</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Modalidad</label>
+                  <input
+                    id="tesis-modalidad"
+                    class="form-control"
+                    value="tesis"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Título del trabajo</label>
+                <textarea
+                  id="tesis-titulo"
+                  class="form-control"
+                  rows="3"
+                ></textarea>
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Alumno *</label>
-              <select id="tesis-alumno" class="form-control"></select>
-            </div>
+            <!-- SECCIÓN EXAMEN -->
+            <h4 class="tesis-col-title" data-seccion="examen">
+              Datos del examen
+            </h4>
+            <div data-seccion="examen" class="tesis-seccion">
+              <small class="seccion-leyenda">
+                Se habilita al pasar a 'Lista para defensa'. El resultado se
+                exige al aprobar.
+              </small>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label>Modalidad</label>
-                <input id="tesis-modalidad" class="form-control" value="tesis">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>
+                    Fecha del examen
+                    <i
+                      class="fa-solid fa-circle-info field-tip"
+                      data-tip="fecha-examen"
+                      tabindex="0"
+                    ></i>
+                  </label>
+                  <div
+                    class="fecha-compuesta"
+                    data-fecha-id="tesis-fecha"
+                  ></div>
+                </div>
+                <div class="form-group">
+                  <label>
+                    Hora del examen
+                    <i
+                      class="fa-solid fa-circle-info field-tip"
+                      data-tip="hora-examen"
+                      tabindex="0"
+                    ></i>
+                  </label>
+                  <input type="time" id="tesis-hora" class="form-control" />
+                </div>
               </div>
-              <div class="form-group">
-                <label>Resultado <i class="fa-solid fa-circle-info field-tip" data-tip="resultado" tabindex="0"></i></label>
-                <input id="tesis-resultado" class="form-control" list="lista-resultados" placeholder="Aprobado por unanimidad">
-              </div>
-            </div>
 
-            <div class="form-group">
-              <label>Título del trabajo</label>
-              <textarea id="tesis-titulo" class="form-control" rows="3"></textarea>
-            </div>
-
-            <h4 class="tesis-col-title">Dirección y generación</h4>
-            <div class="form-row">
               <div class="form-group">
-                <label>Generación * <i class="fa-solid fa-circle-info field-tip" data-tip="generacion" tabindex="0"></i></label>
-                <select id="tesis-generacion" class="form-control"></select>
-              </div>
-              <div class="form-group">
-                <label>Fecha de asignación <i class="fa-solid fa-circle-info field-tip" data-tip="fecha-asignacion" tabindex="0"></i></label>
-                <input type="date" id="tesis-fecha-asignacion" class="form-control">
+                <label>
+                  Resultado
+                  <i
+                    class="fa-solid fa-circle-info field-tip"
+                    data-tip="resultado"
+                    tabindex="0"
+                  ></i>
+                </label>
+                <input
+                  id="tesis-resultado"
+                  class="form-control"
+                  list="lista-resultados"
+                  placeholder="Aprobado por unanimidad"
+                />
               </div>
             </div>
           </div>
 
-          <!-- COLUMNA DERECHA: participantes -->
+          <!-- COLUMNA DERECHA: participantes (data-seccion los pone el JS) -->
           <div class="tesis-col">
             <h4 class="tesis-col-title">Participantes</h4>
-            <div id="tesis-participantes"></div>
+
+            <div data-seccion="direccion" class="tesis-subseccion">
+              <h4 class="tesis-col-title">Dirección</h4>
+              <small class="seccion-leyenda"
+                >Acta cancelada: edición deshabilitada.</small
+              >
+              <div id="part-director"></div>
+              <div class="form-group">
+                <label>Fecha de asignación de dirección</label>
+                <div
+                  class="fecha-compuesta"
+                  data-fecha-id="tesis-fecha-asignacion"
+                ></div>
+              </div>
+            </div>
+
+            <div data-seccion="jurado" class="tesis-subseccion">
+              <h4 class="tesis-col-title">Jurado</h4>
+              <small class="seccion-leyenda"
+                >Se habilita al pasar a 'Lista para defensa'.</small
+              >
+              <div id="part-jurado"></div>
+              <div class="form-group">
+                <label>Fecha de designación del jurado</label>
+                <div
+                  class="fecha-compuesta"
+                  data-fecha-id="tesis-fecha-asignacion-jurado"
+                ></div>
+              </div>
+            </div>
           </div>
         </div>
 
         <datalist id="lista-resultados">
           <option value="Aprobado por Unanimidad"></option>
-          <option value="Aprobado por Unanimidad con mención Honorífica"></option>
+          <option
+            value="Aprobado por Unanimidad con mención Honorífica"
+          ></option>
         </datalist>
       </form>
     </div>
 
     <div class="modal-footer">
-      <button class="btn btn-secondary" id="btn-cancelar-tesis">Cancelar</button>
+      <button class="btn btn-secondary" id="btn-cancelar-tesis">
+        Cancelar
+      </button>
       <button class="btn btn-primary" id="btn-guardar-tesis">Guardar</button>
     </div>
   </div>

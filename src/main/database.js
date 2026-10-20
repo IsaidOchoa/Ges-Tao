@@ -262,6 +262,7 @@ function initSchema(db) {
     descripcion TEXT,
     requiere_ee INTEGER DEFAULT 0,
     requiere_periodo INTEGER DEFAULT 0,
+    requiere_tesis INTEGER DEFAULT 0,
     estado TEXT DEFAULT 'activo',
     version INTEGER NOT NULL DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -651,15 +652,19 @@ function initSchema(db) {
     resultado TEXT,
     generacion TEXT,
     fecha_asignacion DATE,
-    estado TEXT NOT NULL DEFAULT 'aprobada',
+    fecha_asignacion_jurado DATE,
+    periodo_inicio_id INTEGER,
+    estado TEXT NOT NULL DEFAULT 'en_curso',
     version INTEGER NOT NULL DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     deleted_at DATETIME,
-    FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
+    FOREIGN KEY (alumno_id) REFERENCES alumnos(id),
+    FOREIGN KEY (periodo_inicio_id) REFERENCES periodos(id)
   )`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_tesis_id_global ON tesis(id_global)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_tesis_alumno ON tesis(alumno_id)`);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_tesis_periodo_inicio ON tesis(periodo_inicio_id)`);
 
   //  PARTICIPANTES DE TESIS (por rol)
   db.exec(`CREATE TABLE IF NOT EXISTS tesis_participante (
@@ -1205,36 +1210,48 @@ function seedData(db) {
 
   // 5. TIPOS DE CONSTANCIA
   if (db.prepare("SELECT count(*) as c FROM tipos_constancia").get().c === 0) {
+    // Se agrega 'requiere_tesis' a la lista de columnas y valores
     const s = db.prepare(
-      "INSERT INTO tipos_constancia(id_global,clave,nombre,descripcion,requiere_ee,requiere_periodo,estado)VALUES(?,?,?,?,?,?,?)",
+      "INSERT INTO tipos_constancia(id_global, clave, nombre, descripcion, requiere_ee, requiere_periodo, requiere_tesis, estado) VALUES(?,?,?,?,?,?,?,?)",
     );
+
+    // EE: Requiere EE y Periodo
     s.run(
       generarIdGlobal(installationId),
       "EE",
       "Constancia de impartición de Experiencia Educativa",
       "Acredita impartición de materia",
-      1,
-      1,
+      1, // requiere_ee
+      1, // requiere_periodo
+      0, // requiere_tesis
       "activo",
     );
+
+    // DT: Requiere Periodo y Tesis (Dirección de trabajos recepcionales)
     s.run(
       generarIdGlobal(installationId),
       "DT",
       "Constancia de dirección/codirección de tesis/trabajo recepcional",
       "Acredita dirección de trabajos",
-      0,
-      0,
+      0, // requiere_ee
+      1, // requiere_periodo (se mantiene para filtrar por ciclo)
+      1, // requiere_tesis (NUEVO)
       "activo",
     );
+
+    // JE: Requiere Tesis (Participación como sinodal/jurado)
     s.run(
       generarIdGlobal(installationId),
       "JE",
       "Constancia participación Sinodal/jurado de examen profesional",
       "Acredita jurados de examen",
-      0,
-      1,
+      0, // requiere_ee
+      0, // requiere_periodo (ahora se basa en la fecha de la tesis)
+      1, // requiere_tesis (NUEVO)
       "activo",
     );
+
+    // SNP
     s.run(
       generarIdGlobal(installationId),
       "SNP",
@@ -1242,8 +1259,11 @@ function seedData(db) {
       "Evaluación Sistema Nacional de Posgrados",
       0,
       0,
+      0,
       "activo",
     );
+
+    // EV
     s.run(
       generarIdGlobal(installationId),
       "EV",
@@ -1251,8 +1271,11 @@ function seedData(db) {
       "Congresos, seminarios, talleres",
       0,
       1,
+      0,
       "activo",
     );
+
+    // TUT
     s.run(
       generarIdGlobal(installationId),
       "TUT",
@@ -1260,8 +1283,11 @@ function seedData(db) {
       "Función como tutor de alumnos",
       0,
       1,
+      0,
       "activo",
     );
+
+    // CAP
     s.run(
       generarIdGlobal(installationId),
       "CAP",
@@ -1269,17 +1295,23 @@ function seedData(db) {
       "Procesos de selección",
       0,
       1,
+      0,
       "activo",
     );
+
+    // DDT: Requiere Tesis (Designación de directora)
     s.run(
       generarIdGlobal(installationId),
       "DDT",
       "Constancia de designación de directora o codirectora de tesis",
       "Asignación administrativa",
-      0,
-      0,
+      0, // requiere_ee
+      0, // requiere_periodo
+      1, // requiere_tesis (NUEVO)
       "activo",
     );
+
+    // DTA
     s.run(
       generarIdGlobal(installationId),
       "DTA",
@@ -1287,17 +1319,23 @@ function seedData(db) {
       "Asignación formal",
       0,
       1,
+      0,
       "activo",
     );
+
+    // DJG: Requiere Tesis (Designación de jurado de examen de grado)
     s.run(
       generarIdGlobal(installationId),
       "DJG",
       "Constancia de designación de jurado de examen de grado",
       "Nombramiento para jurados",
-      0,
-      1,
+      0, // requiere_ee
+      0, // requiere_periodo (ahora se basa en la fecha de designación de la tesis)
+      1, // requiere_tesis (NUEVO)
       "activo",
     );
+
+    // PE
     s.run(
       generarIdGlobal(installationId),
       "PE",
@@ -1305,8 +1343,11 @@ function seedData(db) {
       "Diseño curricular",
       0,
       0,
+      0,
       "activo",
     );
+
+    // NAB
     s.run(
       generarIdGlobal(installationId),
       "NAB",
@@ -1314,8 +1355,11 @@ function seedData(db) {
       "Membresía posgrado",
       0,
       1,
+      0,
       "activo",
     );
+
+    // CA
     s.run(
       generarIdGlobal(installationId),
       "CA",
@@ -1323,6 +1367,7 @@ function seedData(db) {
       "Membresía comité",
       0,
       1,
+      0,
       "activo",
     );
   }
@@ -1428,7 +1473,7 @@ function seedData(db) {
     );
   }
 
-    // 10. FORMATOS CONSTANCIA (configuración; el HTML vive en archivos)
+  // 10. FORMATOS CONSTANCIA (configuración; el HTML vive en archivos)
   if (
     db.prepare("SELECT count(*) as c FROM formatos_constancia").get().c === 0
   ) {
@@ -1455,12 +1500,41 @@ function seedData(db) {
     };
 
     // Tipos con plantilla lista
-    const fmtEE = registrar("EE", "constancia-ee.html", "v1.0 Impartición de EE");
-    const fmtEV = registrar("EV", "constancia-eventosAcademicos.html", "v1.0 Eventos Académicos");
-    const fmtTUT = registrar("TUT", "constancia-tutoriaAcademica.html", "v1.0 Tutoría Académica");
-    const fmtDT = registrar("DT", "constancia-direccionTesis.html", "v1.0 Dirección de Tesis");
-    const fmtJE = registrar("JE", "constancia-participacionSinodal.html", "v1.0 Participación Sinodal");
-    const fmtDJG = registrar("DJG", "constancia-designacionJuradoExamenGrado.html", "v1.0 Designación Jurado");
+    const fmtEE = registrar(
+      "EE",
+      "constancia-ee.html",
+      "v1.0 Impartición de EE",
+    );
+    const fmtEV = registrar(
+      "EV",
+      "constancia-eventosAcademicos.html",
+      "v1.0 Eventos Académicos",
+    );
+    const fmtTUT = registrar(
+      "TUT",
+      "constancia-tutoriaAcademica.html",
+      "v1.0 Tutoría Académica",
+    );
+    const fmtDT = registrar(
+      "DT",
+      "constancia-direccionTesis.html",
+      "v1.0 Dirección de Tesis",
+    );
+    const fmtJE = registrar(
+      "JE",
+      "constancia-participacionSinodal.html",
+      "v1.0 Participación Sinodal",
+    );
+    const fmtDJG = registrar(
+      "DJG",
+      "constancia-designacionJuradoExamenGrado.html",
+      "v1.0 Designación Jurado",
+    );
+    const fmtDDT = registrar(
+      "DDT",
+      "constancia-designacionDirectoraTesis.html",
+      "v1.0 Designación Directora",
+    );
 
     // Los tipos restantes (CAP, DDT, DTA, SNP, PE, NAB, CA) quedan sin formato
     // hasta que se creen sus plantillas correspondientes.
@@ -1495,6 +1569,10 @@ function seedData(db) {
       }
       if (fmtDJG) {
         sf.run(generarIdGlobal(installationId), fmtDJG, firmantes[2].id, 1);
+      }
+      if (fmtDDT) {
+        sf.run(generarIdGlobal(installationId), fmtDDT, firmantes[2].id, 1); // Director de Facultad
+        sf.run(generarIdGlobal(installationId), fmtDDT, firmantes[0].id, 2); // Otro firmante si aplica
       }
     }
   }

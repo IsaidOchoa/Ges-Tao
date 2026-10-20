@@ -99,6 +99,29 @@
           </small>
         </div>
 
+        <!-- 4c. Chips de Tesis (para tipos DDT, DJG, PS) -->
+        <div class="form-group" id="group-tesis" style="display: none">
+          <label for="chips-tesis-search">Tesis asignadas</label>
+          <div class="chips-search-wrap">
+            <input
+              type="text"
+              id="chips-tesis-search"
+              class="chips-search"
+              placeholder="Buscar tesis por alumno o título..."
+              autocomplete="off"
+            />
+            <div id="chips-tesis-dropdown" class="chips-dropdown hidden"></div>
+          </div>
+          <div class="chips-container" id="chips-tesis-container"></div>
+          <div id="tesis-empty-state" class="empty-state hidden" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+            <i class="fa-solid fa-graduation-cap" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+            <p>El docente no tiene tesis asignadas para este tipo de constancia.</p>
+          </div>
+          <small class="form-help">
+            Seleccione una o más tesis para incluir en la constancia.
+          </small>
+        </div>
+
         <!-- 5. Fecha de Emisión -->
         <div class="form-group">
           <label>Fecha de Emisión</label>

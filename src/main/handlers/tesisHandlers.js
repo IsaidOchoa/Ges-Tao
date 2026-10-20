@@ -3,14 +3,16 @@ const { ipcMain } = require("electron");
 const { getDB, generarIdGlobal } = require("../database");
 
 const getInstallationId = (db) =>
-  db.prepare("SELECT installation_id FROM installation WHERE id = 1").get().installation_id;
+  db.prepare("SELECT installation_id FROM installation WHERE id = 1").get()
+    .installation_id;
 
 module.exports = () => {
-
   ipcMain.handle("obtener-lista-tesis", async () => {
     try {
       const db = getDB();
-      const rows = db.prepare(`
+      const rows = db
+        .prepare(
+          `
         SELECT t.*,
           a.nombres AS alumno_nombres,
           a.apellido_paterno AS alumno_ap,
@@ -24,10 +26,12 @@ module.exports = () => {
         LEFT JOIN alumnos a ON t.alumno_id = a.id
         WHERE t.deleted_at IS NULL
         ORDER BY t.folio DESC
-      `).all();
+      `,
+        )
+        .all();
       return { success: true, rows };
     } catch (error) {
-      console.error("❌ Error listando tesis:", error);
+      console.error("Error listando tesis:", error);
       return { success: false, error: error.message };
     }
   });
@@ -38,19 +42,25 @@ module.exports = () => {
   ipcMain.handle("obtener-detalle-tesis", async (event, { id }) => {
     try {
       const db = getDB();
-      const tesis = db.prepare("SELECT * FROM tesis WHERE id = ? AND deleted_at IS NULL").get(id);
+      const tesis = db
+        .prepare("SELECT * FROM tesis WHERE id = ? AND deleted_at IS NULL")
+        .get(id);
       if (!tesis) return { success: false, error: "Acta no encontrada" };
 
-      const participantes = db.prepare(
-        "SELECT rol, docente_id, nombre FROM tesis_participante WHERE tesis_id = ? AND deleted_at IS NULL"
-      ).all(id);
+      const participantes = db
+        .prepare(
+          "SELECT rol, docente_id, nombre FROM tesis_participante WHERE tesis_id = ? AND deleted_at IS NULL",
+        )
+        .all(id);
 
       const map = {};
-      participantes.forEach((p) => { map[p.rol] = { docente_id: p.docente_id, nombre: p.nombre }; });
+      participantes.forEach((p) => {
+        map[p.rol] = { docente_id: p.docente_id, nombre: p.nombre };
+      });
 
       return { success: true, data: { ...tesis, participantes: map } };
     } catch (error) {
-      console.error("❌ Error obteniendo detalle de tesis:", error);
+      console.error("Error obteniendo detalle de tesis:", error);
       return { success: false, error: error.message };
     }
   });
@@ -58,12 +68,14 @@ module.exports = () => {
   ipcMain.handle("obtener-alumnos-select", async () => {
     try {
       const db = getDB();
-      const rows = db.prepare(
-        "SELECT id, matricula, nombres, apellido_paterno, apellido_materno FROM alumnos WHERE estado = 'activo' ORDER BY apellido_paterno, nombres"
-      ).all();
+      const rows = db
+        .prepare(
+          "SELECT id, matricula, nombres, apellido_paterno, apellido_materno FROM alumnos WHERE estado = 'activo' ORDER BY apellido_paterno, nombres",
+        )
+        .all();
       return { success: true, data: rows };
     } catch (error) {
-      console.error("❌ Error obteniendo alumnos:", error);
+      console.error("Error obteniendo alumnos:", error);
       return { success: false, error: error.message };
     }
   });
@@ -81,20 +93,31 @@ module.exports = () => {
         let tesisId = datos.id ? parseInt(datos.id, 10) : null;
 
         if (tesisId) {
-          db.prepare(`
+          db.prepare(
+            `
             UPDATE tesis SET
               fecha = ?, hora = ?, alumno_id = ?, alumno_nombre = ?, alumno_matricula = ?,
               modalidad = ?, titulo = ?, resultado = ?, generacion = ?,
-              fecha_asignacion = ?, estado = ?,
+              fecha_asignacion = ?, fecha_asignacion_jurado = ?, estado = ?,
+              periodo_inicio_id = ?,
               updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND deleted_at IS NULL
-          `).run(
-            datos.fecha || null, datos.hora || null, datos.alumno_id,
-            datos.alumno_nombre, datos.alumno_matricula || null,
-            datos.modalidad || "tesis", datos.titulo || null,
-            datos.resultado || null, datos.generacion || null,
-            datos.fecha_asignacion || null, datos.estado || "aprobada",
-            tesisId
+          `,
+          ).run(
+            datos.fecha || null,
+            datos.hora || null,
+            datos.alumno_id,
+            datos.alumno_nombre,
+            datos.alumno_matricula || null,
+            datos.modalidad || "tesis",
+            datos.titulo || null,
+            datos.resultado || null,
+            datos.generacion || null,
+            datos.fecha_asignacion || null,
+            datos.fecha_asignacion_jurado || null,
+            datos.estado || "en_curso",
+            datos.periodo_inicio_id || null,
+            tesisId,
           );
         } else {
           // -------- INSERT con folio MAX+1 (respeta canceladas) --------
@@ -104,24 +127,33 @@ module.exports = () => {
           const stmt = db.prepare(`
             INSERT INTO tesis
               (id_global, folio, fecha, hora, alumno_id, alumno_nombre, alumno_matricula,
-               modalidad, titulo, resultado, generacion, fecha_asignacion, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               modalidad, titulo, resultado, generacion, fecha_asignacion, fecha_asignacion_jurado, estado, periodo_inicio_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `);
 
           const info = stmt.run(
-            generarIdGlobal(instId), folio,
-            datos.fecha || null, datos.hora || null,
-            datos.alumno_id, datos.alumno_nombre, datos.alumno_matricula || null,
-            datos.modalidad || "tesis", datos.titulo || null,
-            datos.resultado || null, datos.generacion || null,
-            datos.fecha_asignacion || null, datos.estado || "aprobada"
+            generarIdGlobal(instId),
+            folio,
+            datos.fecha || null,
+            datos.hora || null,
+            datos.alumno_id,
+            datos.alumno_nombre,
+            datos.alumno_matricula || null,
+            datos.modalidad || "tesis",
+            datos.titulo || null,
+            datos.resultado || null,
+            datos.generacion || null,
+            datos.fecha_asignacion || null,
+            datos.fecha_asignacion_jurado || null,
+            datos.estado || "en_curso",
+            datos.periodo_inicio_id || null, // ← VALOR AGREGADO
           );
           tesisId = info.lastInsertRowid;
         }
 
         // -------- PARTICIPANTES: soft-delete de los anteriores + insertar los nuevos --------
         db.prepare(
-          "UPDATE tesis_participante SET deleted_at = CURRENT_TIMESTAMP WHERE tesis_id = ? AND deleted_at IS NULL"
+          "UPDATE tesis_participante SET deleted_at = CURRENT_TIMESTAMP WHERE tesis_id = ? AND deleted_at IS NULL",
         ).run(tesisId);
 
         const insPart = db.prepare(`
@@ -136,16 +168,20 @@ module.exports = () => {
             tesisId,
             p.docente_id || null,
             p.nombre,
-            p.rol
+            p.rol,
           );
         });
 
-        return { success: true, id: tesisId, message: "Acta guardada correctamente" };
+        return {
+          success: true,
+          id: tesisId,
+          message: "Acta guardada correctamente",
+        };
       })();
 
       return resultado;
     } catch (error) {
-      console.error("❌ Error guardando tesis:", error.message);
+      console.error("Error guardando tesis:", error.message);
       return { success: false, error: error.message };
     }
   });
@@ -153,19 +189,54 @@ module.exports = () => {
   ipcMain.handle("actualizar-estado-tesis", (event, { id, nuevoEstado }) => {
     try {
       const db = getDB();
-      if (!["aprobada", "cancelada"].includes(nuevoEstado)) {
+      if (!["en_curso", "aprobada", "cancelada"].includes(nuevoEstado)) {
         return { success: false, error: "Estado inválido" };
       }
-      const r = db.prepare(
-        "UPDATE tesis SET estado = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL"
-      ).run(nuevoEstado, id);
-      if (r.changes === 0) return { success: false, error: "Acta no encontrada" };
+      const r = db
+        .prepare(
+          "UPDATE tesis SET estado = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL",
+        )
+        .run(nuevoEstado, id);
+      if (r.changes === 0)
+        return { success: false, error: "Acta no encontrada" };
       return { success: true };
     } catch (error) {
-      console.error("❌ Error actualizando estado de tesis:", error);
+      console.error("Error actualizando estado de tesis:", error);
       return { success: false, error: error.message };
     }
   });
 
-  console.log("✅ [tesisHandlers] Handlers de tesis registrados");
+  ipcMain.handle(
+    "obtener-tesis-direccion-docente",
+    async (event, { docente_id }) => {
+      try {
+        const db = getDB();
+
+        const rows = db
+          .prepare(
+            `
+        SELECT t.id, t.folio, t.generacion, t.fecha_asignacion, 
+               t.alumno_nombre, t.alumno_matricula, t.titulo, t.modalidad,
+               tp.rol
+        FROM tesis_participante tp
+        JOIN tesis t ON t.id = tp.tesis_id
+        WHERE tp.docente_id = ?
+          AND tp.rol = 'director'
+          AND tp.deleted_at IS NULL
+          AND t.deleted_at IS NULL
+          AND t.estado IN ('en_curso', 'en_defensa', 'aprobada')
+        ORDER BY t.fecha_asignacion DESC
+      `,
+          )
+          .all(docente_id);
+
+        return { success: true, data: rows };
+      } catch (error) {
+        console.error("❌ Error obteniendo tesis de dirección:", error);
+        return { success: false, error: error.message };
+      }
+    },
+  );
+
+  console.log("[tesisHandlers] Handlers de tesis registrados");
 };

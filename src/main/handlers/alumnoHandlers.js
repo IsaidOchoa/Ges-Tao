@@ -1,6 +1,6 @@
 // src/main/handlers/alumnoHandlers.js
 const { ipcMain } = require("electron");
-const { getDB } = require("../database");
+const { getDB, generarIdGlobal } = require("../database");
 
 module.exports = () => {
   // ==========================================
@@ -41,14 +41,23 @@ module.exports = () => {
   // ==========================================
   // GUARDAR ALUMNO (Insertar o Actualizar)
   // ==========================================
+    // ==========================================
+  // GUARDAR ALUMNO (Insertar o Actualizar)
+  // ==========================================
   ipcMain.handle("guardar-alumno", async (event, datos) => {
     console.log("[IPC] Guardando alumno:", datos.nombres);
 
     try {
       const db = getDB();
+      
+      // Obtener el installation_id para generar el id_global único
+      const installation = db.prepare("SELECT installation_id FROM installation WHERE id = 1").get();
+      const idGlobal = generarIdGlobal(installation ? installation.installation_id : "default-install");
+
       let stmt;
 
       if (datos.id) {
+        // UPDATE: No necesita id_global porque ya lo tiene
         stmt = db.prepare(`
           UPDATE alumnos SET 
             matricula = ?,
@@ -59,6 +68,7 @@ module.exports = () => {
             telefono_contacto = ?,
             programa_academico = ?,
             periodo_ingreso = ?,
+            generacion_id = ?,
             tratamiento = ?,
             articulo = ?,
             estado = ?
@@ -74,14 +84,17 @@ module.exports = () => {
           datos.telefono_contacto || "",
           datos.programa_academico || "",
           datos.periodo_ingreso || null,
+          datos.generacion_id || null,
           datos.tratamiento || "Est.",
           datos.articulo || "El",
           "activo",
           datos.id,
         );
       } else {
+        // INSERT: Ahora incluye id_global (13 columnas, 13 valores)
         stmt = db.prepare(`
           INSERT INTO alumnos (
+            id_global,
             matricula, 
             apellido_paterno, 
             apellido_materno, 
@@ -90,13 +103,15 @@ module.exports = () => {
             telefono_contacto, 
             programa_academico,
             periodo_ingreso,
+            generacion_id,
             tratamiento,
             articulo,
             estado
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         stmt.run(
+          idGlobal, // ← Valor agregado al inicio
           datos.matricula,
           datos.apellido_paterno,
           datos.apellido_materno || "",
@@ -105,6 +120,7 @@ module.exports = () => {
           datos.telefono_contacto || "",
           datos.programa_academico || "",
           datos.periodo_ingreso || null,
+          datos.generacion_id || null,
           datos.tratamiento || "Est.",
           datos.articulo || "El",
           "activo",
@@ -115,9 +131,7 @@ module.exports = () => {
     } catch (error) {
       console.error("[IPC] Error guardando alumno:", error);
 
-      if (
-        error.message.includes("UNIQUE constraint failed: alumnos.matricula")
-      ) {
+      if (error.message.includes("UNIQUE constraint failed: alumnos.matricula")) {
         return { success: false, error: "La matrícula ya existe." };
       }
 
