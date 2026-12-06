@@ -54,10 +54,13 @@ export class EmisionModule {
     this.periodosAsignadosDocente = [];
     this.periodosIncluidos = new Set();
 
-    // NUEVO: Estado para tesis
+    // Estado para selección y filtrado de tesis.
     this.tesisAsignadasDocente = [];
-    this.tesisIncluidas = new Set();
+    this.tesisSeleccionadaId = null;
+    this.filtroRolTesis = "todos";
 
+    // Permite descartar respuestas de consultas anteriores.
+    this._tesisRequestId = 0;
     this.firmanteModule = new FirmanteModule();
     this._listenersCleanup = [];
     this._previewDebounceTimer = null;
@@ -206,6 +209,83 @@ export class EmisionModule {
     this._updatePeriodosUI();
   }
 
+  async cargarPeriodosDocente() {
+    if (!this.contexto.docente) {
+      this.periodosAsignadosDocente = [];
+      return;
+    }
+
+    const resp = await window.electronAPI.obtenerPeriodosConAsignacion({
+      docenteId: Number(this.contexto.docente),
+    });
+
+    if (!resp?.success) {
+      throw new Error(
+        resp?.error || "No se pudieron recuperar los periodos del docente."
+      );
+    }
+
+    this.periodosAsignadosDocente = Array.isArray(resp.data)
+      ? resp.data
+      : [];
+  }
+
+  _configuracionTipo(clave) {
+    const configuraciones = {
+      EE: {
+        periodo: "multiple",
+        alumno: "ninguno",
+      },
+      EV: {
+        periodo: "ninguno",
+        alumno: "ninguno",
+      },
+      TUT: {
+        periodo: "ninguno",
+        alumno: "ninguno",
+      },
+      JE: {
+        periodo: "ninguno",
+        alumno: "unico",
+      },
+      DT: {
+        periodo: "unico",
+        alumno: "unico",
+        roles: ["director", "codirector"],
+      },
+      DDT: {
+        periodo: "unico",
+        alumno: "unico",
+        roles: ["director", "codirector"],
+      },
+      DJG: {
+        periodo: "unico",
+        alumno: "unico",
+        roles: ["presidente", "secretario", "vocal"],
+      },
+    };
+
+    // Primero se consulta la configuración explícita.
+    const configuracion = configuraciones[clave];
+
+    if (configuracion) {
+      return configuracion;
+    }
+
+    // Compatibilidad temporal con los tipos todavía no configurados.
+    const tipoActual = this.datosMaestros.tipos.find(
+      (t) => t.clave === clave
+    );
+
+    return {
+      periodo: tipoActual?.requiere_periodo
+        ? "unico"
+        : "ninguno",
+      alumno: "ninguno",
+    };
+  }
+
+
   _deshabilitarFormulario(deshabilitar) {
     [
       "tipo-search",
@@ -286,9 +366,11 @@ export class EmisionModule {
         return `${apellido}, ${nombre} ${codigo}`.trim();
       },
     );
-    fill("sel-ee", this.datosMaestros.ee, "Ninguna", "id", (i) =>
-      `${i.nrc || i.clave_ee || ""} - ${i.nombre || ""}`.trim(),
-    );
+    // El periodo simple se habilita únicamente al seleccionar docente.
+    const selPeriodo = document.getElementById("sel-periodo");
+    if (selPeriodo) {
+      selPeriodo.disabled = true;
+    }
   }
 
   configurarFormulario() {
@@ -344,24 +426,34 @@ export class EmisionModule {
       if (e.key === "Escape") this._cerrarTipoDropdown();
     });
 
-    bindWithCleanup("sel-programa", "change", () => this.actualizarContexto());
-    bindWithCleanup("sel-periodo", "change", () => this.actualizarContexto());
+    bindWithCleanup("sel-programa", "change", () => {
+      this.actualizarContexto();
+    });
+
+    bindWithCleanup("sel-periodo", "change", () => {
+      this.actualizarContexto();
+      void this.sincronizarDatosContexto();
+    });
 
     bindWithCleanup("sel-docente", "change", async (e) => {
       this.contexto.docente = e.target.value || null;
-      if (this.contexto.docente) {
-        await this.cargarPeriodosDocente();
-        await this.cargarTesisDocente(); // NUEVO
-        this.renderControlPeriodos();
-        if (this._tipoRequiereEE()) await this.cargarAsignacionesMulti();
-      } else {
+
+      this._limpiarDatosEspecificos();
+
+      // Cambiar de docente invalida cualquier consulta de tesis pendiente.
+      this._tesisRequestId++;
+
+      this.renderControlPeriodos();
+
+      if (!this.contexto.docente) {
         this.periodosAsignadosDocente = [];
-        this.periodosIncluidos = new Set();
-        this.tesisAsignadasDocente = []; // NUEVO
-        this.tesisIncluidas = new Set(); // NUEVO
-        this.renderControlPeriodos();
-        this.limpiarAutoCarga();
+        this.tesisAsignadasDocente = [];
+
+        this.actualizarPreview();
+        return;
       }
+
+      await this.sincronizarDatosContexto();
     });
 
     bindWithCleanup("input-fecha-emision", "change", (e) => {
@@ -482,16 +574,92 @@ export class EmisionModule {
 
   _selectTipo(id) {
     const tipo = this.datosMaestros.tipos.find(
-      (t) => String(t.id) === String(id),
+      (t) => String(t.id) === String(id)
     );
+
     if (!tipo) return;
 
+    const cambioTipo =
+      String(this.contexto.tipo) !== String(tipo.id);
+
     this.contexto.tipo = String(tipo.id);
+
     const input = document.getElementById("tipo-search");
-    if (input) input.value = this._tipoLabel(tipo);
+
+    if (input) {
+      input.value = this._tipoLabel(tipo);
+    }
+
     this._cerrarTipoDropdown();
     this._updateTipoHint(tipo);
+
+    if (cambioTipo) {
+      this._limpiarDatosEspecificos();
+    }
+
+    document
+      .getElementById("emission-controls")
+      ?.classList.remove("hidden");
+
     this.actualizarContexto();
+    void this.sincronizarDatosContexto();
+  }
+
+  async sincronizarDatosContexto() {
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
+    );
+
+    if (!tipo) return;
+
+    const config = this._configuracionTipo(tipo.clave);
+
+    // Sin docente no hay asignaciones que consultar.
+    if (!this.contexto.docente) {
+      this.renderControlPeriodos();
+      this.actualizarPreview();
+      return;
+    }
+
+    try {
+      // Solo EE necesita recuperar los periodos asignados
+      // para construir su selección múltiple.
+      if (config.periodo === "multiple") {
+        await this.cargarPeriodosDocente();
+        this.renderChips();
+        this._updatePeriodosUI();
+
+        await this.cargarAsignacionesMulti();
+      } else {
+        this.periodosAsignadosDocente = [];
+        this.periodosIncluidos = new Set();
+        this.datosAutoCargados.ee = [];
+      }
+      // Consultar tesis únicamente cuando existen docente y periodo.
+      if (config.roles && config.periodo === "unico") {
+        if (this.contexto.periodo) {
+          await this.cargarTesisDocente();
+        } else {
+          this._limpiarTesis();
+        }
+      } else {
+        this._limpiarTesis();
+      }
+
+      this.renderControlPeriodos();
+      this.actualizarPreview();
+
+    } catch (error) {
+      console.error(
+        "[EmisionModule] Error sincronizando contexto:",
+        error
+      );
+
+      Toast.error(
+        "No se pudieron actualizar los datos de la constancia.",
+        5000
+      );
+    }
   }
 
   _updateTipoHint(tipo) {
@@ -874,6 +1042,80 @@ export class EmisionModule {
     this._listenersCleanup = [];
   }
 
+  _limpiarDatosEspecificos() {
+    this.periodosIncluidos = new Set();
+    this.periodosAsignadosDocente = [];
+
+    this._limpiarTesis();
+
+    this.datosAutoCargados.ee = [];
+    this.datosAutoCargados.tesis = [];
+
+    // Limpiar selector simple de periodo.
+    const periodo = document.getElementById("sel-periodo");
+
+    if (periodo) {
+      periodo.value = "";
+    }
+
+    // Limpiar controles de periodos múltiples.
+    const chips = document.getElementById("chips-container");
+
+    if (chips) {
+      chips.innerHTML = "";
+    }
+
+    const search = document.getElementById("chips-search");
+
+    if (search) {
+      search.value = "";
+    }
+  }
+
+  _limpiarTesis() {
+    this._tesisRequestId++;
+
+    this.tesisAsignadasDocente = [];
+    this.tesisSeleccionadaId = null;
+    this.filtroRolTesis = "todos";
+    this.datosAutoCargados.tesis = [];
+
+    const search = document.getElementById("chips-tesis-search");
+    if (search) {
+      search.value = "";
+      search.disabled = true;
+    }
+
+    this.renderChipsTesis();
+    this.actualizarPreview();
+  }
+
+  _limpiarVistaPrevia() {
+    // Cancelar cualquier actualización pendiente.
+    if (this._previewDebounceTimer) {
+      clearTimeout(this._previewDebounceTimer);
+      this._previewDebounceTimer = null;
+    }
+
+    const frame = document.getElementById("preview-frame");
+    const frameWrap = document.getElementById("preview-frame-wrap");
+
+    if (frame) {
+      frame.srcdoc = "";
+      frame.classList.remove("visible");
+    }
+
+    if (frameWrap) {
+      frameWrap.classList.add("hidden");
+    }
+
+    this._setPlaceholder(
+      true,
+      "Seleccione un tipo de constancia para generar la vista previa."
+    );
+  }
+
+
   _tipoRequiereEE() {
     const t = this.datosMaestros.tipos.find(
       (x) => String(x.id) === String(this.contexto.tipo),
@@ -893,155 +1135,334 @@ export class EmisionModule {
     this.actualizarPreview();
   }
 
-  async cargarPeriodosDocente() {
-    if (!this.contexto.docente) {
-      this.periodosAsignadosDocente = [];
-      return;
-    }
-    const resp = await window.electronAPI.obtenerPeriodosConAsignacion({
-      docenteId: this.contexto.docente,
-    });
-    this.periodosAsignadosDocente = resp?.success ? resp.data : [];
-    this.periodosIncluidos = this.periodosAsignadosDocente.length
-      ? new Set([String(this.periodosAsignadosDocente[0].id)])
-      : new Set();
-  }
-
-  // ========================================================================
-  // NUEVOS MÉTODOS PARA SOPORTE DE TESIS (DDT, DJG, PS)
-  // ========================================================================
-
   async cargarTesisDocente() {
-    if (!this.contexto.docente) {
-      this.tesisAsignadasDocente = [];
+    if (!this.contexto.docente || !this.contexto.periodo) {
+      this._limpiarTesis();
       return;
     }
 
-    const t = this.datosMaestros.tipos.find(
-      (x) => String(x.id) === String(this.contexto.tipo),
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
     );
-    if (!t?.requiere_tesis) return;
+
+    const config = this._configuracionTipo(tipo?.clave);
+
+    if (!config.roles?.length) {
+      this._limpiarTesis();
+      return;
+    }
+
+    const requestId = ++this._tesisRequestId;
+
+    // Una consulta nueva invalida la selección anterior.
+    this.tesisSeleccionadaId = null;
+    this.datosAutoCargados.tesis = [];
 
     try {
-      let resp;
-      if (t.clave === "DDT") {
-        resp = await window.electronAPI.obtenerTesisDireccionDocente({
-          docente_id: parseInt(this.contexto.docente, 10),
+      const resp =
+        await window.electronAPI.obtenerParticipacionesTesisDocente({
+          docenteId: parseInt(this.contexto.docente, 10),
+          periodoId: parseInt(this.contexto.periodo, 10),
+          roles: config.roles,
         });
-      } else if (t.clave === "DJG" || t.clave === "PS") {
-        resp = await window.electronAPI.obtenerTesisJuradoDocente({
-          docente_id: parseInt(this.contexto.docente, 10),
-        });
+
+      // Descartar respuestas de contextos anteriores.
+      if (requestId !== this._tesisRequestId) return;
+
+      if (!resp?.success) {
+        throw new Error(resp?.error || "No se pudieron obtener las tesis.");
       }
 
-      if (resp?.success) {
-        this.tesisAsignadasDocente = resp.data || [];
-        this.tesisIncluidas = this.tesisAsignadasDocente.length
-          ? new Set([String(this.tesisAsignadasDocente[0].id)])
-          : new Set();
-      }
-    } catch (err) {
-      console.error("[EmisionModule] Error cargando tesis:", err);
+      this.tesisAsignadasDocente = (resp.data || []).map((t) => ({
+        ...t,
+        id: Number(t.id),
+        alumno_nombre: [
+          t.alumno_nombres,
+          t.alumno_ap,
+          t.alumno_am,
+        ]
+          .filter(Boolean)
+          .join(" "),
+        roles: (t.roles_docente || "")
+          .split(",")
+          .map((rol) => rol.trim().toLowerCase())
+          .filter(Boolean),
+      }));
+
+      this.renderChipsTesis();
+      this._actualizarTesisPayload();
+
+    } catch (error) {
+      if (requestId !== this._tesisRequestId) return;
+
+      console.error(
+        "[EmisionModule] Error cargando participaciones de tesis:",
+        error
+      );
+
+      this.tesisAsignadasDocente = [];
+      this.tesisSeleccionadaId = null;
+      this.datosAutoCargados.tesis = [];
+
+      this.renderChipsTesis();
+
+      Toast.error("No se pudieron cargar las tesis del docente.", 5000);
     }
   }
+
 
   renderChipsTesis() {
-    const box = document.getElementById("chips-tesis-container");
-    const emptyState = document.getElementById("tesis-empty-state");
+    const container = document.getElementById("chips-tesis-container");
+    const filtros = document.getElementById("tesis-role-buttons");
     const search = document.getElementById("chips-tesis-search");
 
-    if (!box || !emptyState || !search) return;
-
-    box.innerHTML = "";
-
-    // Renderizar chips seleccionados
-    [...this.tesisIncluidas].forEach((id) => {
-      const t = this.tesisAsignadasDocente.find((x) => String(x.id) === id);
-      if (!t) return;
-
-      const chip = document.createElement("span");
-      chip.className = "chip";
-      // En el chip solo mostramos el nombre del alumno para que sea compacto
-      chip.innerHTML = `${t.alumno_nombre} <button type="button" title="Quitar">&times;</button>`;
-      chip.querySelector("button").addEventListener("click", () => {
-        this.tesisIncluidas.delete(id);
-        this.renderChipsTesis();
-        this._actualizarTesisPayload();
-      });
-      box.appendChild(chip);
-    });
-
-    // Mostrar u ocultar el estado vacío y ajustar el placeholder
-    const hayDatos = this.tesisAsignadasDocente.length > 0;
-    emptyState.classList.toggle("hidden", hayDatos);
-
-    if (search) {
-      search.disabled = !hayDatos;
-      search.placeholder = hayDatos
-        ? "Buscar por nombre de alumno o título..."
-        : "El docente no tiene tesis registradas en el sistema";
-    }
-
-    this._cerrarTesisDropdown();
-  }
-
-  renderTesisDropdown(query = "") {
-    const dd = document.getElementById("chips-tesis-dropdown");
-    if (!dd) return;
-
-    const q = (query || "").toLowerCase();
-    const opciones = this.tesisAsignadasDocente.filter(
-      (t) =>
-        !this.tesisIncluidas.has(String(t.id)) &&
-        `${t.alumno_nombre} ${t.titulo}`.toLowerCase().includes(q),
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
     );
 
-    dd.innerHTML = "";
+    const config = this._configuracionTipo(tipo?.clave);
+    const roles = config.roles || [];
 
-    if (opciones.length === 0) {
-      dd.classList.add("hidden");
+    const etiquetas = {
+      director: "Director",
+      codirector: "Codirector",
+      presidente: "Presidente",
+      secretario: "Secretario",
+      vocal: "Vocal",
+    };
+
+    // Configurar los filtros disponibles según el tipo de constancia.
+    if (filtros) {
+      filtros.innerHTML = "";
+
+      const opciones = [
+        { valor: "todos", etiqueta: "Todos" },
+        ...roles.map((rol) => ({
+          valor: rol.toLowerCase(),
+          etiqueta: etiquetas[rol.toLowerCase()] || rol,
+        })),
+      ];
+
+      opciones.forEach((opcion) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "btn btn-secondary btn-sm";
+        boton.textContent = opcion.etiqueta;
+        boton.dataset.rol = opcion.valor;
+        boton.disabled = !this.contexto.docente || !this.contexto.periodo;
+
+        if (this.filtroRolTesis === opcion.valor) {
+          boton.classList.add("active");
+        }
+
+        boton.addEventListener("click", () => {
+          this.filtroRolTesis = opcion.valor;
+
+          // Si la tesis seleccionada no corresponde al nuevo filtro,
+          // se limpia la selección para evitar una selección oculta.
+          const seleccionada = this.tesisAsignadasDocente.find(
+            (t) => Number(t.id) === Number(this.tesisSeleccionadaId)
+          );
+
+          if (
+            seleccionada &&
+            opcion.valor !== "todos" &&
+            !seleccionada.roles.includes(opcion.valor)
+          ) {
+            this.tesisSeleccionadaId = null;
+            this._actualizarTesisPayload();
+          }
+
+          this.renderChipsTesis();
+          this.actualizarPreview();
+        });
+
+        filtros.appendChild(boton);
+      });
+    }
+
+    if (search) {
+      search.disabled = !this.contexto.docente || !this.contexto.periodo;
+    }
+
+    if (!container) return;
+
+    this.renderTesisDropdown(search?.value || "");
+  }
+
+
+
+
+  renderTesisDropdown(query = "") {
+    const container = document.getElementById("chips-tesis-container");
+    const emptyState = document.getElementById("tesis-empty-state");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const hayContexto = Boolean(
+      this.contexto.docente && this.contexto.periodo
+    );
+
+    if (!hayContexto) {
+      if (emptyState) {
+        emptyState.classList.remove("hidden");
+        emptyState.innerHTML = `
+        <i class="fa-solid fa-graduation-cap"></i>
+        <p>Seleccione un docente y un periodo para consultar sus trabajos recepcionales.</p>
+      `;
+      }
       return;
     }
 
-    opciones.forEach((t) => {
-      const item = document.createElement("div");
-      item.className = "dd-item";
+    const texto = String(query).trim().toLowerCase();
 
-      // Formato conciso: Alumno en negritas | Título truncado
-      const tituloCorto =
-        t.titulo.length > 60 ? t.titulo.substring(0, 60) + "..." : t.titulo;
-      item.innerHTML = `<strong>${t.alumno_nombre}</strong> <span style="color:var(--text-muted); font-size:0.9em; display:block; margin-top:2px;">${tituloCorto}</span>`;
+    const tesisFiltradas = this.tesisAsignadasDocente.filter((tesis) => {
+      const coincideRol =
+        this.filtroRolTesis === "todos" ||
+        tesis.roles.includes(this.filtroRolTesis);
 
-      item.addEventListener("mousedown", (e) => e.preventDefault());
-      item.addEventListener("click", () => {
-        this.tesisIncluidas.add(String(t.id));
-        const s = document.getElementById("chips-tesis-search");
-        if (s) s.value = "";
-        this.renderChipsTesis();
-        this._actualizarTesisPayload();
-      });
+      const coincideTexto =
+        !texto ||
+        String(tesis.alumno_nombre || "").toLowerCase().includes(texto) ||
+        String(tesis.titulo || "").toLowerCase().includes(texto);
 
-      dd.appendChild(item);
+      return coincideRol && coincideTexto;
     });
 
-    dd.classList.remove("hidden");
+    if (!tesisFiltradas.length) {
+      if (emptyState) {
+        emptyState.classList.remove("hidden");
+
+        const mensaje = this.tesisAsignadasDocente.length
+          ? "No hay trabajos recepcionales que coincidan con los filtros aplicados."
+          : "El docente no tiene trabajos recepcionales disponibles para este periodo.";
+
+        emptyState.innerHTML = `
+        <i class="fa-solid fa-graduation-cap"></i>
+        <p>${mensaje}</p>
+      `;
+      }
+      return;
+    }
+
+    if (emptyState) {
+      emptyState.classList.add("hidden");
+    }
+
+    tesisFiltradas.forEach((tesis) => {
+      const seleccionada =
+        Number(tesis.id) === Number(this.tesisSeleccionadaId);
+
+      const opcion = document.createElement("button");
+      opcion.type = "button";
+      opcion.className = "tesis-option";
+      opcion.classList.toggle("selected", seleccionada);
+      opcion.setAttribute("aria-pressed", String(seleccionada));
+
+      const rolesTexto = tesis.roles
+        .map((rol) => {
+          const etiquetas = {
+            director: "Director",
+            codirector: "Codirector",
+            presidente: "Presidente",
+            secretario: "Secretario",
+            vocal: "Vocal",
+          };
+
+          return etiquetas[rol] || rol;
+        })
+        .join(", ");
+
+      // Recortar únicamente el texto mostrado, no el dato original.
+      const tituloOriginal = String(
+        tesis.titulo || "Sin título registrado"
+      );
+
+      const tituloVisible =
+        tituloOriginal.length > 45
+          ? `${tituloOriginal.slice(0, 45)}...`
+          : tituloOriginal;
+
+      opcion.innerHTML = `
+      <span class="tesis-option-info">
+        <strong>${this._escapeHtml(tesis.alumno_nombre || "Alumno sin nombre")}</strong>
+        <span class="tesis-option-title" title="${this._escapeHtml(tituloOriginal)}">
+          ${this._escapeHtml(tituloVisible)}
+        </span>
+        <small>${this._escapeHtml(rolesTexto)}</small>
+      </span>
+
+      <span class="tesis-option-indicator">
+        <i class="${seleccionada
+          ? "fa-solid fa-circle-check"
+          : "fa-regular fa-circle"}"></i>
+      </span>
+    `;
+
+      opcion.addEventListener("click", () => {
+        this.tesisSeleccionadaId = seleccionada
+          ? null
+          : Number(tesis.id);
+
+        this._actualizarTesisPayload();
+        this.renderChipsTesis();
+        this.actualizarPreview();
+      });
+
+      container.appendChild(opcion);
+    });
   }
 
+
   _actualizarTesisPayload() {
-    const ids = [...this.tesisIncluidas].map(Number).filter(Boolean);
-    this.datosAutoCargados.tesis = this.tesisAsignadasDocente
-      .filter((t) => ids.includes(t.id))
-      .map((t) => ({
-        id: t.id,
-        alumno_nombre: t.alumno_nombre,
-        titulo: t.titulo,
-        generacion: t.generacion,
-        fecha_asignacion: t.fecha_asignacion,
-        fecha_examen: t.fecha,
-        modalidad: t.modalidad,
-        rol: t.rol,
-      }));
-    this.actualizarPreview();
+    const tesisSeleccionada = this.tesisAsignadasDocente.find(
+      (tesis) => Number(tesis.id) === Number(this.tesisSeleccionadaId)
+    );
+
+    if (!tesisSeleccionada) {
+      this.tesisSeleccionadaId = null;
+      this.datosAutoCargados.tesis = [];
+      return;
+    }
+
+    this.datosAutoCargados.tesis = [
+      {
+        ...tesisSeleccionada,
+        id: Number(tesisSeleccionada.id),
+        alumno_nombre: tesisSeleccionada.alumno_nombre || "",
+        titulo: tesisSeleccionada.titulo || "",
+        generacion: tesisSeleccionada.generacion || "",
+        fecha_asignacion: tesisSeleccionada.fecha_asignacion || null,
+        fecha_examen:
+          tesisSeleccionada.fecha_examen ||
+          tesisSeleccionada.fecha ||
+          null,
+        modalidad: tesisSeleccionada.modalidad || "",
+        rol: tesisSeleccionada.roles.join(", "),
+      },
+    ];
+  }
+
+
+  _actualizarEstadoControlesTesis() {
+    const habilitado = Boolean(
+      this.contexto.docente && this.contexto.periodo
+    );
+
+    const search = document.getElementById("chips-tesis-search");
+    if (search) {
+      search.disabled = !habilitado;
+    }
+
+    const botones = document.querySelectorAll(
+      "#tesis-role-buttons button"
+    );
+
+    botones.forEach((boton) => {
+      boton.disabled = !habilitado;
+    });
   }
 
   _cerrarTesisDropdown() {
@@ -1050,38 +1471,63 @@ export class EmisionModule {
   }
 
   renderControlPeriodos() {
-    const t = this.datosMaestros.tipos.find(
-      (x) => String(x.id) === String(this.contexto.tipo),
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
     );
 
     const gEE = document.getElementById("group-periodos-ee");
     const gSingle = document.getElementById("group-periodo-single");
     const gTesis = document.getElementById("group-tesis");
+    const selPeriodo = document.getElementById("sel-periodo");
+    const gAlumno = document.getElementById("group-alumno-single");
 
-    if (!t) return;
+    if (!tipo) {
+      gEE?.classList.add("hidden");
+      gSingle?.classList.add("hidden");
+      gTesis?.classList.add("hidden");
 
-    const requiereEE = Boolean(t?.requiere_ee);
-    const requierePeriodo = Boolean(t?.requiere_periodo);
-    const requiereTesis = Boolean(t?.requiere_tesis);
-
-    // 1. Manejo de EE (Independiente)
-    if (gEE) {
-      gEE.style.display = requiereEE ? "block" : "none";
-      if (requiereEE) this.renderChips();
-    }
-
-    // 2. Manejo de Periodo Simple (Independiente)
-    if (gSingle) {
-      gSingle.style.display = requierePeriodo ? "block" : "none";
-    }
-
-    // 3. Manejo de Tesis (Independiente)
-    if (gTesis) {
-      gTesis.style.display = requiereTesis ? "block" : "none";
-      if (requiereTesis) {
-        this.renderChipsTesis(); // Esto maneja tanto los chips como el estado vacío
+      if (selPeriodo) {
+        selPeriodo.disabled = true;
+        selPeriodo.value = "";
       }
+
+      return;
     }
+
+    const config = this._configuracionTipo(tipo.clave);
+    const hayDocente = Boolean(this.contexto.docente);
+    const esTipoTesis = Boolean(config.roles);
+
+    // Periodos múltiples: EE.
+    if (gEE) {
+      gEE.classList.toggle("hidden", config.periodo !== "multiple");
+    }
+
+    // Periodo único: DT, DDT y DJG.
+    if (gSingle) {
+      gSingle.classList.toggle("hidden", config.periodo !== "unico");
+    }
+
+    if (selPeriodo) {
+      selPeriodo.disabled =
+        config.periodo !== "unico" || !hayDocente;
+    }
+
+    if (gTesis) {
+      gTesis.classList.toggle("hidden", !esTipoTesis);
+    }
+    if (gAlumno) {
+      gAlumno.classList.toggle(
+        "hidden",
+        esTipoTesis || config.alumno !== "unico"
+      );
+    }
+
+    if (config.periodo === "multiple") {
+      this.renderChips();
+      this._updatePeriodosUI();
+    }
+    this._actualizarEstadoControlesTesis();
   }
 
   renderChips() {
@@ -1342,8 +1788,15 @@ export class EmisionModule {
       fecha,
     );
 
-    const idsEE = [...this.periodosIncluidos].map(Number).filter(Boolean);
-    const idsTesis = [...this.tesisIncluidas].map(Number).filter(Boolean);
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
+    );
+
+    const config = this._configuracionTipo(tipo?.clave);
+
+    const idsPeriodos = [...this.periodosIncluidos]
+      .map(Number)
+      .filter(Boolean);
 
     // Derivar tokens de concordancia para DDT (y otros que lo requieran)
     const esFemenino = doc?.articulo === "la";
@@ -1360,12 +1813,16 @@ export class EmisionModule {
       docente_id: this.contexto.docente
         ? parseInt(this.contexto.docente, 10)
         : null,
-      periodo_id: this._tipoRequiereEE()
-        ? idsEE[0] || null
-        : this.contexto.periodo
-          ? parseInt(this.contexto.periodo, 10)
-          : null,
-      periodo_ids: this._tipoRequiereEE() ? idsEE : [],
+      periodo_id:
+        config.periodo === "multiple"
+          ? idsPeriodos[0] || null
+          : this.contexto.periodo
+            ? parseInt(this.contexto.periodo, 10)
+            : null,
+      periodo_ids:
+        config.periodo === "multiple"
+          ? idsPeriodos
+          : [],
       ee_id: this.datosAutoCargados.ee?.[0]?.id || null,
       fecha_emision:
         document.getElementById("input-fecha-emision")?.value ||
@@ -1423,6 +1880,7 @@ export class EmisionModule {
     }
 
     this.actualizarPreview();
+    this._tesisRequestId++;
   }
 
   limpiarTodo() {
@@ -1438,12 +1896,17 @@ export class EmisionModule {
 
     this.periodosIncluidos = new Set();
     this.periodosAsignadosDocente = [];
-    this.tesisIncluidas = new Set(); // NUEVO
-    this.tesisAsignadasDocente = []; // NUEVO
+    this._limpiarTesis();
 
     this.limpiarAutoCarga();
     this._updateTipoHint(null);
     this._cerrarTipoDropdown();
+
+    document
+      .getElementById("emission-controls")
+      ?.classList.add("hidden");
+
+    this.renderControlPeriodos();
 
     this.establecerFechaDefault();
 
@@ -1496,20 +1959,36 @@ export class EmisionModule {
       const payload = this._buildPayload();
 
       if (process?.env?.NODE_ENV === "development") {
-        console.log("📤 Payload generarConstancia:", {
+        console.log("Payload generarConstancia:", {
           ...payload,
           docente_nombre: payload.docente_nombre,
           firmas: `${payload.firmas.length} firma(s)`,
         });
       }
 
-      if (this._requiereExperienciaEducativa() && !payload.ee_id) {
-        Toast.error(
-          "Este tipo de constancia requiere seleccionar una Experiencia Educativa. " +
-            "Verifique que el docente tenga asignaciones registradas.",
-          8000,
-        );
-        return;
+      const tipo = this.datosMaestros.tipos.find(
+        (t) => String(t.id) === String(this.contexto.tipo)
+      );
+
+      const config = this._configuracionTipo(tipo?.clave);
+
+      if (config.periodo === "multiple") {
+        if (!payload.periodo_ids.length) {
+          Toast.warning(
+            "Seleccione al menos un periodo para emitir esta constancia.",
+            6000
+          );
+          return;
+        }
+
+        if (!payload.ees.length) {
+          Toast.error(
+            "No se encontraron asignaciones de Experiencias Educativas " +
+            "para los periodos seleccionados. Verifique que el docente tenga asignaciones activas.",
+            7000
+          );
+          return;
+        }
       }
 
       if (!window.electronAPI?.generarConstanciaPDF) {
@@ -1523,12 +2002,6 @@ export class EmisionModule {
           `Constancia emitida exitosamente. Folio: ${resp.folio}`,
           8000,
         );
-
-        setTimeout(() => {
-          if (!document.hidden) {
-            this.limpiarTodo();
-          }
-        }, 3000);
       } else {
         const errorMsg = resp?.error || "Error desconocido del servidor";
         console.error("[EmisionModule] Error del servidor:", errorMsg);
@@ -1542,7 +2015,7 @@ export class EmisionModule {
 
       Toast.error(
         `Error de conexión o procesamiento: ${err.message}. ` +
-          "Intente nuevamente o contacte a soporte técnico.",
+        "Intente nuevamente o contacte a soporte técnico.",
         10000,
       );
     } finally {
@@ -1581,13 +2054,10 @@ export class EmisionModule {
   }
 
   destroy() {
+    this._limpiarVistaPrevia();
+
     this._limpiarListenersPrevios();
     this._limpiarToastsResiduales();
-
-    if (this._previewDebounceTimer) {
-      clearTimeout(this._previewDebounceTimer);
-      this._previewDebounceTimer = null;
-    }
 
     this.datosMaestros = {};
     this.contexto = {};
@@ -1598,4 +2068,5 @@ export class EmisionModule {
       console.log("EmisionModule destruido - recursos liberados");
     }
   }
+
 }

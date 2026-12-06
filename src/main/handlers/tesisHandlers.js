@@ -237,6 +237,135 @@ module.exports = () => {
       }
     },
   );
+  // ==========================================================
+  // PARTICIPACIONES DEL DOCENTE EN TESIS (para emisión)
+  // ==========================================================
+  ipcMain.handle(
+    "obtener-participaciones-tesis-docente",
+    async (event, { docenteId, periodoId = null, roles = [] }) => {
+      try {
+        const db = getDB();
+
+        if (!docenteId) {
+          throw new Error("Debe seleccionar un docente.");
+        }
+
+        // Evitar roles inválidos y duplicados.
+        const rolesValidos = [
+          "director",
+          "codirector",
+          "presidente",
+          "secretario",
+          "vocal",
+        ];
+
+        if (
+          !Array.isArray(roles) ||
+          roles.length === 0 ||
+          roles.some((rol) => !rolesValidos.includes(rol))
+        ) {
+          throw new Error("Debe especificar roles válidos.");
+        }
+
+        const rolesUnicos = [...new Set(roles)];
+
+        // El periodo pertenece a la tesis, no al alumno.
+        const filtros = [
+          "tp.docente_id = ?",
+          "tp.deleted_at IS NULL",
+          "t.deleted_at IS NULL",
+          "COALESCE(t.estado, '') <> 'cancelada'",
+          `tp.rol IN (${rolesUnicos.map(() => "?").join(", ")})`,
+        ];
+
+        const parametros = [docenteId, ...rolesUnicos];
+
+        if (periodoId !== null && periodoId !== undefined && periodoId !== "") {
+          filtros.push("t.periodo_inicio_id = ?");
+          parametros.push(periodoId);
+        }
+
+        const rows = db
+          .prepare(
+            `
+            SELECT
+              t.*,
+              a.nombres AS alumno_nombres,
+              a.apellido_paterno AS alumno_ap,
+              a.apellido_materno AS alumno_am,
+              a.matricula AS alumno_matricula_actual,
+              GROUP_CONCAT(DISTINCT tp.rol) AS roles_docente
+            FROM tesis_participante tp
+            INNER JOIN tesis t
+              ON t.id = tp.tesis_id
+            INNER JOIN alumnos a
+              ON a.id = t.alumno_id
+            WHERE ${filtros.join("\n AND ")}
+            GROUP BY t.id
+            ORDER BY t.fecha_asignacion DESC, t.folio DESC
+            `,
+          )
+          .all(...parametros);
+
+        return { success: true, data: rows };
+      } catch (error) {
+        console.error(
+          "Error obteniendo participaciones del docente en tesis:",
+          error,
+        );
+        return { success: false, error: error.message };
+      }
+    },
+  );
+
+  // ==========================================================
+  // PERIODOS EN LOS QUE EL DOCENTE HA PARTICIPADO EN TESIS
+  // ==========================================================
+  ipcMain.handle(
+    "obtener-periodos-tesis-docente",
+    async (event, { docenteId }) => {
+      try {
+        const db = getDB();
+
+        if (!docenteId) {
+          throw new Error("Debe seleccionar un docente.");
+        }
+
+        const rows = db
+          .prepare(
+            `
+            SELECT DISTINCT
+              p.id,
+              p.clave,
+              p.descripcion,
+              p.fecha_inicio,
+              p.fecha_fin
+            FROM tesis_participante tp
+            INNER JOIN tesis t
+              ON t.id = tp.tesis_id
+            INNER JOIN periodos p
+              ON p.id = t.periodo_inicio_id
+            WHERE tp.docente_id = ?
+              AND tp.deleted_at IS NULL
+              AND t.deleted_at IS NULL
+              AND COALESCE(t.estado, '') <> 'cancelada'
+            ORDER BY p.fecha_inicio DESC
+            `
+          )
+          .all(Number(docenteId));
+
+        return { success: true, data: rows };
+      } catch (error) {
+        console.error(
+          "Error obteniendo periodos de tesis del docente:",
+          error
+        );
+
+        return { success: false, error: error.message };
+      }
+    }
+  );
+
 
   console.log("[tesisHandlers] Handlers de tesis registrados");
 };

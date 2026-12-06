@@ -305,7 +305,7 @@ function initSchema(db) {
     docente_id INTEGER NOT NULL,
     periodo_id INTEGER,
     ee_id INTEGER,
-    programa_id INTEGER NOT NULL,
+    programa_id INTEGER,
     tipo_constancia_id INTEGER NOT NULL,
     formato_version INTEGER DEFAULT 1,
     fecha_emision DATE DEFAULT (date('now')),

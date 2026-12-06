@@ -233,7 +233,7 @@ module.exports = () => {
         },
       };
     } catch (error) {
-      console.error("❌ Error en obtener-datos-constancia:", error);
+      console.error("Error en obtener-datos-constancia:", error);
       return {
         success: false,
         error: error.message,
@@ -319,7 +319,7 @@ module.exports = () => {
 
       return resultado;
     } catch (error) {
-      console.error("❌ Error en guardar-constancia:", error.message);
+      console.error("Error en guardar-constancia:", error.message);
       return {
         success: false,
         error: error.message,
@@ -342,7 +342,7 @@ module.exports = () => {
       });
       return { success: true, html };
     } catch (error) {
-      console.error("❌ Error en previsualizar-constancia:", error);
+      console.error("Error en previsualizar-constancia:", error);
       return { success: false, error: error.message };
     }
   });
@@ -481,14 +481,14 @@ module.exports = () => {
         message: "Constancia generada y guardada exitosamente",
       };
     } catch (error) {
-      console.error("❌ Error generando PDF:", error);
+      console.error("Error generando PDF:", error);
 
       if (constanciaId) {
         try {
           db.prepare("DELETE FROM constancias WHERE id = ?").run(constanciaId);
         } catch (cleanupErr) {
           console.error(
-            "⚠️ Error limpiando registro tras fallo:",
+            "Error limpiando registro tras fallo:",
             cleanupErr.message,
           );
         }
@@ -572,7 +572,7 @@ module.exports = () => {
           },
         };
       } catch (error) {
-        console.error("❌ Error obteniendo contexto docente:", error);
+        console.error("Error obteniendo contexto docente:", error);
         return {
           success: false,
           error: error.message,
@@ -600,7 +600,7 @@ module.exports = () => {
           .all(docenteId);
         return { success: true, data: rows };
       } catch (error) {
-        console.error("❌ Error obteniendo periodos con asignación:", error);
+        console.error("Error obteniendo periodos con asignación:", error);
         return { success: false, error: error.message };
       }
     },
@@ -648,7 +648,7 @@ module.exports = () => {
 
         return { success: true, data: rows };
       } catch (error) {
-        console.error("❌ Error obteniendo asignaciones multi:", error);
+        console.error("Error obteniendo asignaciones multi:", error);
         return { success: false, error: error.message };
       }
     },

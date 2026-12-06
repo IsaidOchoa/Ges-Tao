@@ -17,128 +17,140 @@
         <div class="form-group">
           <label for="tipo-search">Tipo de Constancia *</label>
           <div class="chips-search-wrap">
-            <input
-              type="text"
-              id="tipo-search"
-              class="chips-search"
-              placeholder="Buscar tipo de constancia..."
-              autocomplete="off"
-            />
+            <input type="text" id="tipo-search" class="chips-search" placeholder="Buscar tipo de constancia..."
+              autocomplete="off" />
             <div id="tipo-dropdown" class="chips-dropdown hidden"></div>
           </div>
           <small class="form-help" id="tipo-formato-hint"></small>
         </div>
 
-        <!-- 2. Programa Institucional -->
-        <div class="form-group">
-          <label>Programa Institucional *</label>
-          <select id="sel-programa" class="form-control" required>
-            <option value="">Seleccione un programa...</option>
-          </select>
-        </div>
+        <div id="emission-controls" class="hidden">
 
-        <!-- 3. Docente (ahora SIEMPRE habilitado, no depende del periodo) -->
-        <div class="form-group">
-          <label>Docente *</label>
-          <select id="sel-docente" class="form-control" required>
-            <option value="">Seleccione un docente...</option>
-          </select>
-        </div>
-
-        <!-- 4a. Periodo simple (para tipos que requieren periodo pero NO EE) -->
-        <div class="form-group" id="group-periodo-single" style="display: none">
-          <label>Periodo Escolar *</label>
-          <select id="sel-periodo" class="form-control">
-            <option value="">Seleccione un periodo...</option>
-          </select>
-        </div>
-
-        <!-- 4b. Chips multi-periodo (para tipos que requieren EE) -->
-        <div class="form-group" id="group-periodos-ee" style="display: none">
-          <div class="label-row">
-            <label for="chips-search">Periodos incluidos *</label>
-            <button
-              type="button"
-              class="btn-icon"
-              id="btn-asignar-periodos"
-              title="Seleccione un docente para gestionar sus asignaciones"
-              disabled
-            >
-              <i class="fa-solid fa-diagram-project"></i>
-            </button>
+          <!-- 2. Programa Institucional -->
+          <div class="form-group">
+            <label>Programa Institucional *</label>
+            <select id="sel-programa" class="form-control" required>
+              <option value="">Seleccione un programa...</option>
+            </select>
           </div>
-          <div class="chips-box">
-            <!-- Buscador fijo arriba, con su dropdown -->
-            <div class="chips-search-wrap">
-              <input
-                type="text"
-                id="chips-search"
-                class="chips-search"
-                placeholder="Agregar periodo..."
-                autocomplete="off"
-              />
-              <div id="chips-dropdown" class="chips-dropdown hidden"></div>
+
+          <!-- 3. Docente (ahora SIEMPRE habilitado, no depende del periodo) -->
+          <div class="form-group">
+            <label>Docente *</label>
+            <select id="sel-docente" class="form-control" required>
+              <option value="">Seleccione un docente...</option>
+            </select>
+          </div>
+
+          <!-- 4a. Periodo simple (para tipos que requieren periodo pero NO EE) -->
+          <div class="form-group hidden" id="group-periodo-single">
+            <label>Periodo Escolar *</label>
+            <select id="sel-periodo" class="form-control">
+              <option value="">Seleccione un periodo...</option>
+            </select>
+          </div>
+
+          <!-- 4b. Chips multi-periodo (para tipos que requieren EE) -->
+          <div class="form-group hidden" id="group-periodos-ee">
+            <div class="label-row">
+              <label for="chips-search">Periodos incluidos *</label>
+              <button type="button" class="btn-icon" id="btn-asignar-periodos"
+                title="Seleccione un docente para gestionar sus asignaciones" disabled>
+                <i class="fa-solid fa-diagram-project"></i>
+              </button>
             </div>
-            <!-- Los chips se apilan aquí, debajo del buscador -->
-            <div class="chips-container" id="chips-container"></div>
+            <div class="chips-box">
+              <!-- Buscador fijo arriba, con su dropdown -->
+              <div class="chips-search-wrap">
+                <input type="text" id="chips-search" class="chips-search" placeholder="Agregar periodo..."
+                  autocomplete="off" />
+                <div id="chips-dropdown" class="chips-dropdown hidden"></div>
+              </div>
+              <!-- Los chips se apilan aquí, debajo del buscador -->
+              <div class="chips-container" id="chips-container"></div>
+            </div>
+            <div id="periodos-empty-state" class="periodos-empty hidden">
+              <i class="fa-regular fa-calendar-xmark"></i>
+              <p>El docente seleccionado no tiene periodos asignados.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-asignar-periodos-ctx">
+                <i class="fa-solid fa-diagram-project"></i> Asignar periodos a
+                este docente
+              </button>
+            </div>
+            <small class="form-help">
+              Solo se muestran periodos con asignaciones del docente.
+            </small>
           </div>
-          <div id="periodos-empty-state" class="periodos-empty hidden">
-            <i class="fa-regular fa-calendar-xmark"></i>
-            <p>El docente seleccionado no tiene periodos asignados.</p>
-            <button
-              type="button"
-              class="btn btn-secondary btn-sm"
-              id="btn-asignar-periodos-ctx"
-            >
-              <i class="fa-solid fa-diagram-project"></i> Asignar periodos a
-              este docente
+
+          <!-- Selector individual de alumno/tesis -->
+          <div class="form-group hidden" id="group-alumno-single">
+            <label for="sel-alumno-tesis">Alumno / Trabajo recepcional *</label>
+            <select id="sel-alumno-tesis" class="form-control">
+              <option value="">Seleccione un alumno...</option>
+            </select>
+          </div>
+
+
+          <!-- Selector de tesis para DT, DDT y DJG -->
+          <div class="form-group hidden" id="group-tesis">
+            <label>Trabajo recepcional *</label>
+
+            <!-- Filtros por participación -->
+            <div class="tesis-role-filters" id="tesis-role-filters">
+              <span class="form-help">Filtrar por participación:</span>
+              <div class="tesis-role-buttons" id="tesis-role-buttons">
+                <button type="button" class="btn btn-secondary btn-sm active" data-rol="todos" disabled>
+                  Todos
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-rol="director" disabled>
+                  Director
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-rol="codirector" disabled>
+                  Codirector
+                </button>
+              </div>
+            </div>
+
+            <!-- Búsqueda local por alumno o título -->
+            <div class="chips-box" id="tesis-selector">
+              <div class="chips-search-wrap">
+                <input type="text" id="chips-tesis-search" class="chips-search"
+                  placeholder="Buscar por alumno o título..." autocomplete="off" disabled />
+              </div>
+
+              <!-- Opciones disponibles; se renderizan desde JavaScript -->
+              <div class="chips-container" id="chips-tesis-container"></div>
+            </div>
+
+            <div id="tesis-empty-state" class="periodos-empty">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <p>Seleccione un docente y un periodo para consultar sus trabajos recepcionales.</p>
+            </div>
+
+            <small class="form-help">
+              Seleccione un solo trabajo recepcional. El periodo corresponde al inicio de la tesis.
+            </small>
+          </div>
+
+
+          <!-- 5. Fecha de Emisión -->
+          <div class="form-group">
+            <label>Fecha de Emisión</label>
+            <input type="date" id="input-fecha-emision" class="form-control" />
+            <small class="form-help">
+              Por defecto: hoy. Editable para constancias históricas.
+            </small>
+          </div>
+
+          <hr />
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btn-limpiar">
+              Limpiar
+            </button>
+            <button type="submit" class="btn btn-primary" id="btn-generar">
+              Emitir Constancia
             </button>
           </div>
-          <small class="form-help">
-            Solo se muestran periodos con asignaciones del docente.
-          </small>
-        </div>
-
-        <!-- 4c. Chips de Tesis (para tipos DDT, DJG, PS) -->
-        <div class="form-group" id="group-tesis" style="display: none">
-          <label for="chips-tesis-search">Tesis asignadas</label>
-          <div class="chips-search-wrap">
-            <input
-              type="text"
-              id="chips-tesis-search"
-              class="chips-search"
-              placeholder="Buscar tesis por alumno o título..."
-              autocomplete="off"
-            />
-            <div id="chips-tesis-dropdown" class="chips-dropdown hidden"></div>
-          </div>
-          <div class="chips-container" id="chips-tesis-container"></div>
-          <div id="tesis-empty-state" class="empty-state hidden" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
-            <i class="fa-solid fa-graduation-cap" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
-            <p>El docente no tiene tesis asignadas para este tipo de constancia.</p>
-          </div>
-          <small class="form-help">
-            Seleccione una o más tesis para incluir en la constancia.
-          </small>
-        </div>
-
-        <!-- 5. Fecha de Emisión -->
-        <div class="form-group">
-          <label>Fecha de Emisión</label>
-          <input type="date" id="input-fecha-emision" class="form-control" />
-          <small class="form-help">
-            Por defecto: hoy. Editable para constancias históricas.
-          </small>
-        </div>
-
-        <hr />
-        <div class="form-actions">
-          <button type="button" class="btn btn-secondary" id="btn-limpiar">
-            Limpiar
-          </button>
-          <button type="submit" class="btn btn-primary" id="btn-generar">
-            Emitir Constancia
-          </button>
         </div>
       </form>
     </div>
@@ -169,11 +181,7 @@
           <p>Seleccione un tipo de constancia para generar la vista previa.</p>
         </div>
         <div id="preview-frame-wrap">
-          <iframe
-            id="preview-frame"
-            class="preview-frame"
-            title="Vista previa de constancia"
-          ></iframe>
+          <iframe id="preview-frame" class="preview-frame" title="Vista previa de constancia"></iframe>
         </div>
       </div>
     </div>
@@ -185,11 +193,7 @@
           <i class="fa-solid fa-gear"></i>
           <span class="options-label">Opciones de Salida</span>
         </h3>
-        <button
-          id="btn-toggle-panel-derecho"
-          class="btn-icon"
-          title="Mostrar/Ocultar panel de opciones"
-        >
+        <button id="btn-toggle-panel-derecho" class="btn-icon" title="Mostrar/Ocultar panel de opciones">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
@@ -236,48 +240,17 @@
           <span class="options-label">Fondo de vista previa</span>
         </h4>
         <div class="bg-swatches" id="bg-swatches">
-          <button
-            type="button"
-            class="bg-swatch active"
-            data-bg="#ffffff"
-            title="Blanco (default)"
-            style="--swatch: #ffffff"
-          ></button>
-          <button
-            type="button"
-            class="bg-swatch"
-            data-bg="#f8f5ec"
-            title="Crema"
-            style="--swatch: #f8f5ec"
-          ></button>
-          <button
-            type="button"
-            class="bg-swatch"
-            data-bg="#f4f4f4"
-            title="Gris claro"
-            style="--swatch: #f4f4f4"
-          ></button>
-          <button
-            type="button"
-            class="bg-swatch"
-            data-bg="#d9d9d9"
-            title="Gris medio"
-            style="--swatch: #d9d9d9"
-          ></button>
-          <button
-            type="button"
-            class="bg-swatch"
-            data-bg="#bdbdbd"
-            title="Gris oscuro suave"
-            style="--swatch: #bdbdbd"
-          ></button>
-          <button
-            type="button"
-            class="bg-swatch"
-            data-bg="#9c9c9c"
-            title="Gris oscuro (límite legible)"
-            style="--swatch: #9c9c9c"
-          ></button>
+          <button type="button" class="bg-swatch active" data-bg="#ffffff" title="Blanco (default)"
+            style="--swatch: #ffffff"></button>
+          <button type="button" class="bg-swatch" data-bg="#f8f5ec" title="Crema" style="--swatch: #f8f5ec"></button>
+          <button type="button" class="bg-swatch" data-bg="#f4f4f4" title="Gris claro"
+            style="--swatch: #f4f4f4"></button>
+          <button type="button" class="bg-swatch" data-bg="#d9d9d9" title="Gris medio"
+            style="--swatch: #d9d9d9"></button>
+          <button type="button" class="bg-swatch" data-bg="#bdbdbd" title="Gris oscuro suave"
+            style="--swatch: #bdbdbd"></button>
+          <button type="button" class="bg-swatch" data-bg="#9c9c9c" title="Gris oscuro (límite legible)"
+            style="--swatch: #9c9c9c"></button>
         </div>
         <small class="form-help options-label">
           Solo afecta la vista previa; el PDF se emite en blanco.
@@ -305,10 +278,7 @@
           <div class="logo-slot-preview" id="logo-msicu-preview"></div>
           <div class="logo-slot-info">
             <span class="options-label">MSICU</span>
-            <button
-              class="btn btn-secondary btn-sm"
-              id="btn-cambiar-logo-msicu"
-            >
+            <button class="btn btn-secondary btn-sm" id="btn-cambiar-logo-msicu">
               <i class="fa-solid fa-upload"></i> Cambiar
             </button>
           </div>
@@ -347,10 +317,7 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button
-        class="btn btn-secondary"
-        onclick="cerrarModal('modal-confirmar-texto')"
-      >
+      <button class="btn btn-secondary" onclick="cerrarModal('modal-confirmar-texto')">
         Cancelar
       </button>
       <button class="btn btn-primary" id="btn-confirmar-texto">Aplicar</button>

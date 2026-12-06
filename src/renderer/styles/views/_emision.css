@@ -14,7 +14,7 @@
   transition: grid-template-columns var(--transition-speed) ease;
 }
 
-.emission-container > .card {
+.emission-container>.card {
   margin-bottom: 0;
 }
 
@@ -161,7 +161,7 @@ body[data-theme="dark"] .preview-area {
 }
 
 .emission-container.panel-colapsado .options-label,
-.emission-container.panel-colapsado .options-section > *:not(h4),
+.emission-container.panel-colapsado .options-section>*:not(h4),
 .emission-container.panel-colapsado .options-header .section-title {
   display: none;
 }
@@ -800,7 +800,8 @@ input[type="date"].form-control {
 }
 
 .preview-frame {
-  display: none;          /* oculto hasta que haya contenido */
+  display: none;
+  /* oculto hasta que haya contenido */
   margin: auto;
   flex-shrink: 0;
   border: none;
@@ -863,7 +864,7 @@ body[data-theme="dark"] .watermark {
   overflow-y: auto;
 }
 
-#content-area:has(.emission-container) > .fade-in {
+#content-area:has(.emission-container)>.fade-in {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -947,6 +948,7 @@ body[data-theme="dark"] .watermark {
 #modal-firmantes .btn-close:hover {
   background: var(--bg-light);
 }
+
 /* Modal de Firmantes */
 .firmante-form {
   display: flex;
@@ -1012,6 +1014,200 @@ body[data-theme="dark"] .watermark {
   color: var(--danger-color);
 }
 
+.tesis-role-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tesis-role-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tesis-role-buttons button {
+  border: none !important;
+  border-radius: 999px !important;
+
+  padding: 5px 13px !important;
+
+  background: var(--card-bg);
+  color: var(--text-color);
+
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: none;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+/* Hover de filtros inactivos */
+.tesis-role-buttons button:not(.active):not(:disabled):hover {
+  background: var(--border-color);
+}
+
+/* Filtro seleccionado */
+.tesis-role-buttons button.active {
+  background: #16834A !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+
+/* Hover del filtro seleccionado */
+.tesis-role-buttons button.active:not(:disabled):hover {
+  background: #116B3C !important;
+}
+
+/* Deshabilitados */
+.tesis-role-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Accesibilidad */
+.tesis-role-buttons button:focus-visible {
+  outline: 2px solid #16834A;
+  outline-offset: 3px;
+}
+
+#chips-tesis-search:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* Contenedor de resultados de tesis */
+#chips-tesis-container {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  max-height: 260px;
+  overflow-y: auto;
+
+  padding: 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+/* Scrollbar para navegadores basados en Chromium */
+#chips-tesis-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+#chips-tesis-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#chips-tesis-container::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+}
+
+/* Tarjeta de tesis */
+.tesis-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  flex-shrink: 0;
+
+  padding: 9px 11px;
+  margin: 0;
+
+  text-align: left;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: var(--card-bg);
+  color: var(--text-color);
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Hover */
+.tesis-option:hover {
+  border-color: #16834A;
+}
+
+/* Tesis seleccionada */
+.tesis-option.selected {
+  border-color: #16834A;
+  background: rgba(22, 131, 74, 0.08);
+  box-shadow: 0 0 0 1px rgba(22, 131, 74, 0.2);
+}
+
+/* Accesibilidad */
+.tesis-option:focus-visible {
+  outline: 2px solid #16834A;
+  outline-offset: 2px;
+}
+
+/* Información de la tesis */
+.tesis-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  min-width: 0;
+}
+
+/* Nombre del alumno: conserva el tamaño actual */
+.tesis-option-info strong {
+  min-width: 0;
+}
+
+/* Título: mismo tamaño y grosor que los filtros */
+.tesis-option-info .tesis-option-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+
+  overflow-wrap: anywhere;
+}
+
+/* Rol */
+.tesis-option-info small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* Indicador circular */
+.tesis-option-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: 12px;
+  flex-shrink: 0;
+
+  font-size: 19px;
+  color: var(--text-color);
+}
+
+/* Indicador seleccionado */
+.tesis-option.selected .tesis-option-indicator {
+  color: #16834A;
+}
+
+
+
 /* =======================================================
    RESPONSIVE
    ======================================================= */
@@ -1019,13 +1215,14 @@ body[data-theme="dark"] .watermark {
   .emission-container {
     grid-template-columns: 1fr 1fr;
   }
+
   .emission-options {
     grid-column: span 2;
   }
 }
 
 @media (max-width: 900px) {
-  #content-area:has(.emission-container) > .fade-in {
+  #content-area:has(.emission-container)>.fade-in {
     flex: 0 0 auto;
     min-height: 100%;
   }

@@ -291,6 +291,10 @@ try {
       ipcRenderer.invoke("actualizar-estado-tesis", d),
     obtenerAlumnosSelect: () => ipcRenderer.invoke("obtener-alumnos-select"),
     obtenerDetalleTesis: (d) => ipcRenderer.invoke("obtener-detalle-tesis", d),
+    obtenerParticipacionesTesisDocente: (params) =>
+      ipcRenderer.invoke("obtener-participaciones-tesis-docente", params),
+    obtenerPeriodosTesisDocente: (data) =>
+      ipcRenderer.invoke("obtener-periodos-tesis-docente", data),
 
     // CONFIGURACIÓN
     obtenerConfig: () => ipcRenderer.invoke("obtener-config"),
