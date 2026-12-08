@@ -3,16 +3,10 @@
        PESTAÑAS DE NAVEGACIÓN
        ========================================= -->
   <div class="tabs-wrapper" id="tabs-wrapper">
-    <!-- Flecha Izquierda -->
-    <button
-      class="tab-nav-arrow left"
-      id="tab-arrow-left"
-      title="Ver pestañas anteriores"
-    >
+    <button class="tab-nav-arrow left" id="tab-arrow-left" title="Ver pestañas anteriores">
       <i class="fa-solid fa-chevron-left"></i>
     </button>
 
-    <!-- Contenedor de Pestañas -->
     <div class="tabs-container" id="tabs-container">
       <button class="tab-btn" id="btn-tab-docentes" data-tab="tab-docentes">
         <i class="fa-solid fa-chalkboard-user"></i> Docentes
@@ -46,12 +40,7 @@
       </button>
     </div>
 
-    <!-- Flecha Derecha -->
-    <button
-      class="tab-nav-arrow right"
-      id="tab-arrow-right"
-      title="Ver más pestañas"
-    >
+    <button class="tab-nav-arrow right" id="tab-arrow-right" title="Ver más pestañas">
       <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
@@ -68,6 +57,7 @@
             Gestione la información del personal académico.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-docente">
           <i class="fa-solid fa-plus"></i> Nuevo Docente
         </button>
@@ -75,38 +65,29 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-docentes"
-          class="buscador-catalogos"
-          placeholder="Buscar docente por nombre, código o correo..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-docentes"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-docentes" class="buscador-catalogos"
+          placeholder="Buscar docente por nombre, código o correo..." />
+        <button class="btn-clear hidden" id="btn-clear-docentes" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CÓDIGO</th>
-              <th>NOMBRE</th>
-              <th>CORREO</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-docentes-body">
-            <!-- Renderizado dinámico por DocenteModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>NOMBRE</th>
+                <th>CORREO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-docentes-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-docentes" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay docentes registrados</p>
@@ -129,6 +110,7 @@
             Administre matrículas, tutores y asignaciones académicas.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-alumno">
           <i class="fa-solid fa-plus"></i> Nuevo Alumno
         </button>
@@ -136,39 +118,30 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-alumnos"
-          class="buscador-catalogos"
-          placeholder="Buscar por matrícula o nombre..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-alumnos"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-alumnos" class="buscador-catalogos"
+          placeholder="Buscar por matrícula o nombre..." />
+        <button class="btn-clear hidden" id="btn-clear-alumnos" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>MATRÍCULA</th>
-              <th>NOMBRE COMPLETO</th>
-              <th>CORREO</th>
-              <th>TUTOR</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-alumnos-body">
-            <!-- Renderizado dinámico por AlumnoModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>MATRÍCULA</th>
+                <th>NOMBRE COMPLETO</th>
+                <th>CORREO</th>
+                <th>TUTOR</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-alumnos-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-alumnos" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay alumnos registrados</p>
@@ -180,15 +153,18 @@
   </div>
 
   <!-- =========================================
-       SECCIÓN 3: EXPERIENCIAS EDUCATIVAS (EE)
+       SECCIÓN 3: EXPERIENCIAS EDUCATIVAS
        ========================================= -->
   <div id="tab-ee" class="tab-content">
     <div class="card">
       <div class="card-header-action">
         <div class="section-title-group">
           <h3 class="section-title">Experiencias Educativas</h3>
-          <p class="section-desc">Defina las materias y cursos disponibles.</p>
+          <p class="section-desc">
+            Defina las materias y cursos disponibles.
+          </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-ee">
           <i class="fa-solid fa-plus"></i> Nueva EE
         </button>
@@ -196,39 +172,29 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-ee"
-          class="buscador-catalogos"
-          placeholder="Buscar EE por nombre o clave..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-ee"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-ee" class="buscador-catalogos" placeholder="Buscar EE por nombre o clave..." />
+        <button class="btn-clear hidden" id="btn-clear-ee" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CLAVE</th>
-              <th>NOMBRE</th>
-              <th>TIPO</th>
-              <th>CRÉDITOS</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-ee-body">
-            <!-- Renderizado dinámico por EEModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CLAVE</th>
+                <th>NOMBRE</th>
+                <th>TIPO</th>
+                <th>CRÉDITOS</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-ee-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-ee" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay experiencias educativas registradas</p>
@@ -238,22 +204,19 @@
       </div>
     </div>
 
-    <!-- PANEL INFERIOR DE DETALLES (Oculto por defecto) -->
+    <!-- PANEL INFERIOR DE DETALLES DE EE -->
     <div id="panel-detalles-ee" class="ee-details-panel hidden">
       <div class="panel-header">
         <div class="panel-title-group">
           <h3 id="panel-ee-titulo">Detalles de la EE</h3>
           <span id="panel-ee-clave" class="badge badge-secondary">CLAVE</span>
         </div>
-        <button
-          class="btn btn-sm btn-secondary"
-          onclick="catalogoModuleInstance.cerrarPanelEE()"
-        >
+
+        <button class="btn btn-sm btn-secondary" onclick="catalogoModuleInstance.cerrarPanelEE()">
           <i class="fa-solid fa-times"></i> Cerrar
         </button>
       </div>
 
-      <!-- Pestañas de Navegación del Panel -->
       <div class="panel-tabs">
         <button class="panel-tab-btn active" data-target="tab-contenidos">
           <i class="fa-solid fa-book-open"></i> Contenidos Temáticos
@@ -263,19 +226,16 @@
         </button>
       </div>
 
-      <!-- Contenido Pestaña 1: Contenidos -->
       <div id="tab-contenidos" class="panel-tab-content active">
         <div class="panel-toolbar">
           <p class="text-muted small">
             Gestione los temas curriculares de esta materia.
           </p>
-          <button
-            class="btn btn-primary btn-sm"
-            onclick="alert('Función: Agregar Tema (Próximamente)')"
-          >
+          <button class="btn btn-primary btn-sm" onclick="alert('Función: Agregar Tema (Próximamente)')">
             <i class="fa-solid fa-plus"></i> Agregar Tema
           </button>
         </div>
+
         <div class="panel-list-container" id="lista-contenidos-ee">
           <div class="empty-state">
             Seleccione una EE para ver sus contenidos.
@@ -283,19 +243,16 @@
         </div>
       </div>
 
-      <!-- Contenido Pestaña 2: Docentes -->
       <div id="tab-docentes-ee" class="panel-tab-content">
         <div class="panel-toolbar">
           <p class="text-muted small">
             Asigne docentes a esta materia por periodo.
           </p>
-          <button
-            class="btn btn-primary btn-sm"
-            onclick="alert('Función: Asignar Docente (Próximamente)')"
-          >
+          <button class="btn btn-primary btn-sm" onclick="alert('Función: Asignar Docente (Próximamente)')">
             <i class="fa-solid fa-user-plus"></i> Asignar Docente
           </button>
         </div>
+
         <div class="panel-list-container" id="lista-docentes-ee">
           <div class="empty-state">
             Seleccione una EE para ver los docentes asignados.
@@ -306,15 +263,18 @@
   </div>
 
   <!-- =========================================
-     SECCIÓN: TESIS (ACTAS DE GRADO)
-     ========================================= -->
+       SECCIÓN 4: TESIS
+       ========================================= -->
   <div id="tab-tesis" class="tab-content">
     <div class="card">
       <div class="card-header-action">
         <div class="section-title-group">
           <h3 class="section-title">Actas de Examen de Grado</h3>
-          <p class="section-desc">Registre tesis, jurados y direcciones.</p>
+          <p class="section-desc">
+            Registre tesis, jurados y direcciones.
+          </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nueva-tesis">
           <i class="fa-solid fa-plus"></i> Nueva Acta
         </button>
@@ -322,26 +282,19 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-tesis"
-          class="buscador-catalogos"
-          placeholder="Buscar por folio, alumno o título..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-tesis"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-tesis" class="buscador-catalogos"
+          placeholder="Buscar por folio, alumno o título..." />
+        <button class="btn-clear hidden" id="btn-clear-tesis" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Sin thead: DataTable lo renderiza según columnas -->
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table table-tesis">
-          <tbody id="tabla-tesis-body"></tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table table-tesis">
+            <tbody id="tabla-tesis-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="empty-tesis" class="empty-state hidden">
@@ -355,19 +308,20 @@
   </div>
 
   <!-- =========================================
-       SECCIÓN 4: TIPOS DE CONSTANCIA
+       SECCIÓN 5: TIPOS DE CONSTANCIA
        ========================================= -->
   <div id="tab-tipos-constancia" class="tab-content">
     <div class="card">
       <div class="card-header-action">
         <div class="section-title-group">
           <h3 class="section-title">
-            <i class="fa-solid fa-certificate"></i> Tipos de Constancia
+            Tipos de Constancia
           </h3>
           <p class="section-desc">
             Defina los modelos de documentos disponibles para emisión.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-tipo-constancia">
           <i class="fa-solid fa-plus"></i> Nuevo Tipo
         </button>
@@ -375,39 +329,30 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-tipos-constancia"
-          class="buscador-catalogos"
-          placeholder="Buscar por nombre o clave..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-tipos"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-tipos-constancia" class="buscador-catalogos"
+          placeholder="Buscar por nombre o clave..." />
+        <button class="btn-clear hidden" id="btn-clear-tipos" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CLAVE</th>
-              <th>NOMBRE</th>
-              <th>REQ. EE</th>
-              <th>REQ. PERIODO</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-tipos-constancia-body">
-            <!-- Renderizado dinámico por TipoConstanciaModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CLAVE</th>
+                <th>NOMBRE</th>
+                <th>REQ. EE</th>
+                <th>REQ. PERIODO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-tipos-constancia-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-tipos" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay tipos de constancia registrados</p>
@@ -419,15 +364,18 @@
   </div>
 
   <!-- =========================================
-       SECCIÓN 5: PERIODOS
+       SECCIÓN 6: PERIODOS
        ========================================= -->
   <div id="tab-periodos" class="tab-content">
     <div class="card">
       <div class="card-header-action">
         <div class="section-title-group">
           <h3 class="section-title">Periodos Escolares</h3>
-          <p class="section-desc">Administre los ciclos académicos vigentes.</p>
+          <p class="section-desc">
+            Administre los ciclos académicos vigentes.
+          </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-periodo">
           <i class="fa-solid fa-plus"></i> Nuevo Periodo
         </button>
@@ -435,39 +383,30 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-periodos"
-          class="buscador-catalogos"
-          placeholder="Buscar periodo por clave o descripción..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-periodos"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-periodos" class="buscador-catalogos"
+          placeholder="Buscar periodo por clave o descripción..." />
+        <button class="btn-clear hidden" id="btn-clear-periodos" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CLAVE</th>
-              <th>DESCRIPCIÓN</th>
-              <th>INICIO</th>
-              <th>FIN</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-periodos-body">
-            <!-- Renderizado dinámico por PeriodoModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CLAVE</th>
+                <th>DESCRIPCIÓN</th>
+                <th>INICIO</th>
+                <th>FIN</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-periodos-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-periodos" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay periodos registrados</p>
@@ -479,7 +418,7 @@
   </div>
 
   <!-- =========================================
-       SECCIÓN 6: PROGRAMAS INSTITUCIONALES
+       SECCIÓN 7: PROGRAMAS INSTITUCIONALES
        ========================================= -->
   <div id="tab-programas" class="tab-content">
     <div class="card">
@@ -490,6 +429,7 @@
             Registre los proyectos y programas especiales.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-programa">
           <i class="fa-solid fa-plus"></i> Nuevo Programa
         </button>
@@ -497,38 +437,29 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-programas"
-          class="buscador-catalogos"
-          placeholder="Buscar programa por nombre o responsable..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-programas"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-programas" class="buscador-catalogos"
+          placeholder="Buscar programa por nombre o responsable..." />
+        <button class="btn-clear hidden" id="btn-clear-programas" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>NOMBRE</th>
-              <th>RESPONSABLE</th>
-              <th>FECHA REGISTRO</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-programas-body">
-            <!-- Renderizado dinámico por ProgramaModule -->
-          </tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>NOMBRE</th>
+                <th>RESPONSABLE</th>
+                <th>FECHA REGISTRO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-programas-body"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Estado vacío (fallback) -->
       <div id="empty-programas" class="empty-state hidden">
         <i class="fa-regular fa-folder-open"></i>
         <p>No hay programas registrados</p>
@@ -540,8 +471,8 @@
   </div>
 
   <!-- =========================================
-     SECCIÓN: PLANES DE ESTUDIO
-     ========================================= -->
+       SECCIÓN 8: PLANES DE ESTUDIO
+       ========================================= -->
   <div id="tab-planes" class="tab-content">
     <div class="card">
       <div class="card-header-action">
@@ -551,6 +482,7 @@
             Gestione los marcos curriculares del programa académico.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-plan">
           <i class="fa-solid fa-plus"></i> Nuevo Plan
         </button>
@@ -558,33 +490,27 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-planes"
-          class="buscador-catalogos"
-          placeholder="Buscar plan por clave, nombre o nivel..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-planes"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-planes" class="buscador-catalogos"
+          placeholder="Buscar plan por clave, nombre o nivel..." />
+        <button class="btn-clear hidden" id="btn-clear-planes" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CLAVE</th>
-              <th>NOMBRE</th>
-              <th>NIVEL</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-planes-body"></tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CLAVE</th>
+                <th>NOMBRE</th>
+                <th>NIVEL</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-planes-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="empty-planes" class="empty-state hidden">
@@ -598,8 +524,8 @@
   </div>
 
   <!-- =========================================
-     SECCIÓN: SEMESTRES
-     ========================================= -->
+       SECCIÓN 9: SEMESTRES
+       ========================================= -->
   <div id="tab-semestres" class="tab-content">
     <div class="card">
       <div class="card-header-action">
@@ -609,6 +535,7 @@
             Defina la progresión académica del plan de estudios.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nuevo-semestre">
           <i class="fa-solid fa-plus"></i> Nuevo Semestre
         </button>
@@ -616,33 +543,27 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-semestres"
-          class="buscador-catalogos"
-          placeholder="Buscar semestre por nombre, clave u orden..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-semestres"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-semestres" class="buscador-catalogos"
+          placeholder="Buscar semestre por nombre, clave u orden..." />
+        <button class="btn-clear hidden" id="btn-clear-semestres" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>ORDEN</th>
-              <th>NOMBRE</th>
-              <th>CLAVE</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-semestres-body"></tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ORDEN</th>
+                <th>NOMBRE</th>
+                <th>CLAVE</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-semestres-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="empty-semestres" class="empty-state hidden">
@@ -656,8 +577,8 @@
   </div>
 
   <!-- =========================================
-      SECCIÓN: GENERACIONES
-      ========================================= -->
+       SECCIÓN 10: GENERACIONES
+       ========================================= -->
   <div id="tab-generaciones" class="tab-content">
     <div class="card">
       <div class="card-header-action">
@@ -667,6 +588,7 @@
             Gestione las cohortes de alumnos por periodo de ingreso.
           </p>
         </div>
+
         <button class="btn btn-primary" id="btn-nueva-generacion">
           <i class="fa-solid fa-plus"></i> Nueva Generación
         </button>
@@ -674,34 +596,28 @@
 
       <div class="search-wrapper">
         <i class="fa-solid fa-search search-icon"></i>
-        <input
-          type="text"
-          id="buscador-generaciones"
-          class="buscador-catalogos"
-          placeholder="Buscar generación por clave, nombre, plan o periodo..."
-        />
-        <button
-          class="btn-clear hidden"
-          id="btn-clear-generaciones"
-          title="Limpiar búsqueda"
-        >
+        <input type="text" id="buscador-generaciones" class="buscador-catalogos"
+          placeholder="Buscar generación por clave, nombre, plan o periodo..." />
+        <button class="btn-clear hidden" id="btn-clear-generaciones" title="Limpiar búsqueda">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="table-responsive catalog-table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>CLAVE</th>
-              <th>NOMBRE</th>
-              <th>PLAN</th>
-              <th>PERIODO INGRESO</th>
-              <th>ESTADO</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-generaciones-body"></tbody>
-        </table>
+      <div class="catalog-table-area">
+        <div class="table-responsive catalog-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>CLAVE</th>
+                <th>NOMBRE</th>
+                <th>PLAN</th>
+                <th>PERIODO INGRESO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-generaciones-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="empty-generaciones" class="empty-state hidden">

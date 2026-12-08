@@ -21,5 +21,12 @@ module.exports = [
     exclude: [/app\.html$/],
     type: 'asset/source',
   },
+  {
+  test: /\.svg$/,
+  type: 'asset/resource',
+  generator: {
+    filename: 'assets/images/[name][ext]',
+  },
+},
   
 ];

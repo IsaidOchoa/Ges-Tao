@@ -1,64 +1,105 @@
-<div class="fade-in">
-  <h3>Panel de Control</h3>
-  
-  <!-- KPIs (Se mantienen igual) -->
-  <div class="kpi-grid">
-    <div class="card kpi warning">
-      <h3>5</h3>
-      <p>Solicitudes Pendientes</p>
-    </div>
-    <div class="card kpi success">
-      <h3>12</h3>
-      <p>Constancias Emitidas Hoy</p>
-    </div>
-    <div class="card kpi info">
-    <h3 id="periodo-actual-valor">--</h3>
-    <p>Periodo Escolar Actual</p>
-  </div>
-  </div>
+<div class="fade-in dashboard-page">
 
-    <!-- Accesos Rápidos -->
-  <h4>Accesos Rápidos</h4>
-  <div class="actions-grid">
-    
-    <!-- Tarjeta 1: Nuevo Docente -->
-    <div class="card action" onclick="navigate('catalogos', 'btn-tab-docentes')">
-      <div class="action-header">
-        <div class="action-title">
-          <i class="fa-solid fa-user-plus action-icon"></i>
-          <h4>Nuevo Docente</h4>
-        </div>
-        <i class="fa-solid fa-chevron-right arrow-icon"></i>
+  <!-- =========================================
+       PRESENTACIÓN Y PERIODO ACTUAL
+       ========================================= -->
+  <section class="dashboard-overview">
+
+    <!-- Bienvenida -->
+    <div class="card dashboard-welcome">
+
+      <div class="dashboard-welcome-brand">
+        <img class="dashboard-logo" alt="Logotipo de Ges-TAO" />
       </div>
-      <div class="action-divider"></div>
-      <p>Registrar o editar información académica</p>
-    </div>
 
-    <!-- Tarjeta 2: Generar Constancia -->
-    <div class="card action" onclick="navigate('emision')">
-      <div class="action-header">
-        <div class="action-title">
-          <i class="fa-solid fa-file-circle-plus action-icon"></i>
-          <h4>Generar Constancia</h4>
-        </div>
-        <i class="fa-solid fa-chevron-right arrow-icon"></i>
+      <div class="dashboard-welcome-content">
+        <h2>Bienvenid@ a Ges-TAO</h2>
+        <span class="dashboard-eyebrow">CREA → UNE → GENERA</span>
+        <p>
+          Centraliza la información académica de tu programa y facilita
+          la administración de sus registros. Gestiona docentes, alumnos
+          y otros datos académicos, emite constancias y consulta los
+          documentos generados desde un mismo espacio.
+        </p>
+
+        <p class="dashboard-welcome-detail">
+          Una herramienta diseñada para simplificar el trabajo
+          administrativo y mantener organizada la información académica.
+        </p>
       </div>
-      <div class="action-divider"></div>
-      <p>Emitir documentos académicos para docentes</p>
     </div>
 
-    <!-- Tarjeta 3: Explorar Biblioteca -->
-    <div class="card action" onclick="navigate('biblioteca')">
-      <div class="action-header">
-        <div class="action-title">
-          <i class="fa-solid fa-magnifying-glass action-icon"></i>
-          <h4>Explorar Biblioteca</h4>
-        </div>
-        <i class="fa-solid fa-chevron-right arrow-icon"></i>
+    <!-- Periodo escolar actual -->
+    <div class="card dashboard-period">
+      <div class="dashboard-period-icon">
+        <i class="fa-regular fa-calendar"></i>
       </div>
-      <div class="action-divider"></div>
-      <p>Consultar y gestionar constancias emitidas</p>
+      <div class="dashboard-period-content">
+        <span>Periodo escolar actual</span>
+        <h3 id="periodo-actual-valor">--</h3>
+      </div>
     </div>
+  </section>
 
-  </div>
+
+  <!-- =========================================
+       ACCESOS RÁPIDOS
+       ========================================= -->
+  <section class="dashboard-actions-section">
+
+    <div class="dashboard-section-heading">
+      <h3>Accesos rápidos</h3>
+      <p>Continúa con las tareas principales de gestión.</p>
+    </div>
+    <div class="actions-grid">
+
+      <!-- Tarjeta 1: Nuevo registro -->
+      <div class="card action" onclick="navigate('catalogos')">
+        <div class="action-header">
+          <div class="action-title">
+            <i class="fa-solid fa-table-list action-icon"></i>
+            <h4>Nuevo registro</h4>
+          </div>
+          <i class="fa-solid fa-chevron-right arrow-icon"></i>
+        </div>
+        <div class="action-divider"></div>
+        <p>
+          Accede a los catálogos para registrar y administrar
+          información académica.
+        </p>
+      </div>
+
+      <!-- Tarjeta 2: Generar Constancia -->
+      <div class="card action" onclick="navigate('emision')">
+        <div class="action-header">
+          <div class="action-title">
+            <i class="fa-solid fa-file-circle-plus action-icon"></i>
+            <h4>Generar constancia</h4>
+          </div>
+          <i class="fa-solid fa-chevron-right arrow-icon"></i>
+        </div>
+        <div class="action-divider"></div>
+        <p>
+          Emite documentos académicos para docentes.
+        </p>
+      </div>
+
+
+      <!-- Tarjeta 3: Explorar Biblioteca -->
+      <div class="card action" onclick="navigate('biblioteca')">
+        <div class="action-header">
+          <div class="action-title">
+            <i class="fa-solid fa-magnifying-glass action-icon"></i>
+            <h4>Explorar biblioteca</h4>
+          </div>
+          <i class="fa-solid fa-chevron-right arrow-icon"></i>
+        </div>
+        <div class="action-divider"></div>
+        <p>
+          Consulta las constancias emitidas.
+        </p>
+      </div>
+    </div>
+  </section>
+
 </div>

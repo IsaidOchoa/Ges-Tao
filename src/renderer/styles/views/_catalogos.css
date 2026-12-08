@@ -854,3 +854,176 @@
   font-size: 0.85rem;
 }
 
+
+/* =========================================
+   ZONA DE TABLA DE LOS CATÁLOGOS
+   ========================================= */
+
+.tab-content > .card {
+  align-items: stretch;
+}
+
+/* Contenedor que agrupa tabla y futuro paginador */
+.catalog-table-area {
+  order: 5;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Única zona con desplazamiento */
+.catalog-table-wrapper {
+  width: 100%;
+  max-height: 570px;
+  overflow: auto;
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+/* Encabezado fijo durante el desplazamiento vertical */
+.catalog-table-wrapper .data-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* Evitar que las celdas del encabezado pierdan su fondo */
+.catalog-table-wrapper .data-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-light);
+}
+
+/* Las tablas conservan su ancho natural */
+.catalog-table-wrapper .data-table {
+  width: 100%;
+}
+
+/* Tesis necesita conservar su ancho extendido */
+.catalog-table-wrapper .table-tesis {
+  min-width: 2100px;
+}
+
+/* El futuro paginador irá fuera del scroll de la tabla */
+.catalog-pagination {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+/* La vista vacía conserva su posición */
+.tab-content .empty-state {
+  order: 6;
+  flex-basis: 100%;
+  width: 100%;
+}
+
+/* Adaptación a pantallas reducidas */
+@media (max-width: 760px) {
+  .catalog-table-wrapper {
+    max-height: 400px;
+  }
+}
+
+
+
+/* =========================================
+   PAGINACIÓN EN EL ENCABEZADO DEL CATÁLOGO
+   ========================================= */
+
+/* Grupo completo: información arriba y controles abajo */
+.tab-content > .card > .catalog-pagination-group {
+  order: 4;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 5px;
+  min-width: 110px;
+  margin-left: auto;
+}
+
+/* Contenedor interno */
+.tab-content > .card > .catalog-pagination-group .data-table-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Ocultar cuando no se necesita paginación */
+.tab-content > .card > .catalog-pagination-group .data-table-pagination[hidden] {
+  display: none !important;
+}
+
+/* Información: 1–10 de 45 */
+.tab-content > .card > .catalog-pagination-group .pagination-info {
+  display: block;
+  width: 100%;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Controles: flecha, página, flecha */
+.tab-content > .card > .catalog-pagination-group .pagination-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+}
+
+/* Número de página */
+.tab-content > .card > .catalog-pagination-group .pagination-current {
+  display: inline-block;
+  min-width: 42px;
+  color: var(--text-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botones */
+.tab-content > .card > .catalog-pagination-group .pagination-btn {
+  display: flex;
+  flex: 0 0 27px;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.tab-content > .card > .catalog-pagination-group .pagination-btn:hover:not(:disabled) {
+  background: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.tab-content > .card > .catalog-pagination-group .pagination-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+

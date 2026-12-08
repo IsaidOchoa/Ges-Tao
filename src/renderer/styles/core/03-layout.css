@@ -29,7 +29,10 @@
   width: var(--sidebar-width-collapsed);
 }
 
-/* Header del Sidebar */
+/* =========================================
+   IDENTIDAD VISUAL DEL SIDEBAR
+   ========================================= */
+
 .sidebar-header {
   height: var(--header-height);
   display: flex;
@@ -40,6 +43,58 @@
   transition: all var(--transition-speed);
   position: relative;
   flex-shrink: 0;
+}
+
+/* Marca: símbolo + nombre */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Símbolo Gestao */
+.sidebar-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Nombre */
+.logo-text {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: bold;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.2s, transform 0.3s;
+  white-space: nowrap;
+  color: var(--text-light) !important;
+}
+
+/* Sidebar contraído */
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Ocultar el logotipo cuando el sidebar está contraído */
+.sidebar.collapsed .sidebar-brand {
+  display: none;
+}
+
+.sidebar.collapsed .logo-text {
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+  position: absolute;
+  width: 0;
+  overflow: hidden;
 }
 
 .sidebar.collapsed .sidebar-header {
@@ -121,7 +176,6 @@
 /* Navegación */
 .sidebar-nav {
   flex-grow: 1;
-  padding-top: 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -131,7 +185,7 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #7f8c8d;
+  color: #bdcbd8;
   padding: 15px 20px 5px 20px;
   font-weight: bold;
   margin-top: 10px;
@@ -144,12 +198,19 @@
   display: flex;
   align-items: center;
   padding: 15px 20px;
-  color: #bdc3c7;
+  color: #e8eef5;
   text-decoration: none;
   transition: 0.3s;
   cursor: pointer;
   border-left: 4px solid transparent;
   flex-shrink: 0;
+}
+
+/* Texto e icono: evitar que hereden el gris global */
+.nav-item .text,
+.nav-item .icon,
+.nav-item .icon i {
+  color: #e8eef5;
 }
 
 .nav-item:hover,
@@ -159,23 +220,12 @@
   border-left-color: var(--accent-color);
 }
 
-.nav-item .icon {
-  font-size: 1.4rem;
-  min-width: 30px;
-  text-align: center;
-  margin-right: 15px;
-  transition: margin 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Ajustes para iconos FontAwesome dentro de .icon */
-.nav-item .icon i {
-  font-size: inherit;
-  /* Hereda el tamaño del padre */
-  width: 1em;
-  height: 1em;
+/* Mantener el blanco en los estados destacados */
+.nav-item:hover .text,
+.nav-item:hover .icon,
+.nav-item.active .text,
+.nav-item.active .icon {
+  color: white;
 }
 
 /* =======================================================
@@ -184,7 +234,8 @@
 
 /* Item padre con dropdown */
 .nav-item.has-dropdown {
-  justify-content: space-between; /* Empuja el indicador a la derecha */
+  justify-content: space-between;
+  /* Empuja el indicador a la derecha */
   position: relative;
 }
 
@@ -230,7 +281,8 @@
 }
 
 .nav-dropdown:not(.hidden) {
-  max-height: 300px; /* Altura máxima esperada */
+  max-height: 300px;
+  /* Altura máxima esperada */
   opacity: 1;
   border-left-color: rgba(52, 152, 219, 0.3);
 }
@@ -238,8 +290,8 @@
 /* Items del dropdown (solo texto, sin iconos) */
 .nav-dropdown-item {
   display: block;
-  padding: 10px 20px 10px 54px; /* Alineado con el texto de los items principales */
-  color: #bdc3c7;
+  padding: 10px 20px 10px 54px;
+  color: #e0e7ef;
   text-decoration: none;
   font-size: 0.85rem;
   transition: all 0.2s ease;
@@ -247,6 +299,11 @@
   cursor: pointer;
   white-space: normal;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* Evitar que los span internos recuperen el gris global */
+.nav-dropdown-item span {
+  color: inherit;
 }
 
 .nav-dropdown-item:last-child {
@@ -257,7 +314,7 @@
   background-color: rgba(255, 255, 255, 0.05);
   color: white;
   border-left-color: var(--accent-color);
-  padding-left: 57px; /* Efecto de desplazamiento sutil */
+  padding-left: 57px;
 }
 
 .nav-dropdown-item:active {
@@ -270,7 +327,8 @@
 
 .nav-popover {
   position: absolute;
-  left: calc(var(--sidebar-width-collapsed) + 10px); /* 10px de separación */
+  left: calc(var(--sidebar-width-collapsed) + 10px);
+  /* 10px de separación */
   top: 50%;
   transform: translateY(-50%) scale(0.95);
   background-color: var(--bg-white, #ffffff);
@@ -313,7 +371,8 @@
 /* Flecha triangular que apunta al ícono */
 .popover-arrow {
   position: absolute;
-  left: -8px; /* Posición a la izquierda del popover */
+  left: -8px;
+  /* Posición a la izquierda del popover */
   top: 50%;
   transform: translateY(-50%);
   width: 0;
@@ -350,7 +409,8 @@
   background-color: rgba(52, 152, 219, 0.08);
   border-left-color: var(--accent-color);
   color: var(--accent-color);
-  padding-left: 19px; /* Pequeño desplazamiento */
+  padding-left: 19px;
+  /* Pequeño desplazamiento */
 }
 
 .popover-item i {
@@ -402,49 +462,102 @@
   display: none !important;
 }
 
+
 /* =======================================================
-   ESTADOS COLAPSADOS (Overrides)
+   ESTADOS DEL SIDEBAR: EXPANDIDO Y COLAPSADO
    ======================================================= */
 
-.sidebar.collapsed .nav-item {
+/* Elementos de navegación */
+.nav-item {
+  position: relative;
+  justify-content: flex-start;
+}
+
+/* Icono: conserva una posición estable */
+.nav-item .icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 15px 0;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  margin: 0;
+  flex-shrink: 0;
+  transition: left var(--transition-speed) ease;
 }
 
-.sidebar.collapsed .nav-item .text {
-  display: none !important;
-  opacity: 0;
-  pointer-events: none;
+/* Texto: aparece gradualmente al expandir */
+.nav-item .text {
+  display: block;
+  overflow: hidden;
+  max-width: 240px;
+  margin-left: 45px;
+  opacity: 1;
+  visibility: visible;
+  white-space: nowrap;
+  transform: translateX(0);
+  transition:
+    opacity 0.25s ease,
+    max-width var(--transition-speed) ease,
+    transform 0.25s ease,
+    visibility 0s linear;
 }
 
+/* Sidebar contraído */
+.sidebar.collapsed .nav-item {
+  justify-content: flex-start;
+  padding: 15px 20px;
+}
+
+/* El icono se centra en el ancho contraído */
 .sidebar.collapsed .nav-item .icon {
-  margin-right: 0 !important;
+  left: calc(var(--sidebar-width-collapsed) / 2 - 15px);
 }
 
+/* El texto desaparece sin abandonar el DOM */
+.sidebar.collapsed .nav-item .text {
+  max-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    max-width var(--transition-speed) ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.25s;
+}
+
+/* Títulos de sección */
 .sidebar.collapsed .nav-section-title {
   display: none;
 }
 
+/* Configuración */
 .sidebar.collapsed .settings-link {
   border-top: none;
   margin-top: 0;
-  padding: 15px 0;
-  justify-content: center;
+  padding: 15px 20px;
 }
 
-.sidebar.collapsed .nav-item span:not(.icon) {
+/* Indicador del dropdown */
+.sidebar.collapsed .dropdown-indicator {
   display: none;
 }
 
-/* 🆕 Ocultar dropdowns e indicadores cuando está colapsado */
-.sidebar.collapsed .nav-dropdown,
-.sidebar.collapsed .dropdown-indicator {
+/* Dropdown inline */
+.sidebar.collapsed .nav-dropdown {
   display: none !important;
 }
 
+/* Elemento de gestión de datos */
 .sidebar.collapsed .nav-item.has-dropdown {
+  justify-content: flex-start;
   cursor: default;
-  justify-content: center !important;
 }
 
 .sidebar.collapsed .nav-item.has-dropdown:hover {
@@ -464,15 +577,18 @@
 }
 
 .top-bar {
-  background: white;
+  background: #e7edf3;
   padding: 10px 25px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid rgba(44, 62, 80, 0.08);
   z-index: 10;
   flex-shrink: 0;
   width: 100%;
+  height: var(--header-height);
+  box-sizing: border-box;
 }
 
 .header-left {
@@ -553,14 +669,14 @@
   gap: 8px;
   cursor: default;
   transition: color 0.3s;
-  
+
   /* Forzamos el color verde base */
-  color: #27ae60 !important; 
+  color: #27ae60 !important;
 }
 
 .connection-indicator.offline {
   /* Forzamos rojo si está offline */
-  color: #e74c3c !important; 
+  color: #e74c3c !important;
 }
 
 /* Aseguramos que el SVG herede el color forzado del padre */
@@ -571,16 +687,18 @@
 
 /* 2. El puntito (El Span) - UNIFICADO */
 span.status-dot {
-  display: inline-block; /* Necesario para dimensiones en spans */
+  display: inline-block;
+  /* Necesario para dimensiones en spans */
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  
+
   /* Hereda el color del padre (.connection-indicator) que ya forzamos arriba */
   background-color: currentColor !important;
   box-shadow: 0 0 5px currentColor !important;
-  color: inherit !important; /* Por seguridad extra */
-  
+  color: inherit !important;
+  /* Por seguridad extra */
+
   /* Mantenemos la animación original */
   animation: pulse 2s infinite;
 }
@@ -622,4 +740,6 @@ span.status-dot {
   margin-top: 0;
   padding: 15px 0;
   justify-content: center;
+  color: #dce5ee;
+
 }

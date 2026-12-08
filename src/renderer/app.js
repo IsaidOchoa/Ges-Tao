@@ -1,5 +1,6 @@
 // src/renderer/app.js
 import './styles/main.css'; // Estilos globales
+import gestaoLogo from './assets/images/gestao-logo.svg';
 
 // Vistas HTML
 import homeHtml from './views/pages/home.html';
@@ -39,15 +40,24 @@ let currentView = null;
 // Utilidades UI
 function updateConnectionStatus() { const isOnline = navigator.onLine, indicator = document.getElementById('connection-status'); if (indicator) { indicator.classList.toggle('offline', !isOnline); indicator.title = isOnline ? "Conectado al WiFi" : "Sin conexión a internet"; } }
 function applyDarkMode(isDark) { document.body.setAttribute('data-theme', isDark ? 'dark' : ''); localStorage.setItem('gesTao_darkMode', isDark); }
+function initSidebarLogo(root = document) {
+  const logos = root.querySelectorAll(
+    '.sidebar-logo, .dashboard-logo'
+  );
 
+  logos.forEach((logo) => {
+    logo.src = gestaoLogo;
+  });
+}
 // Inicialización DOM
 document.addEventListener('DOMContentLoaded', async () => {
+  initSidebarLogo();
   if (typeof Toast !== 'undefined' && typeof Toast._init === 'function') {
     try {
       Toast._init();
-      console.log('✅ Toast container inicializado en DOMContentLoaded');
+      console.log('Toast container inicializado en DOMContentLoaded');
     } catch (e) {
-      console.warn('⚠️ No se pudo inicializar Toast temprano:', e);
+      console.warn('No se pudo inicializar Toast temprano:', e);
     }
   }
   globalConfirm.init(); // Inicializar confirmaciones globales
@@ -99,6 +109,10 @@ async function navigate(viewName, targetTab = null) {
     }
     currentView = viewName;
     contentDiv.innerHTML = htmlContent;
+    // Inicializar logotipos de la vista recién insertada.
+    if (viewName === 'home') {
+      initSidebarLogo(contentDiv);
+    }
     const titles = { 'home': 'Panel Principal', 'catalogos': 'Gestión de Datos', 'configuracion': 'Configuración del Sistema', 'perfil': 'Mi Perfil', 'emision': 'Emisión de Constancias', 'historial': 'Historial y Búsqueda', 'biblioteca': 'Biblioteca de Constancias' };
     if (viewName === 'home') { setTimeout(() => cargarPeriodoActual(), 100); }
     pageTitle.innerText = titles[viewName] || 'Ges-TAO';

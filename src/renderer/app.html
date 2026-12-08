@@ -1,176 +1,210 @@
 <!-- app.html -->
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Ges-TAO</title>
-  </head>
-  <body>
-    <!-- VISTA 1: LOGIN -->
-    <div id="view-login" class="app-view active">
-      <div class="login-wrapper">
-        <div class="login-card">
-          <div class="logo-area">
-            <h1>Ges-TAO</h1>
-            <p>Gestión de Constancias MSICU</p>
-          </div>
-          <form id="loginForm">
-            <div class="input-group">
-              <label>Usuario</label>
-              <input type="text" id="username" placeholder="directora" required />
-            </div>
-            <div class="input-group">
-              <label>Contraseña</label>
-              <input type="password" id="password" placeholder="admin123" required />
-            </div>
-            <button type="submit" id="btnLogin">Ingresar</button>
-            <div id="errorMsg" class="error-msg hidden"></div>
-          </form>
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Ges-TAO</title>
+</head>
+
+<body>
+  <!-- VISTA 1: LOGIN -->
+  <div id="view-login" class="app-view active">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="logo-area">
+          <h1>Ges-TAO</h1>
+          <p>Gestión de Constancias MSICU</p>
         </div>
+        <form id="loginForm">
+          <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" id="username" placeholder="directora" required />
+          </div>
+          <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="password" placeholder="admin123" required />
+          </div>
+          <button type="submit" id="btnLogin">Ingresar</button>
+          <div id="errorMsg" class="error-msg hidden"></div>
+        </form>
       </div>
     </div>
+  </div>
 
-    <!-- VISTA 2: DASHBOARD -->
-    <div id="view-dashboard" class="app-view hidden">
-      <div class="app-container">
-        <!-- SIDEBAR -->
-        <aside class="sidebar collapsed" id="main-sidebar">
-          <div class="sidebar-header">
+  <!-- VISTA 2: DASHBOARD -->
+  <div id="view-dashboard" class="app-view hidden">
+    <div class="app-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar collapsed" id="main-sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-brand">
+            <img alt="Ges-TAO" class="sidebar-logo" />
             <h2 class="logo-text">Ges-TAO</h2>
-            <button id="btn-toggle-sidebar" class="btn-icon-sidebar" title="Mostrar/Ocultar menú">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -0.5 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" height="16" width="16">
-                <path d="M3.125 1.875h8.75s1.25 0 1.25 1.25v8.75s0 1.25 -1.25 1.25H3.125s-1.25 0 -1.25 -1.25V3.125s0 -1.25 1.25 -1.25" stroke-width="1"></path>
-                <path d="m5.625 1.875 0 11.25" stroke-width="1"></path>
+          </div>
+
+          <button id="btn-toggle-sidebar" class="btn-icon-sidebar" title="Mostrar/Ocultar menú">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -0.5 16 16" fill="none" stroke="currentColor"
+              stroke-linecap="round" stroke-linejoin="round" height="16" width="16">
+              <path
+                d="M3.125 1.875h8.75s1.25 0 1.25 1.25v8.75s0 1.25 -1.25 1.25H3.125s-1.25 0 -1.25 -1.25V3.125s0 -1.25 1.25 -1.25"
+                stroke-width="1"></path>
+              <path d="m5.625 1.875 0 11.25" stroke-width="1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active" onclick="navigate('home')" title="Inicio">
+            <span class="icon"><i class="fa-regular fa-house"></i></span>
+            <span class="text">Inicio</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigate('emision')" title="Emitir Constancia">
+            <span class="icon"><i class="fa-regular fa-file-lines"></i></span>
+            <span class="text">Emitir Constancia</span>
+          </a>
+          <a class="nav-item" onclick="navigate('biblioteca')" title="Biblioteca">
+            <span class="icon"><i class="fa-solid fa-folder-open"></i></span>
+            <span class="text">Biblioteca</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigate('historial')" title="Historial">
+            <span class="icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            <span class="text">Historial</span>
+          </a>
+
+          <!-- Gestión de Datos - Dual mode -->
+          <div class="nav-item has-dropdown" id="gestion-datos-trigger" onclick="handleGestionDatosClick(event)"
+            title="Gestión de Datos">
+            <span class="icon"><i class="fa-solid fa-database"></i></span>
+            <span class="text">Gestión de Datos</span>
+            <span class="dropdown-indicator">
+              <i class="fa-solid fa-chevron-right"></i>
+            </span>
+          </div>
+
+          <!-- Dropdown inline (sidebar expandido) -->
+          <div id="catalogos-dropdown-inline" class="nav-dropdown hidden">
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-docentes'); toggleCatalogosDropdown(); return false;">Docentes</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-alumnos'); toggleCatalogosDropdown(); return false;">Alumnos</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-ee'); toggleCatalogosDropdown(); return false;">Experiencias
+              Educativas (EE)</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-tesis'); toggleCatalogosDropdown(); return false;">Tesis</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-periodos'); toggleCatalogosDropdown(); return false;">Periodos</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-semestres'); toggleCatalogosDropdown(); return false;">Semestres</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-generaciones'); toggleCatalogosDropdown(); return false;">Generaciones</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-planes'); toggleCatalogosDropdown(); return false;">Planes de
+              Estudio</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-tipos'); toggleCatalogosDropdown(); return false;">Tipos de
+              Constancia</a>
+            <a href="#" class="nav-dropdown-item"
+              onclick="navigate('catalogos', 'tab-programas'); toggleCatalogosDropdown(); return false;">Programas de
+              Estímulo</a>
+          </div>
+
+          <!-- Popover flotante (sidebar colapsado) -->
+          <div id="catalogos-popover" class="nav-popover hidden">
+            <div class="popover-arrow"></div>
+            <div class="popover-content">
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-docentes'); closeCatalogosPopover(); return false;">Docentes</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-alumnos'); closeCatalogosPopover(); return false;">Alumnos</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-ee'); closeCatalogosPopover(); return false;">Experiencias (EE)</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-tesis'); closeCatalogosPopover(); return false;">Tesis</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-periodos'); closeCatalogosPopover(); return false;">Periodos</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-semestres'); closeCatalogosPopover(); return false;">Semestres</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-generaciones'); closeCatalogosPopover(); return false;">Generaciones</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-planes'); closeCatalogosPopover(); return false;">Planes de
+                Estudio</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-tipos'); closeCatalogosPopover(); return false;">Tipos de
+                Constancia</a>
+              <a href="#" class="popover-item"
+                onclick="navigate('catalogos', 'tab-programas'); closeCatalogosPopover(); return false;">Programas de
+                Estímulo</a>
+            </div>
+          </div>
+
+          <div style="flex-grow: 1"></div>
+
+          <a href="#" class="nav-item settings-link" onclick="navigate('configuracion')" title="Configuración">
+            <span class="icon"><i class="fa-solid fa-gear"></i></span>
+            <span class="text">Configuración</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <header class="top-bar">
+          <div class="header-left">
+            <h2 id="pageTitle">Panel Principal</h2>
+          </div>
+
+          <div class="header-right">
+            <!-- Perfil -->
+            <div class="user-profile-wrapper" style="position: relative">
+              <div class="user-profile-trigger" id="user-avatar-btn">
+                <div class="user-details">
+                  <span id="userNameDisplay">Usuario</span>
+                  <small id="userRoleDisplay">Rol</small>
+                </div>
+                <i class="fa-solid fa-circle-user user-avatar-icon"></i>
+              </div>
+
+              <!-- Dropdown -->
+              <div id="profile-dropdown" class="dropdown-menu hidden">
+                <div class="dropdown-header">
+                  <strong id="dropUserName">Usuario</strong>
+                  <small id="dropUserRole">Rol</small>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 5px 0" />
+                <a href="#" class="dropdown-item" onclick="navigate('perfil'); toggleProfileMenu();">
+                  <i class="fa-regular fa-id-card"></i> Mi Perfil
+                </a>
+                <a href="#" class="dropdown-item text-danger" onclick="doLogout(); toggleProfileMenu();">
+                  <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </a>
+              </div>
+            </div>
+
+            <!-- Separador -->
+            <div style="width: 1px; height: 24px; background: var(--border-color); margin: 0 10px;"></div>
+
+            <!-- Indicador de Conexión -->
+            <div class="connection-indicator" id="connection-status" title="Estado de la conexión">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
               </svg>
-            </button>
+              <span class="status-dot"></span>
+            </div>
           </div>
+        </header>
 
-          <nav class="sidebar-nav">
-            <a href="#" class="nav-item active" onclick="navigate('home')" title="Inicio">
-              <span class="icon"><i class="fa-regular fa-house"></i></span>
-              <span class="text">Inicio</span>
-            </a>
-            <a href="#" class="nav-item" onclick="navigate('emision')" title="Emitir Constancia">
-              <span class="icon"><i class="fa-regular fa-file-lines"></i></span>
-              <span class="text">Emitir Constancia</span>
-            </a>
-            <a class="nav-item" onclick="navigate('biblioteca')" title="Biblioteca">
-              <span class="icon"><i class="fa-solid fa-folder-open"></i></span>
-              <span class="text">Biblioteca</span>
-            </a>
-            <a href="#" class="nav-item" onclick="navigate('historial')" title="Historial">
-              <span class="icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
-              <span class="text">Historial</span>
-            </a>
-
-            <!-- Gestión de Datos - Dual mode -->
-            <div class="nav-item has-dropdown" id="gestion-datos-trigger" onclick="handleGestionDatosClick(event)" title="Gestión de Datos">
-              <span class="icon"><i class="fa-regular fa-square-plus"></i></span>
-              <span class="text">Gestión de Datos</span>
-              <span class="dropdown-indicator">
-                <i class="fa-solid fa-chevron-right"></i>
-              </span>
-            </div>
-
-            <!-- Dropdown inline (sidebar expandido) -->
-            <div id="catalogos-dropdown-inline" class="nav-dropdown hidden">
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-docentes'); toggleCatalogosDropdown(); return false;">Docentes</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-alumnos'); toggleCatalogosDropdown(); return false;">Alumnos</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-ee'); toggleCatalogosDropdown(); return false;">Experiencias Educativas (EE)</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-tesis'); toggleCatalogosDropdown(); return false;">Tesis</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-periodos'); toggleCatalogosDropdown(); return false;">Periodos</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-semestres'); toggleCatalogosDropdown(); return false;">Semestres</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-generaciones'); toggleCatalogosDropdown(); return false;">Generaciones</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-planes'); toggleCatalogosDropdown(); return false;">Planes de Estudio</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-tipos'); toggleCatalogosDropdown(); return false;">Tipos de Constancia</a>
-              <a href="#" class="nav-dropdown-item" onclick="navigate('catalogos', 'tab-programas'); toggleCatalogosDropdown(); return false;">Programas de Estímulo</a>
-            </div>
-
-            <!-- Popover flotante (sidebar colapsado) -->
-            <div id="catalogos-popover" class="nav-popover hidden">
-              <div class="popover-arrow"></div>
-              <div class="popover-content">
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-docentes'); closeCatalogosPopover(); return false;">Docentes</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-alumnos'); closeCatalogosPopover(); return false;">Alumnos</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-ee'); closeCatalogosPopover(); return false;">Experiencias (EE)</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-tesis'); closeCatalogosPopover(); return false;">Tesis</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-periodos'); closeCatalogosPopover(); return false;">Periodos</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-semestres'); closeCatalogosPopover(); return false;">Semestres</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-generaciones'); closeCatalogosPopover(); return false;">Generaciones</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-planes'); closeCatalogosPopover(); return false;">Planes de Estudio</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-tipos'); closeCatalogosPopover(); return false;">Tipos de Constancia</a>
-                <a href="#" class="popover-item" onclick="navigate('catalogos', 'tab-programas'); closeCatalogosPopover(); return false;">Programas de Estímulo</a>
-              </div>
-            </div>
-
-            <a href="#" class="nav-item" onclick="navigate('reportes')" title="Reportes">
-              <span class="icon"><i class="fa-regular fa-chart-bar"></i></span>
-              <span class="text">Reportes</span>
-            </a>
-
-            <div style="flex-grow: 1"></div>
-
-            <a href="#" class="nav-item settings-link" onclick="navigate('configuracion')" title="Configuración">
-              <span class="icon"><i class="fa-solid fa-gear"></i></span>
-              <span class="text">Configuración</span>
-            </a>
-          </nav>
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-          <header class="top-bar">
-            <div class="header-left">
-              <h2 id="pageTitle">Panel Principal</h2>
-            </div>
-
-            <div class="header-right">
-              <!-- Perfil -->
-              <div class="user-profile-wrapper" style="position: relative">
-                <div class="user-profile-trigger" id="user-avatar-btn">
-                  <div class="user-details">
-                    <span id="userNameDisplay">Usuario</span>
-                    <small id="userRoleDisplay">Rol</small>
-                  </div>
-                  <i class="fa-solid fa-circle-user user-avatar-icon"></i>
-                </div>
-
-                <!-- Dropdown -->
-                <div id="profile-dropdown" class="dropdown-menu hidden">
-                  <div class="dropdown-header">
-                    <strong id="dropUserName">Usuario</strong>
-                    <small id="dropUserRole">Rol</small>
-                  </div>
-                  <hr style="border: 0; border-top: 1px solid #eee; margin: 5px 0" />
-                  <a href="#" class="dropdown-item" onclick="navigate('perfil'); toggleProfileMenu();">
-                    <i class="fa-regular fa-id-card"></i> Mi Perfil
-                  </a>
-                  <a href="#" class="dropdown-item text-danger" onclick="doLogout(); toggleProfileMenu();">
-                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
-                  </a>
-                </div>
-              </div>
-
-              <!-- Separador -->
-              <div style="width: 1px; height: 24px; background: var(--border-color); margin: 0 10px;"></div>
-
-              <!-- Indicador de Conexión -->
-              <div class="connection-indicator" id="connection-status" title="Estado de la conexión">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-                </svg>
-                <span class="status-dot"></span>
-              </div>
-            </div>
-          </header>
-
-          <div id="content-area" class="content-area">
-            <p style="text-align: center; color: var(--text-muted); margin-top: 50px">
-              Cargando módulo...
-            </p>
-          </div>
-        </main>
-      </div>
+        <div id="content-area" class="content-area">
+          <p style="text-align: center; color: var(--text-muted); margin-top: 50px">
+            Cargando módulo...
+          </p>
+        </div>
+      </main>
     </div>
-  </body>
+  </div>
+</body>
+
 </html>
