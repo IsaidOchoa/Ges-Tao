@@ -34,20 +34,26 @@
             </select>
           </div>
 
-          <!-- 3. Docente (ahora SIEMPRE habilitado, no depende del periodo) -->
+          <!-- Docente -->
           <div class="form-group">
-            <label>Docente *</label>
-            <select id="sel-docente" class="form-control" required>
-              <option value="">Seleccione un docente...</option>
-            </select>
+            <label for="docente-search">Docente *</label>
+            <div class="chips-search-wrap">
+              <input type="text" id="docente-search" class="chips-search" placeholder="Buscar docente..."
+                autocomplete="off" />
+              <div id="docente-dropdown" class="chips-dropdown hidden"></div>
+            </div>
+            <small id="docente-empty-message" class="search-empty-message hidden"></small>
           </div>
 
-          <!-- 4a. Periodo simple (para tipos que requieren periodo pero NO EE) -->
+          <!-- Periodo -->
           <div class="form-group hidden" id="group-periodo-single">
-            <label>Periodo Escolar *</label>
-            <select id="sel-periodo" class="form-control">
-              <option value="">Seleccione un periodo...</option>
-            </select>
+            <label for="periodo-search">Periodo Escolar *</label>
+            <div class="chips-search-wrap">
+              <input type="text" id="periodo-search" class="chips-search" placeholder="Buscar periodo..."
+                autocomplete="off" />
+              <div id="periodo-dropdown" class="chips-dropdown hidden"></div>
+            </div>
+            <small id="periodo-empty-message" class="search-empty-message hidden"></small>
           </div>
 
           <!-- 4b. Chips multi-periodo (para tipos que requieren EE) -->
@@ -131,7 +137,6 @@
               Seleccione un solo trabajo recepcional. El periodo corresponde al inicio de la tesis.
             </small>
           </div>
-
 
           <!-- 5. Fecha de Emisión -->
           <div class="form-group">

@@ -1,176 +1,138 @@
 
 <div class="fade-in">
-  <div class="settings-container">
-    <!-- SECCIÓN 2: PREFERENCIAS DE LA APP -->
-    <div class="settings-section">
+  <div class="settings-container settings-layout">
+
+    <!-- COLUMNA IZQUIERDA: PREFERENCIAS -->
+    <section class="settings-card settings-preferences">
       <h3 class="section-title">
-        <i class="fa-solid fa-palette"></i> Preferencias de la Aplicación
+        <i class="fa-solid fa-palette"></i>
+        Preferencias de la aplicación
       </h3>
+
       <p class="section-desc">
-        Personalice la apariencia y comportamiento del sistema.
+        Personalice la apariencia y el comportamiento del sistema.
       </p>
 
-      <!-- Fila 1: Tema Visual -->
-      <div class="form-group" style="margin-bottom: 25px">
-        <div class="toggle-label" style="font-size: 1rem; font-weight: 600">
-          <span>Modo Oscuro</span>
+      <div class="settings-options">
 
+        <div class="setting-option">
+          <div class="setting-option-info">
+            <span class="setting-option-title">Modo oscuro</span>
+            <p class="setting-option-desc">
+              Cambia la interfaz a un tema oscuro.
+            </p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" id="toggle-dark-mode" />
             <span class="slider"></span>
           </label>
         </div>
 
-        <p
-          style="
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 5px;
-            margin-left: 60px;
-          "
-        >
-          Cambia la interfaz a un tema oscuro para reducir la fatiga visual.
-        </p>
-      </div>
-
-      <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0" />
-
-      <!-- Fila 2: Interruptores -->
-      <div class="form-group">
-        <div class="toggle-label">
-          <span>Activar efectos visuales y animaciones</span>
-
+        <div class="setting-option">
+          <div class="setting-option-info">
+            <span class="setting-option-title">
+              Efectos visuales y animaciones
+            </span>
+            <p class="setting-option-desc">
+              Habilita las transiciones y animaciones de la interfaz.
+            </p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" checked />
             <span class="slider"></span>
           </label>
         </div>
 
-        <div class="toggle-label">
-          <span>Mostrar notificaciones de éxito</span>
-
+        <div class="setting-option">
+          <div class="setting-option-info">
+            <span class="setting-option-title">
+              Notificaciones de éxito
+            </span>
+            <p class="setting-option-desc">
+              Muestra avisos cuando una operación se completa correctamente.
+            </p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" checked />
             <span class="slider"></span>
           </label>
         </div>
 
-        <div class="toggle-label">
-          <span>Pedir confirmación antes de eliminar</span>
-
+        <div class="setting-option">
+          <div class="setting-option-info">
+            <span class="setting-option-title">
+              Confirmar antes de eliminar
+            </span>
+            <p class="setting-option-desc">
+              Solicita confirmación antes de realizar eliminaciones.
+            </p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" />
             <span class="slider"></span>
           </label>
         </div>
+
       </div>
+    </section>
 
-      <!-- Ruta de Guardado -->
-      <div class="form-group" style="margin-top: 20px">
-        <label style="font-weight: 600; margin-bottom: 8px; display: block">
-          <i class="fa-solid fa-folder-tree"></i> Ruta de Guardado de
-          Constancias (PDF)
-        </label>
+    <!-- COLUMNA DERECHA: ALMACENAMIENTO Y AYUDA -->
+    <div class="settings-sidebar">
 
-        <div style="display: flex; gap: 10px; align-items: center">
+      <section class="settings-card">
+        <h3 class="section-title">
+          <i class="fa-solid fa-folder-tree"></i>
+          Almacenamiento
+        </h3>
+
+        <p class="section-desc">
+          Ubicación donde se guardarán las constancias generadas.
+        </p>
+
+        <div class="settings-path-control">
           <input
             type="text"
             id="input-ruta-pdf"
             value="Cargando configuración..."
             readonly
-            style="
-              background: var(--bg-secondary, #f1f5f9);
-              flex-grow: 1;
-              padding: 10px;
-              border: 1px solid var(--border-color);
-              border-radius: var(--radius-sm);
-              color: var(--text-dark);
-            "
           />
 
           <button
             id="btn-seleccionar-ruta"
             class="btn btn-outline"
-            style="white-space: nowrap"
           >
-            <i class="fa-solid fa-folder-open"></i> Examinar
+            <i class="fa-solid fa-folder-open"></i>
+            Examinar
           </button>
         </div>
+      </section>
 
-        <p
-          id="msg-estado-ruta"
-          style="
-            font-size: 0.8rem;
-            margin-top: 6px;
-            color: var(--text-muted);
-            min-height: 1.2em;
-          "
-        ></p>
-      </div>
-    </div>
+      <section class="settings-card">
+        <h3 class="section-title">
+          <i class="fa-solid fa-graduation-cap"></i>
+          Tutorial y ayuda
+        </h3>
 
-    <!-- LÍNEA DIVISORIA GRANDE -->
-    <hr class="settings-divider" />
+        <p class="section-desc">
+          Recursos para aprender a utilizar Gestao.
+        </p>
 
-    <!-- SECCIÓN 3: DATOS INSTITUCIONALES -->
-    <div class="settings-section">
-      <h3 class="section-title">
-        <i class="fa-solid fa-building-columns"></i> Datos Institucionales
-        (Plantillas)
-      </h3>
-      <p class="section-desc">
-        Estos datos se imprimen automáticamente en todas las constancias
-        emitidas.
-      </p>
+        <div class="settings-help-actions">
+          <button
+            class="btn btn-info"
+            onclick="alert('Iniciando tutorial interactivo...')"
+          >
+            <i class="fa-solid fa-play"></i>
+            Repetir tutorial de bienvenida
+          </button>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nombre de la Facultad</label>
-          <input type="text" value="Facultad de Estadística e Informática" />
+          <button class="btn btn-outline">
+            <i class="fa-solid fa-headset"></i>
+            Contactar soporte
+          </button>
         </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nombre del Programa Educativo</label>
-          <input
-            type="text"
-            value="Maestría en Sistemas Computacionales e Informática"
-          />
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nombre del Director(a)</label>
-          <input type="text" value="Dra. Ejemplo Nombre" />
-        </div>
-      </div>
+      </section>
 
-      <div class="form-actions">
-        <button class="btn btn-primary">Actualizar Plantillas</button>
-      </div>
-    </div>
-
-    <!-- LÍNEA DIVISORIA GRANDE -->
-    <hr class="settings-divider" />
-
-    <!-- SECCIÓN 4: TUTORIAL Y AYUDA -->
-    <div class="settings-section">
-      <h3 class="section-title">
-        <i class="fa-solid fa-graduation-cap"></i> Tutorial y Ayuda
-      </h3>
-      <p class="section-desc">Recursos para aprender a usar Ges-TAO.</p>
-
-      <div class="form-actions" style="justify-content: flex-start">
-        <button
-          class="btn btn-info"
-          onclick="alert('Iniciando tutorial interactivo...')"
-        >
-          <i class="fa-solid fa-play"></i> Repetir Tutorial de Bienvenida
-        </button>
-        <button class="btn btn-outline">
-          <i class="fa-solid fa-phone"></i> Contactar Soporte
-        </button>
-      </div>
     </div>
   </div>
 </div>

@@ -288,22 +288,31 @@ module.exports = () => {
         const rows = db
           .prepare(
             `
-            SELECT
-              t.*,
-              a.nombres AS alumno_nombres,
-              a.apellido_paterno AS alumno_ap,
-              a.apellido_materno AS alumno_am,
-              a.matricula AS alumno_matricula_actual,
-              GROUP_CONCAT(DISTINCT tp.rol) AS roles_docente
-            FROM tesis_participante tp
-            INNER JOIN tesis t
-              ON t.id = tp.tesis_id
-            INNER JOIN alumnos a
-              ON a.id = t.alumno_id
-            WHERE ${filtros.join("\n AND ")}
-            GROUP BY t.id
-            ORDER BY t.fecha_asignacion DESC, t.folio DESC
-            `,
+          SELECT
+            t.*,
+            a.nombres AS alumno_nombres,
+            a.apellido_paterno AS alumno_ap,
+            a.apellido_materno AS alumno_am,
+            a.matricula AS alumno_matricula_actual,
+            p.clave AS periodo_clave,
+            p.descripcion AS periodo_descripcion,
+            g.id AS generacion_id,
+            g.clave AS generacion_clave,
+            g.nombre AS generacion,
+            GROUP_CONCAT(DISTINCT tp.rol) AS roles_docente
+          FROM tesis_participante tp
+          INNER JOIN tesis t
+            ON t.id = tp.tesis_id
+          INNER JOIN alumnos a
+            ON a.id = t.alumno_id
+          LEFT JOIN generaciones g
+            ON g.id = a.generacion_id
+          LEFT JOIN periodos p
+            ON p.id = t.periodo_inicio_id
+          WHERE ${filtros.join("\n AND ")}
+          GROUP BY t.id
+          ORDER BY t.fecha_asignacion DESC, t.folio DESC
+          `,
           )
           .all(...parametros);
 
@@ -323,7 +332,7 @@ module.exports = () => {
   // ==========================================================
   ipcMain.handle(
     "obtener-periodos-tesis-docente",
-    async (event, { docenteId }) => {
+    async (event, { docenteId, roles = [] }) => {
       try {
         const db = getDB();
 
@@ -331,33 +340,53 @@ module.exports = () => {
           throw new Error("Debe seleccionar un docente.");
         }
 
+        const rolesValidos = [
+          "director",
+          "codirector",
+          "presidente",
+          "secretario",
+          "vocal",
+        ];
+
+        if (
+          !Array.isArray(roles) ||
+          roles.length === 0 ||
+          roles.some((rol) => !rolesValidos.includes(rol))
+        ) {
+          throw new Error("Debe especificar roles válidos.");
+        }
+
+        const rolesUnicos = [...new Set(roles)];
+        const marcas = rolesUnicos.map(() => "?").join(", ");
+
         const rows = db
           .prepare(
             `
-            SELECT DISTINCT
-              p.id,
-              p.clave,
-              p.descripcion,
-              p.fecha_inicio,
-              p.fecha_fin
-            FROM tesis_participante tp
-            INNER JOIN tesis t
-              ON t.id = tp.tesis_id
-            INNER JOIN periodos p
-              ON p.id = t.periodo_inicio_id
-            WHERE tp.docente_id = ?
-              AND tp.deleted_at IS NULL
-              AND t.deleted_at IS NULL
-              AND COALESCE(t.estado, '') <> 'cancelada'
-            ORDER BY p.fecha_inicio DESC
-            `
+          SELECT DISTINCT
+            p.id,
+            p.clave,
+            p.descripcion,
+            p.fecha_inicio,
+            p.fecha_fin
+          FROM tesis_participante tp
+          INNER JOIN tesis t
+            ON t.id = tp.tesis_id
+          INNER JOIN periodos p
+            ON p.id = t.periodo_inicio_id
+          WHERE tp.docente_id = ?
+            AND tp.deleted_at IS NULL
+            AND tp.rol IN (${marcas})
+            AND t.deleted_at IS NULL
+            AND COALESCE(t.estado, '') <> 'cancelada'
+          ORDER BY p.fecha_inicio DESC
+          `
           )
-          .all(Number(docenteId));
+          .all(Number(docenteId), ...rolesUnicos);
 
         return { success: true, data: rows };
       } catch (error) {
         console.error(
-          "Error obteniendo periodos de tesis del docente:",
+          "Error obteniendo periodos del trabajo recepcional del docente:",
           error
         );
 

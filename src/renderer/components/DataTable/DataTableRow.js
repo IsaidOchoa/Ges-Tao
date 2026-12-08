@@ -9,20 +9,20 @@ export class DataTableRow {
 
   getId() {
 
-  const id = (
-    this.data.codigo ||
-    this.data.clave_ee ||
-    this.data.clave ||
-    this.data.id ||
-    `temp-${Math.random().toString(36).substr(2, 9)}`
-  );
-  
-  return String(id);
-}
+    const id = (
+      this.data.codigo ||
+      this.data.clave_ee ||
+      this.data.clave ||
+      this.data.id ||
+      `temp-${Math.random().toString(36).substr(2, 9)}`
+    );
+
+    return String(id);
+  }
 
   isActive() {
     const estado = (this.data.estado || this.data.estatus || "").toLowerCase();
-    return ["activo", "activa", "vigente", "abierto","aprobada"].includes(estado);
+    return ["activo", "activa", "vigente", "abierto", "aprobada"].includes(estado);
   }
 
   render() {
@@ -83,10 +83,10 @@ export class DataTableRow {
   }
 
   renderActionsColumn(esActivo) {
-  const menuId = `menu-${this.rowId}`;
-  const safeRowId = this.rowId.replace(/'/g, "\\'"); // Escapar comillas por seguridad
+    const menuId = `menu-${this.rowId}`;
+    const safeRowId = this.rowId.replace(/'/g, "\\'"); // Escapar comillas por seguridad
 
-  return `
+    return `
     <td class="col-actions" style="position:relative; width:60px;">
       <div id="${menuId}" class="context-menu hidden">
         <!-- 🔹 Usamos data-action y data-id en lugar de onclick -->
@@ -107,7 +107,8 @@ export class DataTableRow {
         </button>
       </div>
     </td>`;
-}
+  }
+
 
   renderExpandableRow() {
     const action = this.config.onExpandAction;
@@ -119,29 +120,31 @@ export class DataTableRow {
        </button>`
       : '';
 
-    const hintContent = showActionPanel
-      ? `<p class="hint">Abre el panel completo para editar relaciones.</p>`
-      : '';
-
     const actionPanelHTML = showActionPanel
       ? `<div class="action-panel">
-           ${buttonContent}
-           ${hintContent}
-         </div>`
+         ${buttonContent}
+       </div>`
       : '';
 
-    return `<tr class="sub-row-details hidden" id="details-${this.rowId}">
-            <td colspan="100%" class="expansion-cell">
-              <div class="expansion-content">
-                <div class="info-panel">
-                  <h5 style="text-align:left; margin:0 0 10px 0;">Resumen de Asignaciones</h5>
-                  <div class="summary-chips" id="summary-${this.rowId}">
-                    <span class="chip">⏳ Cargando...</span>
-                  </div>
-                </div>
-                ${actionPanelHTML}
-              </div>
-            </td>
-          </tr>`;
+    // La celda expandida debe abarcar todas las columnas reales.
+    const colspan =
+      this.config.columns.length +
+      (this.config.expandable ? 1 : 0) +
+      (this.config.actions ? 1 : 0);
+
+    return `
+    <tr class="sub-row-details hidden" id="details-${this.rowId}">
+      <td colspan="${colspan}" class="expansion-cell">
+        <div class="expansion-content">
+          <div class="info-panel">
+            <div class="summary-chips" id="summary-${this.rowId}">
+              <span class="chip">⏳ Cargando...</span>
+            </div>
+          </div>
+          ${actionPanelHTML}
+        </div>
+      </td>
+    </tr>`;
   }
+
 }

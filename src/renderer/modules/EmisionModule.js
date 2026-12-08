@@ -29,7 +29,7 @@ export class EmisionModule {
       ee: [],
       fecha: new Date(),
       firmas: [],
-      tesis: [], // NUEVO: Tesis seleccionadas para el loop
+      tesis: [],
     };
 
     this.configuracionPanelDerecho = {
@@ -53,6 +53,10 @@ export class EmisionModule {
 
     this.periodosAsignadosDocente = [];
     this.periodosIncluidos = new Set();
+
+    // Periodos derivados de las tesis del docente seleccionado.
+    this.periodosTesisDocente = [];
+    this._periodosTesisRequestId = 0;
 
     // Estado para selección y filtrado de tesis.
     this.tesisAsignadasDocente = [];
@@ -142,7 +146,10 @@ export class EmisionModule {
       "tipo-search",
       "tipo-dropdown",
       "sel-programa",
-      "sel-docente",
+      "docente-search",
+      "docente-dropdown",
+      "periodo-search",
+      "periodo-dropdown",
       "input-fecha-emision",
       "preview-frame",
       "preview-placeholder",
@@ -230,6 +237,64 @@ export class EmisionModule {
       : [];
   }
 
+  async cargarPeriodosTesisDocente() {
+    if (!this.contexto.docente) {
+      this.periodosTesisDocente = [];
+      return false;
+    }
+
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
+    );
+
+    const config = this._configuracionTipo(tipo?.clave);
+
+    if (!config.roles?.length) {
+      this.periodosTesisDocente = [];
+      return false;
+    }
+
+    const requestId = ++this._periodosTesisRequestId;
+    const docenteId = Number(this.contexto.docente);
+
+    const resp = await window.electronAPI.obtenerPeriodosTesisDocente({
+      docenteId,
+      roles: config.roles,
+    });
+
+    // Ignorar respuestas de un docente o consulta anterior.
+    if (
+      requestId !== this._periodosTesisRequestId ||
+      String(this.contexto.docente) !== String(docenteId)
+    ) {
+      return false;
+    }
+
+    if (!resp?.success) {
+      throw new Error(
+        resp?.error || "No se pudieron recuperar los periodos del trabajo recepcional."
+      );
+    }
+
+    this.periodosTesisDocente = Array.isArray(resp.data)
+      ? resp.data
+      : [];
+
+    // Conservar el periodo solo si sigue estando disponible.
+    const periodoValido = this.periodosTesisDocente.some(
+      (p) => String(p.id) === String(this.contexto.periodo)
+    );
+
+    if (this.contexto.periodo && !periodoValido) {
+      this.contexto.periodo = null;
+
+      const periodoSearch = document.getElementById("periodo-search");
+      if (periodoSearch) periodoSearch.value = "";
+    }
+
+    return true;
+  }
+
   _configuracionTipo(clave) {
     const configuraciones = {
       EE: {
@@ -245,8 +310,9 @@ export class EmisionModule {
         alumno: "ninguno",
       },
       JE: {
-        periodo: "ninguno",
+        periodo: "unico",
         alumno: "unico",
+        roles: ["presidente", "secretario", "vocal"],
       },
       DT: {
         periodo: "unico",
@@ -285,13 +351,12 @@ export class EmisionModule {
     };
   }
 
-
   _deshabilitarFormulario(deshabilitar) {
     [
       "tipo-search",
       "sel-programa",
-      "sel-periodo",
-      "sel-docente",
+      "periodo-search",
+      "docente-search",
       "sel-ee",
     ].forEach((id) => {
       const el = document.getElementById(id);
@@ -305,12 +370,7 @@ export class EmisionModule {
   llenarSelectores() {
     const fill = (id, items, defaultTxt, valKey = "id", txtFn = null) => {
       const sel = document.getElementById(id);
-      if (!sel) {
-        if (process?.env?.NODE_ENV === "development") {
-          console.warn(`[EmisionModule] Select #${id} no encontrado`);
-        }
-        return;
-      }
+      if (!sel) return;
 
       sel.innerHTML = `<option value="">${defaultTxt}</option>`;
 
@@ -319,20 +379,16 @@ export class EmisionModule {
         return;
       }
 
-      const defaultTextFn = (item) =>
-        item.nombre ||
-        item.clave ||
-        item.codigo ||
-        item.descripcion ||
-        String(item[valKey] ?? "");
-
       const fragment = document.createDocumentFragment();
 
       items.forEach((item) => {
         const opt = document.createElement("option");
         opt.value = item[valKey] ?? "";
         opt.textContent =
-          typeof txtFn === "function" ? txtFn(item) : defaultTextFn(item);
+          typeof txtFn === "function"
+            ? txtFn(item)
+            : item.nombre || item.clave || String(item[valKey] ?? "");
+
         fragment.appendChild(opt);
       });
 
@@ -345,32 +401,228 @@ export class EmisionModule {
       this.datosMaestros.programas,
       "Seleccione un programa...",
       "id",
-      (i) => i.nombre,
+      (i) => i.nombre
     );
-    fill(
-      "sel-periodo",
-      this.datosMaestros.periodos,
-      "Seleccione un periodo...",
-      "id",
-      (p) => `${p.clave || ""} - ${p.descripcion || ""}`.trim(),
-    );
-    fill(
-      "sel-docente",
-      this.datosMaestros.docentes,
-      "Seleccione un docente...",
-      "id",
-      (d) => {
-        const apellido = d.apellido_paterno || "";
-        const nombre = d.nombres || "";
-        const codigo = d.codigo ? `(${d.codigo})` : "";
-        return `${apellido}, ${nombre} ${codigo}`.trim();
-      },
-    );
-    // El periodo simple se habilita únicamente al seleccionar docente.
-    const selPeriodo = document.getElementById("sel-periodo");
-    if (selPeriodo) {
-      selPeriodo.disabled = true;
+
+    // Los buscadores utilizan directamente los datos ya cargados.
+    this._renderDocenteDropdown();
+    this._cerrarDocenteDropdown();
+    this._restaurarOpcionesPeriodoGeneral();
+
+    const docenteSearch = document.getElementById("docente-search");
+    const periodoSearch = document.getElementById("periodo-search");
+
+    if (docenteSearch) {
+      docenteSearch.disabled = this.datosMaestros.docentes.length === 0;
     }
+
+    if (periodoSearch) {
+      periodoSearch.disabled = true;
+    }
+  }
+
+  _renderDocenteDropdown(query = "") {
+    const dropdown = document.getElementById("docente-dropdown");
+    if (!dropdown) return;
+
+    dropdown.innerHTML = "";
+
+    const texto = String(query).trim().toLowerCase();
+
+    const docentes = this.datosMaestros.docentes.filter((docente) => {
+      const nombre = [
+        docente.apellido_paterno,
+        docente.apellido_materno,
+        docente.nombres,
+        docente.codigo,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return nombre.includes(texto);
+    });
+
+    if (!docentes.length) {
+      const vacio = document.createElement("div");
+      vacio.className = "dd-item";
+      vacio.textContent = "No se encontraron docentes.";
+      dropdown.appendChild(vacio);
+    } else {
+      docentes.forEach((docente) => {
+        const opcion = document.createElement("div");
+        opcion.className = "dd-item";
+
+        const apellido = [
+          docente.apellido_paterno,
+          docente.apellido_materno,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        const nombre = [apellido, docente.nombres]
+          .filter(Boolean)
+          .join(", ");
+
+        const codigo = docente.codigo
+          ? `(${docente.codigo})`
+          : "";
+
+        opcion.textContent = `${nombre} ${codigo}`.trim();
+
+        opcion.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          void this._seleccionarDocente(docente.id);
+        });
+
+        dropdown.appendChild(opcion);
+      });
+    }
+
+    dropdown.classList.remove("hidden");
+  }
+
+  _renderPeriodoDropdown(query = "") {
+    const dropdown = document.getElementById("periodo-dropdown");
+    if (!dropdown) return;
+
+    dropdown.innerHTML = "";
+
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
+    );
+
+    const config = this._configuracionTipo(tipo?.clave);
+
+    const periodos = config.roles
+      ? this.periodosTesisDocente
+      : this.datosMaestros.periodos;
+
+    const texto = String(query).trim().toLowerCase();
+
+    const filtrados = periodos.filter((periodo) => {
+      const contenido = [
+        periodo.clave,
+        periodo.descripcion,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return contenido.includes(texto);
+    });
+
+    if (!filtrados.length) {
+      const vacio = document.createElement("div");
+      vacio.className = "dd-item";
+      vacio.textContent = "No se encontraron periodos.";
+      dropdown.appendChild(vacio);
+    } else {
+      filtrados.forEach((periodo) => {
+        const opcion = document.createElement("div");
+        opcion.className = "dd-item";
+        opcion.textContent = periodo.descripcion || "";
+        opcion.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          this._seleccionarPeriodo(periodo.id);
+        });
+
+        dropdown.appendChild(opcion);
+      });
+    }
+
+    dropdown.classList.remove("hidden");
+  }
+
+  _cerrarPeriodoDropdown() {
+    document.getElementById("periodo-dropdown")?.classList.add("hidden");
+  }
+
+  _seleccionarPeriodo(id) {
+    const tipo = this.datosMaestros.tipos.find(
+      (t) => String(t.id) === String(this.contexto.tipo)
+    );
+
+    const config = this._configuracionTipo(tipo?.clave);
+
+    const periodos = config.roles
+      ? this.periodosTesisDocente
+      : this.datosMaestros.periodos;
+
+    const periodo = periodos.find(
+      (p) => String(p.id) === String(id)
+    );
+
+    this.contexto.periodo = periodo ? String(periodo.id) : null;
+
+    const search = document.getElementById("periodo-search");
+
+    if (search) {
+      search.value = periodo?.descripcion || "";
+    }
+
+    this._cerrarPeriodoDropdown();
+
+    this.actualizarContexto();
+    void this.sincronizarDatosContexto();
+  }
+
+  _cerrarDocenteDropdown() {
+    document.getElementById("docente-dropdown")?.classList.add("hidden");
+  }
+
+  async _seleccionarDocente(id) {
+    const docente = this.datosMaestros.docentes.find(
+      (d) => String(d.id) === String(id)
+    );
+
+    this.contexto.docente = docente ? String(docente.id) : null;
+
+    const search = document.getElementById("docente-search");
+
+    if (search) {
+      if (docente) {
+        const apellido = [
+          docente.apellido_paterno,
+          docente.apellido_materno,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        const nombre = [apellido, docente.nombres]
+          .filter(Boolean)
+          .join(", ");
+
+        const codigo = docente.codigo
+          ? `(${docente.codigo})`
+          : "";
+
+        search.value = `${nombre} ${codigo}`.trim();
+      } else {
+        search.value = "";
+      }
+    }
+
+    this._cerrarDocenteDropdown();
+
+    this._limpiarDatosEspecificos();
+
+    // Invalida consultas anteriores de tesis.
+    this._tesisRequestId++;
+
+    this.renderControlPeriodos();
+
+    if (!this.contexto.docente) {
+      this.periodosTesisDocente = [];
+      this._periodosTesisRequestId++;
+      this.periodosAsignadosDocente = [];
+      this.tesisAsignadasDocente = [];
+
+      this.actualizarPreview();
+      return;
+    }
+
+    await this.sincronizarDatosContexto();
   }
 
   configurarFormulario() {
@@ -430,32 +682,6 @@ export class EmisionModule {
       this.actualizarContexto();
     });
 
-    bindWithCleanup("sel-periodo", "change", () => {
-      this.actualizarContexto();
-      void this.sincronizarDatosContexto();
-    });
-
-    bindWithCleanup("sel-docente", "change", async (e) => {
-      this.contexto.docente = e.target.value || null;
-
-      this._limpiarDatosEspecificos();
-
-      // Cambiar de docente invalida cualquier consulta de tesis pendiente.
-      this._tesisRequestId++;
-
-      this.renderControlPeriodos();
-
-      if (!this.contexto.docente) {
-        this.periodosAsignadosDocente = [];
-        this.tesisAsignadasDocente = [];
-
-        this.actualizarPreview();
-        return;
-      }
-
-      await this.sincronizarDatosContexto();
-    });
-
     bindWithCleanup("input-fecha-emision", "change", (e) => {
       this.datosAutoCargados.fecha = e.target.value
         ? new Date(e.target.value)
@@ -482,6 +708,81 @@ export class EmisionModule {
 
     bindWithCleanup("btn-limpiar", "click", () => this.limpiarTodo());
 
+    // Buscador de docentes.
+    const docenteSearch = document.getElementById("docente-search");
+
+    if (docenteSearch) {
+      const abrir = () =>
+        this._renderDocenteDropdown(docenteSearch.value);
+
+      bindWithCleanup("docente-search", "input", () => {
+        // Si había un docente seleccionado, invalidar su contexto.
+        if (this.contexto.docente) {
+          this.contexto.docente = null;
+
+          this._limpiarDatosEspecificos();
+
+          // Invalidar consultas anteriores.
+          this._tesisRequestId++;
+          this._periodosTesisRequestId++;
+
+          this.periodosTesisDocente = [];
+          this.periodosAsignadosDocente = [];
+          this.tesisAsignadasDocente = [];
+
+          this.renderControlPeriodos();
+          this.actualizarPreview();
+        }
+        abrir();
+      });
+
+      bindWithCleanup("docente-search", "focus", abrir);
+      bindWithCleanup("docente-search", "click", abrir);
+
+      bindWithCleanup("docente-search", "blur", () => {
+        setTimeout(() => this._cerrarDocenteDropdown(), 150);
+      });
+
+      bindWithCleanup("docente-search", "keydown", (e) => {
+        if (e.key === "Escape") {
+          this._cerrarDocenteDropdown();
+        }
+      });
+    }
+    // Buscador de periodos.
+    const periodoSearch = document.getElementById("periodo-search");
+
+    if (periodoSearch) {
+      const abrir = () =>
+        this._renderPeriodoDropdown(periodoSearch.value);
+
+      bindWithCleanup("periodo-search", "input", () => {
+        // Si había un periodo seleccionado, invalidarlo.
+        if (this.contexto.periodo) {
+          this.contexto.periodo = null;
+
+          // Invalidar consultas y selección de tesis.
+          this._tesisRequestId++;
+          this._limpiarTesis();
+
+          this.actualizarPreview();
+        }
+        abrir();
+      });
+
+      bindWithCleanup("periodo-search", "focus", abrir);
+      bindWithCleanup("periodo-search", "click", abrir);
+
+      bindWithCleanup("periodo-search", "blur", () => {
+        setTimeout(() => this._cerrarPeriodoDropdown(), 150);
+      });
+
+      bindWithCleanup("periodo-search", "keydown", (e) => {
+        if (e.key === "Escape") {
+          this._cerrarPeriodoDropdown();
+        }
+      });
+    }
     // Chips de periodos (EE)
     const search = document.getElementById("chips-search");
     if (search) {
@@ -614,7 +915,6 @@ export class EmisionModule {
 
     const config = this._configuracionTipo(tipo.clave);
 
-    // Sin docente no hay asignaciones que consultar.
     if (!this.contexto.docente) {
       this.renderControlPeriodos();
       this.actualizarPreview();
@@ -622,8 +922,7 @@ export class EmisionModule {
     }
 
     try {
-      // Solo EE necesita recuperar los periodos asignados
-      // para construir su selección múltiple.
+      // EE conserva su consulta y selector múltiple.
       if (config.periodo === "multiple") {
         await this.cargarPeriodosDocente();
         this.renderChips();
@@ -635,18 +934,27 @@ export class EmisionModule {
         this.periodosIncluidos = new Set();
         this.datosAutoCargados.ee = [];
       }
-      // Consultar tesis únicamente cuando existen docente y periodo.
+
+      // Tesis utiliza periodos derivados de sus participaciones.
       if (config.roles && config.periodo === "unico") {
+        const actualizado = await this.cargarPeriodosTesisDocente();
+
+        // Una consulta anterior no debe modificar el contexto actual.
+        if (!actualizado) return;
+
+        this.renderControlPeriodos();
+
         if (this.contexto.periodo) {
           await this.cargarTesisDocente();
         } else {
           this._limpiarTesis();
         }
       } else {
+        this.periodosTesisDocente = [];
         this._limpiarTesis();
+        this.renderControlPeriodos();
       }
 
-      this.renderControlPeriodos();
       this.actualizarPreview();
 
     } catch (error) {
@@ -1045,14 +1353,16 @@ export class EmisionModule {
   _limpiarDatosEspecificos() {
     this.periodosIncluidos = new Set();
     this.periodosAsignadosDocente = [];
+    this.periodosTesisDocente = [];
+    this._periodosTesisRequestId++;
+    this.contexto.periodo = null;
 
     this._limpiarTesis();
 
     this.datosAutoCargados.ee = [];
     this.datosAutoCargados.tesis = [];
 
-    // Limpiar selector simple de periodo.
-    const periodo = document.getElementById("sel-periodo");
+    const periodo = document.getElementById("periodo-search");
 
     if (periodo) {
       periodo.value = "";
@@ -1126,8 +1436,7 @@ export class EmisionModule {
   actualizarContexto() {
     this.contexto.programa =
       document.getElementById("sel-programa")?.value || null;
-    this.contexto.periodo =
-      document.getElementById("sel-periodo")?.value || null;
+    // El ID del periodo se establece al seleccionar una opción del desplegable.
     this.renderControlPeriodos();
     if (this.contexto.tipo) {
       this.cargarFirmasPorDefecto();
@@ -1258,8 +1567,8 @@ export class EmisionModule {
         boton.addEventListener("click", () => {
           this.filtroRolTesis = opcion.valor;
 
-          // Si la tesis seleccionada no corresponde al nuevo filtro,
-          // se limpia la selección para evitar una selección oculta.
+          let cambioSeleccion = false;
+
           const seleccionada = this.tesisAsignadasDocente.find(
             (t) => Number(t.id) === Number(this.tesisSeleccionadaId)
           );
@@ -1271,10 +1580,14 @@ export class EmisionModule {
           ) {
             this.tesisSeleccionadaId = null;
             this._actualizarTesisPayload();
+            cambioSeleccion = true;
           }
 
           this.renderChipsTesis();
-          this.actualizarPreview();
+
+          if (cambioSeleccion) {
+            this.actualizarPreview();
+          }
         });
 
         filtros.appendChild(boton);
@@ -1289,9 +1602,6 @@ export class EmisionModule {
 
     this.renderTesisDropdown(search?.value || "");
   }
-
-
-
 
   renderTesisDropdown(query = "") {
     const container = document.getElementById("chips-tesis-container");
@@ -1415,7 +1725,6 @@ export class EmisionModule {
     });
   }
 
-
   _actualizarTesisPayload() {
     const tesisSeleccionada = this.tesisAsignadasDocente.find(
       (tesis) => Number(tesis.id) === Number(this.tesisSeleccionadaId)
@@ -1427,11 +1736,31 @@ export class EmisionModule {
       return;
     }
 
+    const alumno =
+      tesisSeleccionada.alumno_nombre ||
+      [
+        tesisSeleccionada.alumno_nombres,
+        tesisSeleccionada.alumno_ap,
+        tesisSeleccionada.alumno_am,
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+    const periodo = [
+      tesisSeleccionada.periodo_clave,
+      tesisSeleccionada.periodo_descripcion,
+    ]
+      .filter(Boolean)
+      .join(" - ");
+
     this.datosAutoCargados.tesis = [
       {
         ...tesisSeleccionada,
+
         id: Number(tesisSeleccionada.id),
-        alumno_nombre: tesisSeleccionada.alumno_nombre || "",
+
+        // Datos generales
+        alumno_nombre: alumno,
         titulo: tesisSeleccionada.titulo || "",
         generacion: tesisSeleccionada.generacion || "",
         fecha_asignacion: tesisSeleccionada.fecha_asignacion || null,
@@ -1440,11 +1769,19 @@ export class EmisionModule {
           tesisSeleccionada.fecha ||
           null,
         modalidad: tesisSeleccionada.modalidad || "",
-        rol: tesisSeleccionada.roles.join(", "),
+
+        // Campos específicos de DT
+        alumno,
+        tema: tesisSeleccionada.titulo || "",
+        periodo,
+        fecha_presentacion: tesisSeleccionada.fecha || "",
+        resultado: tesisSeleccionada.resultado || "",
+
+        // Roles del docente
+        rol: (tesisSeleccionada.roles || []).join(", "),
       },
     ];
   }
-
 
   _actualizarEstadoControlesTesis() {
     const habilitado = Boolean(
@@ -1470,6 +1807,37 @@ export class EmisionModule {
     if (dd) dd.classList.add("hidden");
   }
 
+  _renderOpcionesPeriodoTesis() {
+    const search = document.getElementById("periodo-search");
+    if (!search) return;
+
+    const periodos = this.periodosTesisDocente || [];
+
+    const periodoActual = periodos.find(
+      (p) => String(p.id) === String(this.contexto.periodo)
+    );
+
+    search.value = periodoActual
+      ? `${periodoActual.clave || ""} - ${periodoActual.descripcion || ""}`.trim()
+      : "";
+
+    search.disabled =
+      !this.contexto.docente || periodos.length === 0;
+  }
+
+  _restaurarOpcionesPeriodoGeneral() {
+    const search = document.getElementById("periodo-search");
+    if (!search) return;
+
+    const periodoActual = this.datosMaestros.periodos.find(
+      (p) => String(p.id) === String(this.contexto.periodo)
+    );
+
+    search.value = periodoActual
+      ? `${periodoActual.clave || ""} - ${periodoActual.descripcion || ""}`.trim()
+      : "";
+  }
+
   renderControlPeriodos() {
     const tipo = this.datosMaestros.tipos.find(
       (t) => String(t.id) === String(this.contexto.tipo)
@@ -1478,17 +1846,16 @@ export class EmisionModule {
     const gEE = document.getElementById("group-periodos-ee");
     const gSingle = document.getElementById("group-periodo-single");
     const gTesis = document.getElementById("group-tesis");
-    const selPeriodo = document.getElementById("sel-periodo");
-    const gAlumno = document.getElementById("group-alumno-single");
+    const periodoSearch = document.getElementById("periodo-search"); const gAlumno = document.getElementById("group-alumno-single");
 
     if (!tipo) {
       gEE?.classList.add("hidden");
       gSingle?.classList.add("hidden");
       gTesis?.classList.add("hidden");
 
-      if (selPeriodo) {
-        selPeriodo.disabled = true;
-        selPeriodo.value = "";
+      if (periodoSearch) {
+        periodoSearch.disabled = true;
+        periodoSearch.value = "";
       }
 
       return;
@@ -1508,9 +1875,15 @@ export class EmisionModule {
       gSingle.classList.toggle("hidden", config.periodo !== "unico");
     }
 
-    if (selPeriodo) {
-      selPeriodo.disabled =
-        config.periodo !== "unico" || !hayDocente;
+    if (periodoSearch) {
+      if (esTipoTesis) {
+        this._renderOpcionesPeriodoTesis();
+      } else {
+        this._restaurarOpcionesPeriodoGeneral();
+
+        periodoSearch.disabled =
+          config.periodo !== "unico" || !hayDocente;
+      }
     }
 
     if (gTesis) {
@@ -1581,7 +1954,7 @@ export class EmisionModule {
     opciones.forEach((p) => {
       const item = document.createElement("div");
       item.className = "dd-item";
-      item.textContent = `${p.clave} - ${p.descripcion}`;
+      item.textContent = p.descripcion || "";
 
       item.addEventListener("mousedown", (e) => e.preventDefault());
       item.addEventListener("click", async () => {
@@ -1838,8 +2211,8 @@ export class EmisionModule {
         .filter(Boolean)
         .join(" "),
       docente_codigo: doc?.codigo || "",
-      docente_asignado, // NUEVO
-      docente_director, // NUEVO
+      docente_asignado,
+      docente_director,
 
       periodo_clave:
         this.datosMaestros.periodos.find(
@@ -1934,10 +2307,9 @@ export class EmisionModule {
       return;
     }
 
-    const docenteVal = document.getElementById("sel-docente")?.value;
-    if (!docenteVal) {
+    if (!this.contexto.docente) {
       Toast.warning("Seleccione un docente para continuar.", 6000);
-      document.getElementById("sel-docente")?.focus();
+      document.getElementById("docente-search")?.focus();
       return;
     }
 
@@ -1987,6 +2359,18 @@ export class EmisionModule {
             "para los periodos seleccionados. Verifique que el docente tenga asignaciones activas.",
             7000
           );
+          return;
+        }
+      }
+
+      if (config.roles) {
+        if (!this.contexto.periodo) {
+          Toast.warning("Seleccione un periodo para continuar.", 6000);
+          return;
+        }
+
+        if (!this.tesisSeleccionadaId) {
+          Toast.warning("Seleccione un trabajo recepcional para continuar.", 6000);
           return;
         }
       }

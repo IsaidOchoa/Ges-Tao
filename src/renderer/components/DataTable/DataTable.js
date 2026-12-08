@@ -21,7 +21,7 @@ export class DataTable {
     this.render();
   }
 
-  // 🔹 NUEVO: Renderizar header dinámico según configuración
+  // NUEVO: Renderizar header dinámico según configuración
   renderHeader() {
     const tbody = document.getElementById(this.tbodyId);
     if (!tbody) return;
@@ -56,17 +56,17 @@ export class DataTable {
     headerHTML += '</tr>';
     thead.innerHTML = headerHTML;
     
-    console.log(`✅ DataTable: Header renderizado con ${this.columns.length} columnas + expandable:${this.expandable} + actions:${this.actions}`);
+    console.log(`DataTable: Header renderizado con ${this.columns.length} columnas + expandable:${this.expandable} + actions:${this.actions}`);
   }
 
   render() {
     const tbody = document.getElementById(this.tbodyId);
     if (!tbody) {
-      console.error(`❌ DataTable: tbody "${this.tbodyId}" no encontrado`);
+      console.error(`DataTable: tbody "${this.tbodyId}" no encontrado`);
       return;
     }
     
-    // 🔹 Renderizar header dinámico PRIMERO
+    // Renderizar header dinámico PRIMERO
     this.renderHeader();
     
     tbody.innerHTML = '';

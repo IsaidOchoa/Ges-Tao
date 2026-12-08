@@ -1,9 +1,38 @@
+
 /* styles/views/_configuracion.css */
+
+/* =========================================
+   CONTENEDOR Y DISTRIBUCIÓN
+========================================= */
+
 .settings-container {
-  max-width: 900px;
+  width: 100%;
+  max-width: 1100px;
   margin: 0 auto;
-  padding-bottom: 50px;
+  padding-bottom: 30px;
 }
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.settings-preferences,
+.settings-sidebar {
+  min-width: 0;
+}
+
+.settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================================
+   TÍTULOS Y DESCRIPCIONES
+========================================= */
 
 .section-title {
   font-size: 1.1rem;
@@ -12,6 +41,11 @@
   align-items: center;
   gap: 10px;
   font-weight: 700;
+  color: var(--text-dark);
+}
+
+.section-title i {
+  color: var(--primary-color);
 }
 
 .section-desc {
@@ -19,44 +53,233 @@
   font-size: 0.9rem;
   margin-bottom: 20px;
   margin-top: 0;
+  line-height: 1.5;
 }
 
-.settings-divider {
-  border: 0;
-  height: 1px;
-  background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
-  margin: 40px 0;
+/* =========================================
+   PREFERENCIAS DE LA APLICACIÓN
+========================================= */
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  width: 100%;
 }
 
-/* Inputs Generales */
+.setting-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.2s ease;
+}
+
+.setting-option:first-child {
+  border-top: 1px solid var(--border-color);
+}
+
+.setting-option:hover {
+  background-color: var(--bg-light);
+  border-radius: var(--radius-sm);
+}
+
+.setting-option-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-option-title {
+  display: block;
+  color: var(--text-dark);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.setting-option-desc {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+
+/* Switch dentro de las preferencias */
+.setting-option .toggle-switch {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* =========================================
+   TARJETAS DE LA COLUMNA DERECHA
+========================================= */
+
+.settings-card {
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-card .section-title {
+  font-size: 1rem;
+  margin-top: 0;
+}
+
+.settings-card .section-desc {
+  margin-bottom: 16px;
+}
+
+/* =========================================
+   RUTA DE ALMACENAMIENTO
+========================================= */
+
+.settings-path-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-path-control input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary, #f1f5f9);
+  color: var(--text-dark);
+  box-sizing: border-box;
+}
+
+.settings-path-control button {
+  align-self: flex-start;
+}
+
+.settings-path-message {
+  font-size: 0.8rem;
+  margin-top: 7px;
+  color: var(--text-muted);
+  min-height: 1.2em;
+}
+
+/* =========================================
+   TUTORIAL Y SOPORTE
+========================================= */
+
+.settings-help-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-help-actions button {
+  width: 100%;
+}
+
+/* =========================================
+   INPUTS GENERALES
+========================================= */
+
 .settings-section input[type="text"],
 .settings-section input[type="email"],
-.settings-section input[type="password"] {
+.settings-section input[type="password"],
+.settings-card input[type="text"],
+.settings-card input[type="email"],
+.settings-card input[type="password"] {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  background-color: var(--bg-white); 
+  background-color: var(--bg-white);
   color: var(--text-dark);
   transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  box-sizing: border-box;
 }
 
-/* Input readonly en modo oscuro */
-body[data-theme="dark"] .settings-section input[readonly] {
+/* =========================================
+   DIVISORES
+========================================= */
+
+.settings-divider {
+  border: 0;
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0),
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0)
+  );
+  margin: 40px 0;
+}
+
+/* =========================================
+   MODO OSCURO
+========================================= */
+
+body[data-theme="dark"] .settings-card {
+  background-color: var(--bg-light);
+}
+
+body[data-theme="dark"] .settings-option-title {
+  color: var(--text-dark);
+}
+
+body[data-theme="dark"] .settings-option-desc {
+  color: var(--text-muted);
+}
+
+body[data-theme="dark"] .settings-path-control input[readonly] {
   background-color: #333 !important;
   color: #ecf0f1 !important;
   border-color: #555 !important;
 }
 
-/* Botones Outline en modo oscuro */
-body[data-theme="dark"] .btn-outline {
-  border-color: var(--text-muted) !important; 
+body[data-theme="dark"] .settings-path-control .btn-outline {
+  border-color: var(--text-muted) !important;
   color: var(--text-muted) !important;
   background-color: transparent !important;
 }
 
-body[data-theme="dark"] .btn-outline:hover {
+body[data-theme="dark"] .settings-path-control .btn-outline:hover {
   border-color: #ffffff !important;
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-theme="dark"] .settings-divider {
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0)
+  ) !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .settings-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .setting-option {
+    gap: 12px;
+    padding: 14px 8px;
+  }
 }

@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="es">
   <head>
@@ -35,17 +36,11 @@
           <table class="cert-table">
             <colgroup>
               <col style="width: 20%" />
-              <!-- Alumno -->
               <col style="width: 15%" />
-              <!-- Fecha de Examen -->
               <col style="width: 25%" />
-              <!-- Título de Trabajo -->
               <col style="width: 14%" />
-              <!-- Resultado -->
               <col style="width: 13%" />
-              <!-- Modalidad -->
               <col style="width: 13%" />
-              <!-- Sinodal/Jurado -->
             </colgroup>
             <thead>
               <tr>
@@ -58,14 +53,16 @@
               </tr>
             </thead>
             <tbody>
+              {{#LOOP:tesis}}
               <tr>
-                <td>{{DATO:alumno}}</td>
-                <td>{{DATO:fecha_examen}}</td>
-                <td>{{DATO:titulo}}</td>
-                <td>{{DATO:resultado}}</td>
-                <td>{{DATO:modalidad}}</td>
-                <td>{{DATO:rol}}</td>
+                <td>{{alumno}}</td>
+                <td>{{fecha_examen}}</td>
+                <td>{{titulo}}</td>
+                <td>{{resultado}}</td>
+                <td>{{modalidad}}</td>
+                <td>{{rol}}</td>
               </tr>
+              {{/LOOP:tesis}}
             </tbody>
           </table>
           {{INCLUDE:pie}}
@@ -74,3 +71,4 @@
     </div>
   </body>
 </html>
+```

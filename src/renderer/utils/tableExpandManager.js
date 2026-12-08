@@ -1,86 +1,164 @@
+
 // src/renderer/utils/tableExpandManager.js
 
+function setExpansionState(row, detailsRow, isExpanded) {
+  const cell = detailsRow.querySelector('.expansion-cell');
+  const content = detailsRow.querySelector('.expansion-content');
+
+  if (!cell || !content) return;
+
+  if (isExpanded) {
+    // Preparar el estado inicial de apertura.
+    detailsRow.classList.remove('is-closing');
+    detailsRow.classList.remove('hidden');
+    row.classList.add('expanded');
+
+    cell.style.paddingTop = '0px';
+    cell.style.paddingBottom = '0px';
+
+    content.style.maxHeight = '0px';
+    content.style.opacity = '0';
+    content.style.transform = 'translateY(-6px)';
+
+    void detailsRow.offsetHeight;
+
+    requestAnimationFrame(() => {
+      cell.style.removeProperty('padding-top');
+      cell.style.removeProperty('padding-bottom');
+
+      content.style.maxHeight = `${content.scrollHeight}px`;
+      content.style.opacity = '1';
+      content.style.transform = 'translateY(0)';
+
+      const finishOpening = (event) => {
+        if (
+          event.target !== content ||
+          event.propertyName !== 'max-height'
+        ) return;
+
+        content.removeEventListener('transitionend', finishOpening);
+        content.style.maxHeight = 'none';
+      };
+
+      content.addEventListener('transitionend', finishOpening);
+    });
+
+  } else {
+    // Capturar la altura actual antes de contraer.
+    content.style.maxHeight = `${content.scrollHeight}px`;
+    content.style.opacity = '1';
+    content.style.transform = 'translateY(0)';
+
+    void detailsRow.offsetHeight;
+
+    detailsRow.classList.add('is-closing');
+    row.classList.remove('expanded');
+
+    const finishClosing = (event) => {
+      if (
+        event.target !== content ||
+        event.propertyName !== 'max-height'
+      ) return;
+
+      content.removeEventListener('transitionend', finishClosing);
+
+      detailsRow.classList.add('hidden');
+      detailsRow.classList.remove('is-closing');
+
+      content.style.removeProperty('max-height');
+      content.style.removeProperty('opacity');
+      content.style.removeProperty('transform');
+
+      cell.style.removeProperty('padding-top');
+      cell.style.removeProperty('padding-bottom');
+    };
+
+    content.addEventListener('transitionend', finishClosing);
+
+    requestAnimationFrame(() => {
+      content.style.maxHeight = '0px';
+      content.style.opacity = '0';
+      content.style.transform = 'translateY(-6px)';
+
+      cell.style.paddingTop = '0px';
+      cell.style.paddingBottom = '0px';
+    });
+  }
+} // Cierre de setExpansionState()
+
+
 export function initTableExpandManager() {
-  console.log('🚀 [TableExpandManager] Inicializando gestor global de expansión...');
+  console.log('[TableExpandManager] Inicializando gestor global de expansión...');
 
   document.addEventListener('click', (e) => {
+
     // ==========================================
-    // CASO 1: El usuario hizo clic explícitamente en la flecha
+    // CASO 1: Clic explícito en la flecha
     // ==========================================
     const arrow = e.target.closest('.row-arrow');
+
     if (arrow) {
       e.preventDefault();
-      e.stopPropagation(); // ⚠️ CLAVE: Detiene la propagación para que NO active el onclick legacy
+      e.stopPropagation();
 
       const row = arrow.closest('.data-row');
       const rowId = row?.dataset.id;
-      const detailsRow = rowId ? document.getElementById(`details-${rowId}`) : null;
+      const detailsRow = rowId
+        ? document.getElementById(`details-${rowId}`)
+        : null;
 
       if (!row || !detailsRow) return;
 
       const isNowExpanded = !row.classList.contains('expanded');
-      
-      if (isNowExpanded) {
-        row.classList.add('expanded');
-        detailsRow.classList.remove('hidden');
-      } else {
-        row.classList.remove('expanded');
-        detailsRow.classList.add('hidden');
-      }
 
-      // Disparar evento para que el módulo cargue sus chips
+      setExpansionState(row, detailsRow, isNowExpanded);
+
       row.dispatchEvent(new CustomEvent('table:rowExpanded', {
         bubbles: true,
         detail: { rowId, isExpanded: isNowExpanded }
       }));
-      
-      return; // Terminamos aquí, la flecha ya fue manejada
+
+      return;
     }
 
     // ==========================================
-    // CASO 2: El usuario hizo clic en cualquier parte de la fila
+    // CASO 2: Clic en cualquier parte de la fila
     // ==========================================
     const row = e.target.closest('.data-row');
     if (!row) return;
 
-    // 🛡️ REGLA DE COMPATIBILIDAD: Si la fila tiene un "onclick" inline (código legacy),
-    // NO intervenimos. Dejamos que el módulo antiguo (ej. DocenteModule) lo maneje solo.
+    // Compatibilidad con módulos antiguos.
     if (row.hasAttribute('onclick')) {
-      return; 
+      return;
     }
 
-    // 🛡️ REGLA DE SEGURIDAD: Ignorar clics en elementos interactivos (botones, menús, etc.)
-    // para que el gestor no interfiera con su funcionalidad.
-    const isInteractive = e.target.closest('button, input, select, a, .context-menu, .action-icon-container, .btn-manage');
+    // Ignorar elementos interactivos.
+    const isInteractive = e.target.closest(
+      'button, input, select, a, .context-menu, .action-icon-container, .btn-manage'
+    );
+
     if (isInteractive) {
-      return; 
+      return;
     }
 
-    // Si llegamos aquí, es una fila NUEVA (sin onclick legacy, como ConsultRenderer) 
-    // y el clic fue en un área segura. Nosotros tomamos el control.
     e.preventDefault();
-    
+
     const rowId = row.dataset.id;
-    const detailsRow = rowId ? document.getElementById(`details-${rowId}`) : null;
+    const detailsRow = rowId
+      ? document.getElementById(`details-${rowId}`)
+      : null;
 
     if (!detailsRow) return;
 
     const isNowExpanded = !row.classList.contains('expanded');
-    
-    if (isNowExpanded) {
-      row.classList.add('expanded');
-      detailsRow.classList.remove('hidden');
-    } else {
-      row.classList.remove('expanded');
-      detailsRow.classList.add('hidden');
-    }
 
-    // Disparar evento para que ConsultRenderer cargue los chips
+    setExpansionState(row, detailsRow, isNowExpanded);
+
     row.dispatchEvent(new CustomEvent('table:rowExpanded', {
       bubbles: true,
       detail: { rowId, isExpanded: isNowExpanded }
     }));
   });
 
-  console.log('✅ [TableExpandManager] Listener global registrado exitosamente.');
+  console.log('[TableExpandManager] Listener global registrado exitosamente.');
 }

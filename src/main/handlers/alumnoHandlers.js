@@ -33,7 +33,7 @@ module.exports = () => {
       const rows = db.prepare(query).all();
       return { success: true, rows };
     } catch (error) {
-      console.error("❌ [IPC] Error en obtener-alumnos:", error);
+      console.error("[IPC] Error en obtener-alumnos:", error);
       return { success: false, error: error.message };
     }
   });
@@ -156,7 +156,7 @@ module.exports = () => {
         );
         return { success: true };
       } catch (err) {
-        console.error("❌ Error actualizando alumno:", err);
+        console.error("Error actualizando alumno:", err);
         return { success: false, error: err.message };
       }
     },

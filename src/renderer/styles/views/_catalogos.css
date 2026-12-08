@@ -57,6 +57,7 @@
   display: block;
 }
 
+
 /* ===== Encabezado compacto de catálogos ===== */
 .tab-content > .card {
   display: flex;
@@ -65,39 +66,51 @@
   gap: 10px 30px;
 }
 
-.tab-content > .card > .card-header-action,
-.tab-content > .card .section-title-group {
+/* El encabezado de acciones se aplana para distribuir
+   sus elementos directamente dentro de la tarjeta */
+.tab-content > .card > .card-header-action {
   display: contents;
 }
 
-/* Fila 1: título | buscador (elástico) | botón */
-.tab-content .section-title {
+/* Contenedor del título y descripción */
+.tab-content .section-title-group {
   order: 1;
+  display: flex;
+  flex-direction: column;
   flex: 0 1 auto;
+  min-width: 200px;
+  gap: 4px;
   margin: 0;
 }
 
+/* Título */
+.tab-content .section-title {
+  margin: 0;
+}
+
+/* Descripción */
+.tab-content .section-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Buscador */
 .tab-content .search-wrapper {
   order: 2;
-  flex: 1 1 320px;      /* crece para ocupar el espacio disponible */
-  min-width: 220px;     /* piso antes de provocar salto de línea */
+  flex: 1 1 320px;
+  min-width: 220px;
   margin: 0;
   width: auto;
 }
 
+/* Botón */
 .tab-content .card-header-action .btn {
   order: 3;
   flex: 0 0 auto;
 }
 
-/* Fila 2: descripción pegada a la izquierda, como renglón nuevo */
-.tab-content .section-desc {
-  order: 4;
-  flex-basis: 100%;
-  margin: 0;
-}
-
-/* Tabla y estado vacío: cada uno su propia fila */
+/* Tabla y estado vacío */
 .tab-content .table-responsive,
 .tab-content .empty-state {
   order: 5;
@@ -105,17 +118,19 @@
   width: 100%;
 }
 
-/* Vista angosta: título + botón arriba, buscador abajo a lo ancho */
+/* Vista angosta */
 @media (max-width: 760px) {
   .tab-content .card-header-action .btn {
     order: 2;
     margin-left: auto;
   }
+
   .tab-content .search-wrapper {
     order: 3;
     flex-basis: 100%;
   }
 }
+
 
 /* =========================================
    2. LAYOUT DE TARJETAS Y CABECERAS
@@ -457,28 +472,39 @@
   font-weight: 700;
 }
 
+
+
 /* Chips de resumen */
 .summary-chips {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.chip {
-  background: var(--bg-white);
-  border: 1px solid var(--border-color);
-  padding: 6px 10px;
-  border-radius: 20px;
+.expansion-cell .summary-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(52, 152, 219, 0.1);
+  border: 1px solid rgba(52, 152, 219, 0.5);
+
+  padding: 5px 11px;
+  border-radius: 999px !important;
+
   font-size: 0.85rem;
-  color: var(--text-dark);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  color: #3498db;
+  font-weight: 600;
+
+  box-shadow: none;
 }
 
-.chip.accent {
-  border-color: var(--accent-color);
+/* La variante accent conserva exactamente el mismo aspecto */
+.expansion-cell .summary-chips .chip.accent {
   background: rgba(52, 152, 219, 0.1);
-  color: var(--accent-color);
-  font-weight: 600;
+  border-color: rgba(52, 152, 219, 0.5);
+  color: #3498db;
 }
 
 /* Panel de Acción (Derecha) */
@@ -617,6 +643,7 @@
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 1px;
   flex: 1;
+  margin-bottom: 0;
 }
 
 .tabs-container::-webkit-scrollbar {
@@ -755,3 +782,75 @@
 .modal-tesis .modal-body {
   padding: 1rem 1.25rem;
 }
+
+
+/* =========================================
+   COMPACTACIÓN DE FILAS DE CATÁLOGOS
+   ========================================= */
+
+/* Filas principales */
+.tab-content .data-row > td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  vertical-align: middle;
+}
+
+/* La columna de expansión conserva su tamaño */
+.tab-content .data-row > td.col-expand {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* =========================================
+   FILAS DESPLEGABLES
+   ========================================= */
+
+/* La celda ocupa exactamente el ancho de la tabla */
+.tab-content .expansion-cell {
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Distribución horizontal y compacta */
+.tab-content .expansion-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 20px;
+  box-sizing: border-box;
+}
+
+/* Panel de resumen */
+.tab-content .info-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Chips más compactos */
+.tab-content .summary-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-content .summary-chips .chip {
+  padding: 4px 9px;
+  font-size: 0.8rem;
+}
+
+/* Panel de acción */
+.tab-content .action-panel {
+  min-width: 0;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+/* El botón deja de tener márgenes que lo desplacen */
+.tab-content .btn-manage {
+  margin: 0;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+}
+
