@@ -21,11 +21,29 @@ module.exports = () => {
 
   ipcMain.handle('abrir-archivo-pdf', async (event, rutaArchivo) => {
     try {
-      if (!rutaArchivo) return { success: false, error: 'Ruta no disponible' };
-      await shell.openPath(rutaArchivo);
+      if (!rutaArchivo) {
+        return {
+          success: false,
+          error: 'Ruta no disponible'
+        };
+      }
+
+      const error = await shell.openPath(rutaArchivo);
+
+      if (error) {
+        return {
+          success: false,
+          error
+        };
+      }
+
       return { success: true };
+
     } catch (error) {
-      return { success: false, error: 'No se pudo abrir el archivo' };
+      return {
+        success: false,
+        error: error.message || 'No se pudo abrir el archivo'
+      };
     }
   });
 };

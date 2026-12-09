@@ -517,26 +517,48 @@ module.exports = () => {
   ipcMain.handle("obtener-biblioteca-constancias", async () => {
     try {
       const db = getDB();
+
       const query = `
-        SELECT 
-          c.id, c.folio, c.estado, c.fecha_emision, c.ruta_archivo,
-          t.nombre as tipo_nombre, t.clave as tipo_clave,
-          d.apellido_paterno, d.nombres as docente_nombre, d.codigo as docente_codigo,
-          p.clave as periodo_clave, p.descripcion as periodo_desc,
-          prog.nombre as programa_nombre,
-          ee.nombre as ee_nombre, ee.clave_ee as ee_clave
-        FROM constancias c
-        LEFT JOIN docentes d ON c.docente_id = d.id
-        LEFT JOIN periodos p ON c.periodo_id = p.id
-        LEFT JOIN tipos_constancia t ON c.tipo_constancia_id = t.id
-        LEFT JOIN programas_institucionales prog ON c.programa_id = prog.id
-        LEFT JOIN experiencias_educativas ee ON c.ee_id = ee.id
-        ORDER BY c.fecha_emision DESC
-      `;
+      SELECT
+        c.id,
+        c.folio,
+        c.fecha_emision,
+        c.ruta_archivo,
+
+        t.nombre AS tipo_nombre,
+
+        d.nombres AS docente_nombre,
+        d.apellido_paterno,
+        d.apellido_materno,
+
+        p.clave AS periodo_clave
+
+      FROM constancias c
+
+      LEFT JOIN docentes d
+        ON c.docente_id = d.id
+
+      LEFT JOIN periodos p
+        ON c.periodo_id = p.id
+
+      LEFT JOIN tipos_constancia t
+        ON c.tipo_constancia_id = t.id
+
+      ORDER BY c.fecha_emision DESC
+    `;
+
       const rows = db.prepare(query).all();
+
       return { success: true, rows };
+
     } catch (error) {
-      return { success: false, error: error.message };
+      console.error("Error obteniendo biblioteca:", error);
+
+      return {
+        success: false,
+        error: error.message,
+        rows: []
+      };
     }
   });
 

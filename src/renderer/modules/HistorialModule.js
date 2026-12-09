@@ -4,7 +4,7 @@ export class HistorialModule {
   }
 
   async init() {
-    console.log('🚀 [HistorialModule] Iniciando...');
+    console.log('[HistorialModule] Iniciando...');
     await this.cargarHistorial();
     this.configurarBuscador();
   }
