@@ -64,6 +64,11 @@
     transform: translateY(0);
 }
 
+.tutorial-dialog-overlay.tutorial-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 /* =========================================
    PERSONAJE
    ========================================= */
@@ -103,7 +108,6 @@
 .tutorial-character-placeholder {
     color: #16bfd2;
     font-size: 4rem;
-
     display: flex;
     align-items: center;
     justify-content: center;
@@ -117,33 +121,26 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-
     min-width: 0;
     padding: 12px 12px 5px 0;
 }
 
 .tutorial-dialog-speaker {
     color: #16bfd2;
-
     font-size: 0.85rem;
     font-weight: 800;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-
     margin-bottom: 15px;
 }
 
 .tutorial-dialog-message {
     flex: 1;
-
     color: #f2f5f7;
-
     font-size: 1rem;
     line-height: 1.8;
-
     white-space: pre-wrap;
     overflow-wrap: break-word;
-
     min-height: 90px;
 }
 
@@ -155,7 +152,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 12px;
     margin-top: 16px;
 }
@@ -167,21 +163,16 @@
 
 .tutorial-dialog-next {
     padding: 9px 15px;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 9px;
-
     background: transparent;
     color: #16bfd2;
-
     border: 1px solid rgba(22, 191, 210, 0.45);
     border-radius: 6px;
-
     font-size: 0.85rem;
     font-weight: 700;
-
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -196,22 +187,16 @@
     position: absolute;
     top: 9px;
     right: 9px;
-
     width: 30px;
     height: 30px;
-
     padding: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: transparent;
     color: #91a9b8;
-
     border: none;
     border-radius: 5px;
-
     cursor: pointer;
     z-index: 3;
 }
@@ -222,56 +207,143 @@
 }
 
 /* =========================================
-   RESPONSIVE
+   CONTROL DE MÚSICA
    ========================================= */
 
-@media (max-width: 650px) {
+.tutorial-audio-control {
+    position: fixed;
+    top: 10px;
+    right: 24px;
+    z-index: 100002;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #16bfd2;
+    background: #142331;
+    border: 1px solid rgba(22, 191, 210, 0.5);
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
 
+.tutorial-audio-control:hover {
+    background: #1d3547;
+    border-color: #16bfd2;
+}
+
+/* =========================================
+   TARJETA AUXILIAR DE TAREA
+   ========================================= */
+
+.tutorial-task-card {
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    z-index: 99999;
+    width: 260px;
+    padding: 18px;
+    color: var(--text-primary, #e8eef2);
+    background: rgba(20, 35, 49, 0.94);
+    border: 1px solid rgba(22, 191, 210, 0.65);
+    border-radius: 10px;
+    box-shadow:
+        0 0 0 3px rgba(22, 191, 210, 0.08),
+        0 12px 30px rgba(0, 0, 0, 0.25);
+    animation: tutorial-card-appear 0.25s ease;
+}
+
+.tutorial-task-card-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #16bfd2;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(22, 191, 210, 0.25);
+}
+
+.tutorial-task-card-description {
+    margin: 13px 0;
+    font-size: 0.83rem;
+    line-height: 1.5;
+}
+
+.tutorial-task-card ul {
+    margin: 0;
+    padding-left: 19px;
+    font-size: 0.82rem;
+    line-height: 1.9;
+}
+
+.tutorial-task-card li span {
+    color: #91a9b8;
+    font-size: 0.75rem;
+}
+
+.tutorial-task-card-note {
+    margin: 14px 0 0;
+    padding-top: 11px;
+    border-top: 1px solid rgba(22, 191, 210, 0.2);
+    color: #91a9b8;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+@keyframes tutorial-card-appear {
+    from {
+        opacity: 0;
+        transform: translate(12px, -50%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 650px) {
     .tutorial-dialog-overlay {
         padding: 15px;
     }
-
     .tutorial-dialog-panel {
         grid-template-columns: 115px minmax(0, 1fr);
         gap: 14px;
-
         min-height: 210px;
         padding: 13px;
     }
-
     .tutorial-character-area {
         min-height: 175px;
     }
-
     .tutorial-dialog-content {
         padding-right: 5px;
     }
-
     .tutorial-dialog-message {
         font-size: 0.9rem;
         line-height: 1.6;
     }
-
     .tutorial-dialog-prompt {
         display: none;
     }
 }
 
 @media (max-width: 420px) {
-
     .tutorial-dialog-panel {
         grid-template-columns: 1fr;
     }
-
     .tutorial-character-area {
         min-height: 130px;
         max-height: 150px;
     }
-
     .tutorial-character-image {
         max-height: 145px;
     }
-
     .tutorial-dialog-message {
         min-height: 85px;
     }

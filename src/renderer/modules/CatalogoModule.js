@@ -230,11 +230,7 @@ export class CatalogoModule {
 
       newBtn._hasClickListener = true;
       newBtn.addEventListener("click", () => {
-        this.activateTab(newBtn.id);
-        const initFn = this.moduleMap[newBtn.id];
-        if (initFn) {
-          setTimeout(() => initFn(), 50);
-        }
+        this.initializeModuleByTab(newBtn.id);
       });
     });
   }
@@ -244,17 +240,14 @@ export class CatalogoModule {
   // =========================================
   setupDelegation(container) {
     container.addEventListener("click", (e) => {
+
       const btn = e.target.closest(".tab-btn");
+
       if (!btn) return;
 
-      if (!btn._hasClickListener) {
-        this.activateTab(btn.id);
-        const initFn = this.moduleMap[btn.id];
-        if (initFn) {
-          console.log(`🔗 Delegando a ${btn.id}...`);
-          setTimeout(() => initFn(), 50);
-        }
-      }
+      if (btn._hasClickListener) return;
+
+      this.initializeModuleByTab(btn.id);
     });
   }
 
@@ -262,38 +255,80 @@ export class CatalogoModule {
   // INICIALIZACIÓN DE MÓDULO POR PESTAÑA (LAZY LOAD)
   // =========================================
   async initializeModuleByTab(buttonId) {
-    // Si ya se inicializó este módulo, solo activar visualmente (sin re-ejecutar)
+
+    // =========================================
+    // MÓDULO YA INICIALIZADO
+    // =========================================
+
     if (this.initializedModules.has(buttonId)) {
+
       this.activateTab(buttonId);
+
+      // Notificar al tutorial aunque el módulo
+      // ya estuviera cargado anteriormente.
+      this.notificarHitoTutorial(buttonId);
+
       console.log(
-        `[CatalogoModule] Módulo "${buttonId}" ya cargado, usando caché`,
+        `[CatalogoModule] Módulo "${buttonId}" recuperado de caché`
       );
+
       return;
     }
 
+    // =========================================
+    // INICIALIZAR MÓDULO
+    // =========================================
+
     const initFn = this.moduleMap[buttonId];
-    if (initFn) {
-      this.activateTab(buttonId);
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    if (!initFn) {
+      console.warn(
+        `[CatalogoModule] No hay módulo registrado para: ${buttonId}`
+      );
+
+      return;
+    }
+
+    this.activateTab(buttonId);
+
+    await new Promise(resolve =>
+      requestAnimationFrame(resolve)
+    );
+
+    try {
+
       await initFn();
 
-      // ✅ Marcar como inicializado para futuras navegaciones
+      // Registrar como inicializado únicamente
+      // después de completar su inicialización.
       this.initializedModules.add(buttonId);
-      console.log(`✅ [CatalogoModule] Módulo "${buttonId}" inicializado`);
+
+      console.log(
+        `[CatalogoModule] Módulo "${buttonId}" inicializado`
+      );
+
+      // Notificar al tutorial después de cargar
+      // satisfactoriamente el catálogo.
+      this.notificarHitoTutorial(buttonId);
 
       const tabBtn = document.getElementById(buttonId);
+
       if (tabBtn && this.tabsContainer) {
         tabBtn.scrollIntoView({
           behavior: "smooth",
           block: "nearest",
-          inline: "center",
+          inline: "center"
         });
       }
-    } else {
-      console.warn(
-        `[CatalogoModule] No hay módulo registrado para: ${buttonId}`,
+
+    } catch (error) {
+
+      console.error(
+        `[CatalogoModule] Error inicializando "${buttonId}":`,
+        error
       );
-      console.log("moduleMap keys:", Object.keys(this.moduleMap));
+
+      throw error;
     }
   }
 

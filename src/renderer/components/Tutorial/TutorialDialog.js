@@ -1,48 +1,41 @@
-
 import './TutorialDialog.css';
 
 export class TutorialDialog {
-  constructor(options = {}) {
-    this.sprites = options.sprites || {};
+    constructor(options = {}) {
+        this.sprites = options.sprites || {};
+        this.musicSrc = options.musicSrc || null;
+        this.musicVolume = options.musicVolume ?? 0.20;
+        this.backgroundMusic = null;
+        this.onNext = options.onNext || null;
+        this.onClose = options.onClose || null;
+        this.charDelay = options.charDelay ?? 28;
+        this.element = null;
+        this.image = null;
+        this.placeholder = null;
+        this.message = null;
+        this.speaker = null;
+        this.prompt = null;
+        this.nextLabel = null;
+        this.currentSprite = null;
+        this.spriteRequest = 0;
+        this.fullText = '';
+        this.characters = [];
+        this.characterIndex = 0;
+        this.isTyping = false;
+        this.typeTimer = null;
+        this.closing = false;
+        this.audioControl = null;
+        this.taskCard = null;
+        this.audioEnabled = true;
+    }
 
-    this.onNext = options.onNext || null;
-    this.onClose = options.onClose || null;
-
-    this.charDelay = options.charDelay ?? 28;
-
-    this.element = null;
-    this.image = null;
-    this.placeholder = null;
-    this.message = null;
-    this.speaker = null;
-    this.prompt = null;
-    this.nextLabel = null;
-
-    this.currentSprite = null;
-    this.spriteRequest = 0;
-
-    this.fullText = '';
-    this.characters = [];
-    this.characterIndex = 0;
-
-    this.isTyping = false;
-    this.typeTimer = null;
-    this.closing = false;
-  }
-
-  // =========================================
-  // CREAR INTERFAZ
-  // =========================================
-
-  show() {
-    if (this.element) return;
-
-    this.closing = false;
-
-    this.element = document.createElement('div');
-    this.element.className = 'tutorial-dialog-overlay';
-
-    this.element.innerHTML = `
+    // CREAR INTERFAZ
+    mount() {
+        if (this.element) return;
+        this.closing = false;
+        this.element = document.createElement('div');
+        this.element.className = 'tutorial-dialog-overlay';
+        this.element.innerHTML = `
       <div class="tutorial-dialog-backdrop"></div>
 
       <section
@@ -108,258 +101,341 @@ export class TutorialDialog {
       </section>
     `;
 
-    document.body.appendChild(this.element);
+        document.body.appendChild(this.element);
+        this.image = this.element.querySelector(
+            '.tutorial-character-image'
+        );
+        this.placeholder = this.element.querySelector(
+            '.tutorial-character-placeholder'
+        );
+        this.message = this.element.querySelector(
+            '.tutorial-dialog-message'
+        );
+        this.speaker = this.element.querySelector(
+            '.tutorial-dialog-speaker'
+        );
+        this.prompt = this.element.querySelector(
+            '.tutorial-dialog-prompt'
+        );
+        this.nextLabel = this.element.querySelector(
+            '.tutorial-dialog-next span'
+        );
+        const panel = this.element.querySelector(
+            '.tutorial-dialog-panel'
+        );
+        const btnExit = this.element.querySelector(
+            '.tutorial-dialog-exit'
+        );
 
-    this.image = this.element.querySelector(
-      '.tutorial-character-image'
-    );
-
-    this.placeholder = this.element.querySelector(
-      '.tutorial-character-placeholder'
-    );
-
-    this.message = this.element.querySelector(
-      '.tutorial-dialog-message'
-    );
-
-    this.speaker = this.element.querySelector(
-      '.tutorial-dialog-speaker'
-    );
-
-    this.prompt = this.element.querySelector(
-      '.tutorial-dialog-prompt'
-    );
-
-    this.nextLabel = this.element.querySelector(
-      '.tutorial-dialog-next span'
-    );
-
-    const panel = this.element.querySelector(
-      '.tutorial-dialog-panel'
-    );
-
-    const btnExit = this.element.querySelector(
-      '.tutorial-dialog-exit'
-    );
-
-    // El panel completo permite acelerar o avanzar.
-    panel.addEventListener('click', event => {
-      if (event.target.closest('.tutorial-dialog-exit')) return;
-
-      this.advance();
-    });
-
-    // Salir del tutorial.
-    btnExit.addEventListener('click', event => {
-      event.stopPropagation();
-
-      if (this.onClose) {
-        this.onClose();
-      }
-    });
-
-    requestAnimationFrame(() => {
-      this.element?.classList.add('visible');
-    });
-  }
-
-  // =========================================
-  // CONFIGURAR SPRITES
-  // =========================================
-
-  setSprites(sprites = {}) {
-    this.sprites = {
-      ...this.sprites,
-      ...sprites
-    };
-
-    if (this.currentSprite) {
-      this.setSprite(this.currentSprite, true);
-    }
-  }
-
-  setSprite(spriteKey, force = false) {
-
-    // Evitar recargar la misma imagen entre diálogos.
-    if (
-      !force &&
-      this.currentSprite === spriteKey
-    ) {
-      return;
+        // El panel completo permite acelerar o avanzar.
+        panel.addEventListener('click', event => {
+            if (event.target.closest('.tutorial-dialog-exit')) return;
+            this.advance();
+        });
+        // Salir del tutorial.
+        btnExit.addEventListener('click', event => {
+            event.stopPropagation();
+            if (this.onClose) {
+                this.onClose();
+            }
+        });
+        requestAnimationFrame(() => {
+            this.element?.classList.add('visible');
+        });
+        this.startMusic();
+        this.createAudioControl();
     }
 
-    this.currentSprite = spriteKey;
-
-    const source = this.sprites[spriteKey];
-
-    const requestId = ++this.spriteRequest;
-
-    if (!source) {
-      this.image.hidden = true;
-      this.placeholder.hidden = false;
-      this.image.classList.remove('is-loading');
-      return;
+    // CONFIGURAR SPRITES
+    setSprites(sprites = {}) {
+        this.sprites = {
+            ...this.sprites,
+            ...sprites
+        };
+        if (this.currentSprite) {
+            this.setSprite(this.currentSprite, true);
+        }
     }
 
-    this.image.classList.add('is-loading');
+    setSprite(spriteKey, force = false) {
+        // Evitar recargar la misma imagen entre diálogos.
+        if (
+            !force &&
+            this.currentSprite === spriteKey
+        ) {
+            return;
+        }
+        this.currentSprite = spriteKey;
+        const source = this.sprites[spriteKey];
+        const requestId = ++this.spriteRequest;
+        if (!source) {
+            this.image.hidden = true;
+            this.placeholder.hidden = false;
+            this.image.classList.remove('is-loading');
+            return;
+        }
+        this.image.classList.add('is-loading');
+        this.image.onload = () => {
+            if (requestId !== this.spriteRequest) return;
+            this.image.hidden = false;
+            this.placeholder.hidden = true;
+            requestAnimationFrame(() => {
+                this.image.classList.remove('is-loading');
+            });
+        };
+        this.image.onerror = () => {
+            if (requestId !== this.spriteRequest) return;
+            console.error(
+                `[TutorialDialog] No se pudo cargar el sprite: ${spriteKey}`
+            );
+            this.image.hidden = true;
+            this.placeholder.hidden = false;
+            this.image.classList.remove('is-loading');
+        };
+        this.image.src = source;
+    }
 
-    this.image.onload = () => {
-      if (requestId !== this.spriteRequest) return;
+    // MOSTRAR DIÁLOGO
+    setDialogue(dialogue) {
+        if (!this.element || this.closing) return;
+        this.clearTyping();
+        const {
+            text,
+            sprite,
+            speaker = 'Gestao',
+            nextLabel = 'Continuar'
+        } = dialogue;
+        // Cambiar expresión cuando corresponda.
+        // Si la clave se repite, la imagen permanece.
+        this.setSprite(sprite);
+        this.speaker.textContent = speaker;
+        this.nextLabel.textContent = nextLabel;
+        this.fullText = String(text || '');
+        this.characters = Array.from(this.fullText);
+        this.characterIndex = 0;
+        this.message.textContent = '';
+        this.isTyping = true;
+        this.prompt.textContent = 'Leyendo mensaje...';
+        this.writeNextCharacter();
+    }
 
-      this.image.hidden = false;
-      this.placeholder.hidden = true;
+    // OCULTAR Y MOSTRAR DIÁLOGO
+    hide() {
+        if (!this.element) return;
+        this.element.classList.remove('visible');
+        this.element.classList.add('tutorial-hidden');
+    }
 
-      requestAnimationFrame(() => {
-        this.image.classList.remove('is-loading');
-      });
-    };
+    reveal() {
+        if (!this.element) return;
+        this.element.classList.remove('tutorial-hidden');
+        requestAnimationFrame(() => {
+            this.element?.classList.add('visible');
+        });
+    }
 
-    this.image.onerror = () => {
-      if (requestId !== this.spriteRequest) return;
+    // MÚSICA DE FONDO
+    startMusic() {
+        if (this.backgroundMusic) return;
+        if (!this.musicSrc) {
+            console.warn(
+                '[TutorialDialog] No se proporcionó una fuente de música.'
+            );
+            return;
+        }
+        this.backgroundMusic = new Audio(this.musicSrc);
+        this.backgroundMusic.loop = true;
+        this.backgroundMusic.volume = this.musicVolume;
+        const playPromise = this.backgroundMusic.play();
+        if (playPromise) {
+            playPromise.catch(error => {
+                console.error(
+                    '[TutorialDialog] No se pudo iniciar la música:',
+                    error
+                );
+            });
+        }
+    }
 
-      console.error(
-        `[TutorialDialog] No se pudo cargar el sprite: ${spriteKey}`
-      );
+    stopMusic() {
+        if (!this.backgroundMusic) return;
+        this.backgroundMusic.pause();
+        this.backgroundMusic.currentTime = 0;
+        this.backgroundMusic = null;
+    }
 
-      this.image.hidden = true;
-      this.placeholder.hidden = false;
-      this.image.classList.remove('is-loading');
-    };
+    // CONTROL INDEPENDIENTE DE MÚSICA
+    createAudioControl() {
+        if (this.audioControl) return;
 
-    this.image.src = source;
-  }
+        this.audioControl = document.createElement('button');
+        this.audioControl.className = 'tutorial-audio-control';
+        this.audioControl.type = 'button';
+        this.audioControl.title = 'Silenciar música';
+        this.audioControl.setAttribute('aria-label', 'Silenciar música');
+        this.audioControl.setAttribute('aria-pressed', 'true');
 
-  // =========================================
-  // MOSTRAR DIÁLOGO
-  // =========================================
+        this.updateAudioControl();
 
-  setDialogue(dialogue) {
+        this.audioControl.addEventListener('click', () => {
+            this.setAudioEnabled(!this.audioEnabled);
+        });
+
+        document.body.appendChild(this.audioControl);
+    }
+
+    setAudioEnabled(enabled) {
+        this.audioEnabled = enabled;
+
+        if (this.backgroundMusic) {
+            this.backgroundMusic.muted = !enabled;
+        }
+
+        this.updateAudioControl();
+    }
+
+    updateAudioControl() {
+        if (!this.audioControl) return;
+
+        this.audioControl.innerHTML = this.audioEnabled
+            ? '<i class="fa-solid fa-volume-high"></i>'
+            : '<i class="fa-solid fa-volume-xmark"></i>';
+
+        this.audioControl.title = this.audioEnabled
+            ? 'Silenciar música'
+            : 'Activar música';
+
+        this.audioControl.setAttribute(
+            'aria-label',
+            this.audioEnabled ? 'Silenciar música' : 'Activar música'
+        );
+
+        this.audioControl.setAttribute(
+            'aria-pressed',
+            String(this.audioEnabled)
+        );
+    }
+
+    // TARJETA AUXILIAR DE TAREA
+    showTaskCard() {
+        if (this.taskCard) return;
+
+        this.taskCard = document.createElement('aside');
+        this.taskCard.className = 'tutorial-task-card';
+
+        this.taskCard.innerHTML = `
+        <div class="tutorial-task-card-header">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Tu tarea</span>
+        </div>
+
+        <p class="tutorial-task-card-description">
+            Registra un nuevo docente con la siguiente información:
+        </p>
+
+        <ul>
+            <li>Número de personal: 34720</li>
+            <li>Nombramiento: Base</li>
+            <li>Tratamiento: Dra</li>
+            <li>Apellido paterno: Ochoa</li>
+            <li>Apellido materno Tadeo<span>(opcional)</span>: </li>
+            <li>Nombres: Laura</li>
+            <li>Correo de contacto: zs34720077@docentes.uv.mx<span>(opcional)</span>: </li>
+            <li>Teléfono: 2283381720<span>(opcional)</span>: </li>
+        </ul>
+
+        <p class="tutorial-task-card-note">
+            Completa los campos obligatorios y guarda el registro.
+        </p>
+    `;
+
+        document.body.appendChild(this.taskCard);
+    }
+
+    hideTaskCard() {
+        this.taskCard?.remove();
+        this.taskCard = null;
+    }
+
+    // EFECTO DE ESCRITURA
+    writeNextCharacter() {
+        if (!this.isTyping || this.closing) return;
+        if (this.characterIndex >= this.characters.length) {
+            this.finishTyping();
+            return;
+        }
+
+        this.message.textContent +=
+            this.characters[this.characterIndex];
+        this.characterIndex++;
+        this.typeTimer = setTimeout(
+            () => this.writeNextCharacter(),
+            this.charDelay
+        );
+    }
+
+    finishTyping() {
+        this.clearTyping();
+        this.message.textContent = this.fullText;
+        this.characterIndex = this.characters.length;
+        this.isTyping = false;
+        this.prompt.textContent = 'Pulsa para continuar';
+    }
+
+    clearTyping() {
+        if (this.typeTimer) {
+            clearTimeout(this.typeTimer);
+            this.typeTimer = null;
+        }
+    }
+
+    // AVANZAR DIÁLOGO
+    advance() {
+        if (this.closing) return;
+        // Primer clic: terminar de escribir.
+        if (this.isTyping) {
+            this.finishTyping();
+            return;
+        }
+        // Segundo clic: avanzar al siguiente diálogo.
+        if (this.onNext) {
+            this.onNext();
+        }
+    }
+
+    // CERRAR
+    close() {
     if (!this.element || this.closing) return;
-
-    this.clearTyping();
-
-    const {
-      text,
-      sprite,
-      speaker = 'Gestao',
-      nextLabel = 'Continuar'
-    } = dialogue;
-
-    // Cambiar expresión cuando corresponda.
-    // Si la clave se repite, la imagen permanece.
-    this.setSprite(sprite);
-
-    this.speaker.textContent = speaker;
-    this.nextLabel.textContent = nextLabel;
-
-    this.fullText = String(text || '');
-    this.characters = Array.from(this.fullText);
-
-    this.characterIndex = 0;
-    this.message.textContent = '';
-
-    this.isTyping = true;
-
-    this.prompt.textContent = 'Leyendo mensaje...';
-
-    this.writeNextCharacter();
-  }
-
-  // =========================================
-  // EFECTO DE ESCRITURA
-  // =========================================
-
-  writeNextCharacter() {
-    if (!this.isTyping || this.closing) return;
-
-    if (this.characterIndex >= this.characters.length) {
-      this.finishTyping();
-      return;
-    }
-
-    this.message.textContent +=
-      this.characters[this.characterIndex];
-
-    this.characterIndex++;
-
-    this.typeTimer = setTimeout(
-      () => this.writeNextCharacter(),
-      this.charDelay
-    );
-  }
-
-  finishTyping() {
-    this.clearTyping();
-
-    this.message.textContent = this.fullText;
-    this.characterIndex = this.characters.length;
-
-    this.isTyping = false;
-
-    this.prompt.textContent = 'Pulsa para continuar';
-  }
-
-  clearTyping() {
-    if (this.typeTimer) {
-      clearTimeout(this.typeTimer);
-      this.typeTimer = null;
-    }
-  }
-
-  // =========================================
-  // AVANZAR DIÁLOGO
-  // =========================================
-
-  advance() {
-    if (this.closing) return;
-
-    // Primer clic: terminar de escribir.
-    if (this.isTyping) {
-      this.finishTyping();
-      return;
-    }
-
-    // Segundo clic: avanzar al siguiente diálogo.
-    if (this.onNext) {
-      this.onNext();
-    }
-  }
-
-  // =========================================
-  // CERRAR
-  // =========================================
-
-  close() {
-    if (!this.element || this.closing) return;
-
     this.closing = true;
-
+    this.stopMusic();
     this.clearTyping();
-
+    this.hideTaskCard();
+    this.audioControl?.remove();
+    this.audioControl = null;
     this.element.classList.remove('visible');
 
     setTimeout(() => {
-      this.element?.remove();
-
-      this.element = null;
-      this.image = null;
-      this.message = null;
-      this.currentSprite = null;
-      this.closing = false;
-
+        this.element?.remove();
+        this.element = null;
+        this.image = null;
+        this.message = null;
+        this.currentSprite = null;
+        this.closing = false;
     }, 250);
-  }
+}
 
-  // Destrucción inmediata.
-  destroy() {
+    // Destrucción inmediata.
+    destroy() {
+    this.stopMusic();
     this.clearTyping();
-
+    this.hideTaskCard();
+    this.audioControl?.remove();
+    this.audioControl = null;
     this.element?.remove();
-
     this.element = null;
     this.image = null;
     this.message = null;
     this.currentSprite = null;
     this.closing = false;
-  }
+}
 }

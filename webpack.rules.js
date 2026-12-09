@@ -22,10 +22,10 @@ module.exports = [
     type: 'asset/source',
   },
   {
-  test: /\.(svg|png|jpe?g|webp)$/i,
+  test: /\.(svg|png|jpe?g|webp|gif|mp3|wav|ogg|m4a)$/i,
   type: 'asset/resource',
   generator: {
-    filename: 'assets/images/[name][ext]',
+    filename: 'assets/[name][ext]',
   },
 },
   

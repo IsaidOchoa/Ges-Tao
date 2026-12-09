@@ -36,6 +36,7 @@ import sprite3 from './assets/images/mochi-hype.jpeg';
 import sprite4 from './assets/images/mochi-look-up.jpeg';
 import sprite5 from './assets/images/mochi-quest.jpeg';
 import sprite6 from './assets/images/mochi-worried.jpeg';
+import tutorialMusic from './assets/audio/tutorial_music.mp3';
 
 // Debug de imports (eliminar en producción)
 if (process.env.NODE_ENV === 'development') { console.log('[app.js] allRelationships:', allRelationships?.length, 'relaciones'); }
@@ -53,6 +54,9 @@ const tutorial = new TutorialModule({
     "mochi-look-up": sprite4,
     "mochi-quest": sprite5,
     "mochi-worried": sprite6
+  },
+  audio: {
+    music: tutorialMusic
   }
 });
 let currentUser = null;
