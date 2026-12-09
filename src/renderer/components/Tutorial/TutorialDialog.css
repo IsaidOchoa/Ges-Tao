@@ -1,0 +1,278 @@
+/* =========================================
+   TUTORIAL - CUADRO DE DIÁLOGO
+   ========================================= */
+
+.tutorial-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 30px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+    pointer-events: none;
+
+}
+
+.tutorial-dialog-overlay.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Fondo */
+.tutorial-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 13, 20, 0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+/* =========================================
+   PANEL PRINCIPAL
+   ========================================= */
+
+.tutorial-dialog-panel {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    width: 100%;
+    max-width: 940px;
+    min-height: 245px;
+    padding: 18px;
+    gap: 22px;
+    background: #142331;
+    border: 2px solid #dce6ed;
+    border-radius: 12px;
+    box-shadow:
+        0 0 0 4px rgba(22, 191, 210, 0.15),
+        0 15px 45px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    transform: translateY(25px);
+    transition: transform 0.25s ease;
+    pointer-events: auto;
+}
+
+.tutorial-dialog-overlay.visible .tutorial-dialog-panel {
+    transform: translateY(0);
+}
+
+/* =========================================
+   PERSONAJE
+   ========================================= */
+
+.tutorial-character-area {
+    position: relative;
+    min-width: 0;
+    min-height: 205px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.tutorial-character-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    object-position: center;
+    opacity: 1;
+    transition: opacity 0.18s ease;
+}
+
+.tutorial-character-image.is-loading {
+    opacity: 0;
+}
+
+.tutorial-character-image[hidden],
+.tutorial-character-placeholder[hidden] {
+    display: none !important;
+}
+
+.tutorial-character-placeholder {
+    color: #16bfd2;
+    font-size: 4rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   CONTENIDO DEL DIÁLOGO
+   ========================================= */
+
+.tutorial-dialog-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    min-width: 0;
+    padding: 12px 12px 5px 0;
+}
+
+.tutorial-dialog-speaker {
+    color: #16bfd2;
+
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
+    margin-bottom: 15px;
+}
+
+.tutorial-dialog-message {
+    flex: 1;
+
+    color: #f2f5f7;
+
+    font-size: 1rem;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+
+    min-height: 90px;
+}
+
+/* =========================================
+   PIE DEL DIÁLOGO
+   ========================================= */
+
+.tutorial-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.tutorial-dialog-prompt {
+    color: #91a9b8;
+    font-size: 0.75rem;
+}
+
+.tutorial-dialog-next {
+    padding: 9px 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: transparent;
+    color: #16bfd2;
+
+    border: 1px solid rgba(22, 191, 210, 0.45);
+    border-radius: 6px;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tutorial-dialog-next:hover {
+    background: rgba(22, 191, 210, 0.12);
+    border-color: #16bfd2;
+}
+
+/* Salir */
+.tutorial-dialog-exit {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    color: #91a9b8;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+    z-index: 3;
+}
+
+.tutorial-dialog-exit:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 650px) {
+
+    .tutorial-dialog-overlay {
+        padding: 15px;
+    }
+
+    .tutorial-dialog-panel {
+        grid-template-columns: 115px minmax(0, 1fr);
+        gap: 14px;
+
+        min-height: 210px;
+        padding: 13px;
+    }
+
+    .tutorial-character-area {
+        min-height: 175px;
+    }
+
+    .tutorial-dialog-content {
+        padding-right: 5px;
+    }
+
+    .tutorial-dialog-message {
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .tutorial-dialog-prompt {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .tutorial-dialog-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .tutorial-character-area {
+        min-height: 130px;
+        max-height: 150px;
+    }
+
+    .tutorial-character-image {
+        max-height: 145px;
+    }
+
+    .tutorial-dialog-message {
+        min-height: 85px;
+    }
+}

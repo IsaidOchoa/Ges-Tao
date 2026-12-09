@@ -3,7 +3,7 @@ import "./WelcomeCurtain.css";
 
 export class WelcomeCurtain {
   constructor(options = {}) {
-    this.enabled = options.enabled ?? true; // 🔹 Fácil de activar/desactivar
+    this.enabled = options.enabled ?? false; // 🔹 Fácil de activar/desactivar
     this.autoDismiss = options.autoDismiss ?? false;
     this.dismissDelay = options.dismissDelay ?? 5000; // 5 segundos si es auto
     this.onDismiss = options.onDismiss || null;
@@ -11,7 +11,13 @@ export class WelcomeCurtain {
   }
 
   show() {
-    if (!this.enabled) return;
+    if (!this.enabled) {
+      if (this.onDismiss) {
+        this.onDismiss();
+      }
+
+      return;
+    }
 
     // Crear elemento HTML
     this.element = document.createElement("div");

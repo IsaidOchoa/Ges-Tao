@@ -41,7 +41,7 @@ export class CatalogoModule {
     this.tabContents = [];
     this.initialized = false;
 
-    // ✅ NUEVO: Rastrear módulos ya inicializados (Lazy Load)
+    // NUEVO: Rastrear módulos ya inicializados (Lazy Load)
     this.initializedModules = new Set();
 
     // Mapeo: entrada → ID de botón
@@ -103,12 +103,12 @@ export class CatalogoModule {
   async init(targetTab = null) {
     const tabsContainer = document.querySelector(".tabs-container");
     if (!tabsContainer) {
-      console.warn("⚠️ [CatalogoModule] Contenedor de pestañas no encontrado");
+      console.warn("[CatalogoModule] Contenedor de pestañas no encontrado");
       return false;
     }
     this.initializedModules.clear(); // Limpiar módulos inicializados al reiniciar
 
-    console.log("🚀 [CatalogoModule] Sincronizando con vista...");
+    console.log("[CatalogoModule] Sincronizando con vista...");
 
     this.injectModals();
     this.setupTabs();
@@ -117,14 +117,14 @@ export class CatalogoModule {
 
     let buttonId = this._normalizeTabId(targetTab) || "btn-tab-docentes";
 
-    console.log(`🔄 Pestaña objetivo normalizada: ${buttonId}`);
+    console.log(`Pestaña objetivo normalizada: ${buttonId}`);
 
     setTimeout(() => this.initializeModuleByTab(buttonId), 50);
 
     this.setupGlobalHelpers();
     this.setupPanelTabs();
 
-    console.log("✅ [CatalogoModule] Sincronización completa");
+    console.log("[CatalogoModule] Sincronización completa");
     return true;
   }
 
@@ -262,11 +262,11 @@ export class CatalogoModule {
   // INICIALIZACIÓN DE MÓDULO POR PESTAÑA (LAZY LOAD)
   // =========================================
   async initializeModuleByTab(buttonId) {
-    // ✅ Si ya se inicializó este módulo, solo activar visualmente (sin re-ejecutar)
+    // Si ya se inicializó este módulo, solo activar visualmente (sin re-ejecutar)
     if (this.initializedModules.has(buttonId)) {
       this.activateTab(buttonId);
       console.log(
-        `💾 [CatalogoModule] Módulo "${buttonId}" ya cargado, usando caché`,
+        `[CatalogoModule] Módulo "${buttonId}" ya cargado, usando caché`,
       );
       return;
     }
@@ -291,10 +291,36 @@ export class CatalogoModule {
       }
     } else {
       console.warn(
-        `⚠️ [CatalogoModule] No hay módulo registrado para: ${buttonId}`,
+        `[CatalogoModule] No hay módulo registrado para: ${buttonId}`,
       );
-      console.log("🔍 moduleMap keys:", Object.keys(this.moduleMap));
+      console.log("moduleMap keys:", Object.keys(this.moduleMap));
     }
+  }
+
+  // =========================================
+  // NOTIFICACIONES PARA EL TUTORIAL
+  // =========================================
+
+  notificarHitoTutorial(buttonId) {
+
+    // Por ahora solo nos interesa el catálogo de docentes.
+    if (buttonId !== 'btn-tab-docentes') return;
+
+    // Comprobar que realmente sea la pestaña activa.
+    if (this.getActiveTabId() !== buttonId) return;
+
+    window.dispatchEvent(
+      new CustomEvent('gestao:tutorial:hito', {
+        detail: {
+          id: 'catalogo-docentes-abierto',
+          tabId: buttonId
+        }
+      })
+    );
+
+    console.log(
+      '[Tutorial] Catálogo de docentes abierto.'
+    );
   }
 
   // =========================================
@@ -523,3 +549,4 @@ document.addEventListener("DOMContentLoaded", () => {
     window.catalogoModuleInstance.init();
   }
 });
+

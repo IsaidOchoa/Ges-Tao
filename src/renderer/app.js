@@ -1,6 +1,9 @@
 // src/renderer/app.js
 import './styles/main.css'; // Estilos globales
 import gestaoLogo from './assets/images/gestao-logo.svg';
+import { WelcomeCurtain } from './components/WelcomeCurtain.js';
+import { TutorialInvitation } from './components/Tutorial/TutorialInvitation.js';
+import { TutorialModule } from './components/Tutorial/TutorialModule.js';
 
 // Vistas HTML
 import homeHtml from './views/pages/home.html';
@@ -26,6 +29,14 @@ import { allRelationships } from './config/relationships/index.js';
 import { Toast } from './components/common/Toast.js';
 import { initTableExpandManager } from './utils/tableExpandManager.js';
 
+//Tutorial
+import sprite1 from './assets/images/mochi-1.jpeg';
+import sprite2 from './assets/images/mochi-2.jpeg';
+import sprite3 from './assets/images/mochi-hype.jpeg';
+import sprite4 from './assets/images/mochi-look-up.jpeg';
+import sprite5 from './assets/images/mochi-quest.jpeg';
+import sprite6 from './assets/images/mochi-worried.jpeg';
+
 // Debug de imports (eliminar en producción)
 if (process.env.NODE_ENV === 'development') { console.log('[app.js] allRelationships:', allRelationships?.length, 'relaciones'); }
 
@@ -34,6 +45,16 @@ const views = { 'home': homeHtml, 'catalogos': catalogosHtml, 'configuracion': c
 
 // Instancias globales
 const auth = new AuthModule(), catalogos = new CatalogoModule(), emision = new EmisionModule(), historial = new HistorialModule(), biblioteca = new BibliotecaModule(), assignmentModal = new AssignmentModal();
+const tutorial = new TutorialModule({
+  sprites: {
+    "mochi-1": sprite1,
+    "mochi-2": sprite2,
+    "mochi-hype": sprite3,
+    "mochi-look-up": sprite4,
+    "mochi-quest": sprite5,
+    "mochi-worried": sprite6
+  }
+});
 let currentUser = null;
 let currentView = null;
 
@@ -65,15 +86,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTableExpandManager();
   // Registrar pestañas modulares del mega modal (única fuente de verdad)
   allRelationships.forEach(rel => { if (rel?.tabId && rel?.compatibleWith?.length) { rel.compatibleWith.forEach(entityType => assignmentModal.registerTab(entityType, rel)); } });
-  if (process.env.NODE_ENV === 'development') { console.log(`✅ [app.js] ${allRelationships?.length || 0} relaciones registradas`); }
+  if (process.env.NODE_ENV === 'development') { console.log(`[app.js] ${allRelationships?.length || 0} relaciones registradas`); }
 
   updateConnectionStatus(); window.addEventListener('online', updateConnectionStatus); window.addEventListener('offline', updateConnectionStatus); // Estado de conexión
 
   const savedDarkMode = localStorage.getItem('gesTao_darkMode') === 'true', darkModeToggle = document.getElementById('toggle-dark-mode'); // Tema oscuro
   applyDarkMode(savedDarkMode); if (darkModeToggle) { darkModeToggle.checked = savedDarkMode; darkModeToggle.addEventListener('change', (e) => applyDarkMode(e.target.checked)); }
-
-  auth.init(); window.onLoginSuccess = () => navigate('home'); // Auth
-
+  tutorial.init();
+  auth.init(); window.onLoginSuccess = iniciarBienvenidaPostLogin; // Auth
   // Sidebar toggle
   const btnToggle = document.getElementById('btn-toggle-sidebar'), sidebar = document.getElementById('main-sidebar');
   if (btnToggle && sidebar) { btnToggle.addEventListener('click', () => { sidebar.classList.toggle('collapsed'); localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed')); closeCatalogosPopover(); const dropdown = document.getElementById('catalogos-dropdown-inline'); if (dropdown && !dropdown.classList.contains('hidden')) { toggleCatalogosDropdown({ stopPropagation: () => { } }); } }); if (localStorage.getItem('sidebarCollapsed') === 'true') { sidebar.classList.add('collapsed'); } }
@@ -90,6 +110,42 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   window.assignmentModal = assignmentModal; // Exponer modal globalmente
 });
+
+/* =========================================
+   FLUJO DE BIENVENIDA POST-LOGIN
+   ========================================= */
+const CORTINA_EXPERIMENTAL_ACTIVA = false;
+
+function iniciarBienvenidaPostLogin() {
+  // Mostrar la vista inicial.
+  navigate('home');
+  // Crear la invitación al tutorial.
+  const invitacion = new TutorialInvitation({
+    onStart: () => {
+      console.log('[Tutorial] Iniciando recorrido guiado.');
+      // Evento que escuchará posteriormente TutorialModule.
+      window.dispatchEvent(
+        new CustomEvent('gestao:tutorial:iniciar')
+      );
+    },
+    onSkip: () => {
+      console.log('[Tutorial] El usuario omitió el recorrido.');
+    }
+  });
+
+  // Crear la cortina experimental.
+  const cortina = new WelcomeCurtain({
+    enabled: CORTINA_EXPERIMENTAL_ACTIVA,
+    autoDismiss: false,
+    onDismiss: () => {
+      // Pequeña pausa para separar ambas ventanas.
+      setTimeout(() => {
+        invitacion.show();
+      }, 350);
+    }
+  });
+  cortina.show();
+}
 
 // Navegación principal
 async function navigate(viewName, targetTab = null) {
