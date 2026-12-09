@@ -1,0 +1,105 @@
+
+/* =========================================
+   HISTORIAL - BADGES DE AUDITORÍA
+   ========================================= */
+
+.badge-audit {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Emisión: azul */
+.audit-emission {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+/* Acceso: verde */
+.audit-login {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+/* Eliminación o desactivación: rojo */
+.audit-delete {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* Edición: naranja */
+.audit-edit {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+/* Operaciones sin clasificación */
+.audit-other {
+  background: #eceff1;
+  color: #455a64;
+}
+
+/* Usuario que realizó la operación */
+.audit-user {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Detalles */
+.audit-details {
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.audit-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: block;
+}
+
+/* Nuevos registros */
+.audit-create {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+/* Modo oscuro */
+body[data-theme="dark"] .audit-create {
+  background: #1b5e20;
+  color: #c8e6c9;
+}
+
+/* Modo oscuro */
+body[data-theme="dark"] .audit-emission {
+  background: #0d47a1;
+  color: #bbdefb;
+}
+
+body[data-theme="dark"] .audit-login {
+  background: #1b5e20;
+  color: #c8e6c9;
+}
+
+body[data-theme="dark"] .audit-delete {
+  background: #b71c1c;
+  color: #ffcdd2;
+}
+
+body[data-theme="dark"] .audit-edit {
+  background: #e65100;
+  color: #ffe0b2;
+}
+
+body[data-theme="dark"] .audit-other {
+  background: #37474f;
+  color: #cfd8dc;
+}
