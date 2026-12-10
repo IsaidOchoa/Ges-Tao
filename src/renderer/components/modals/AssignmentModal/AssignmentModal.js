@@ -176,12 +176,28 @@ export class AssignmentModal {
     this._ensureInitialized();
 
     this.elements.overlay.classList.remove("hidden");
+
+    if (context?.entityType === "docente") {
+      window.dispatchEvent(
+        new CustomEvent("gestao:tutorial:hito", {
+          detail: { id: "relaciones-docente-abiertas" },
+        }),
+      );
+    }
+
     this._loadInitialData();
   }
 
   close() {
     if (!this.elements.overlay) return;
 
+    if (this.stateManager.context?.entityType === "docente") {
+      window.dispatchEvent(
+        new CustomEvent("gestao:tutorial:hito", {
+          detail: { id: "relaciones-docente-cerradas" },
+        }),
+      );
+    }
     // Ocultar modal
     this.elements.overlay.classList.add("hidden");
 

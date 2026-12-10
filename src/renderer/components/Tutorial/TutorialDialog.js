@@ -317,40 +317,90 @@ export class TutorialDialog {
     }
 
     // TARJETA AUXILIAR DE TAREA
-    showTaskCard() {
-        if (this.taskCard) return;
+    
+showTaskCard(options = {}) {
+    if (this.taskCard) return;
 
-        this.taskCard = document.createElement('aside');
-        this.taskCard.className = 'tutorial-task-card';
+    // Contenido predeterminado: registro de docente.
+    const defaults = {
+        title: 'Tu tarea',
+        description:
+            'Registra un nuevo docente con la siguiente información:',
+        items: [
+            { text: 'Número de personal: 34720' },
+            { text: 'Nombramiento: Base' },
+            { text: 'Tratamiento: Dra' },
+            { text: 'Apellido paterno: Ochoa' },
+            { text: 'Apellido materno Tadeo:', optional: true },
+            { text: 'Nombres: Laura' },
+            { text: 'Correo de contacto: zs34720077@docentes.uv.mx', optional: true },
+            { text: 'Teléfono: 2283381720', optional: true }
+        ],
+        note: 'Completa los campos obligatorios y guarda el registro.'
+    };
 
-        this.taskCard.innerHTML = `
-        <div class="tutorial-task-card-header">
-            <i class="fa-solid fa-clipboard-list"></i>
-            <span>Tu tarea</span>
-        </div>
+    const {
+        title = defaults.title,
+        description = defaults.description,
+        items = defaults.items,
+        note = defaults.note
+    } = options;
 
-        <p class="tutorial-task-card-description">
-            Registra un nuevo docente con la siguiente información:
-        </p>
+    this.taskCard = document.createElement('aside');
+    this.taskCard.className = 'tutorial-task-card';
 
-        <ul>
-            <li>Número de personal: 34720</li>
-            <li>Nombramiento: Base</li>
-            <li>Tratamiento: Dra</li>
-            <li>Apellido paterno: Ochoa</li>
-            <li>Apellido materno Tadeo<span>(opcional)</span>: </li>
-            <li>Nombres: Laura</li>
-            <li>Correo de contacto: zs34720077@docentes.uv.mx<span>(opcional)</span>: </li>
-            <li>Teléfono: 2283381720<span>(opcional)</span>: </li>
-        </ul>
+    // Encabezado.
+    const header = document.createElement('div');
+    header.className = 'tutorial-task-card-header';
 
-        <p class="tutorial-task-card-note">
-            Completa los campos obligatorios y guarda el registro.
-        </p>
-    `;
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-clipboard-list';
 
-        document.body.appendChild(this.taskCard);
+    const titleElement = document.createElement('span');
+    titleElement.textContent = title;
+
+    header.append(icon, titleElement);
+    this.taskCard.appendChild(header);
+
+    // Descripción.
+    const descriptionElement = document.createElement('p');
+    descriptionElement.className = 'tutorial-task-card-description';
+    descriptionElement.textContent = description;
+
+    this.taskCard.appendChild(descriptionElement);
+
+    // Lista de elementos, si existen.
+    if (items.length > 0) {
+        const list = document.createElement('ul');
+
+        items.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.text;
+
+            if (item.optional) {
+                const optional = document.createElement('span');
+                optional.textContent = '(opcional)';
+                li.appendChild(optional);
+            }
+
+            list.appendChild(li);
+        });
+
+        this.taskCard.appendChild(list);
     }
+
+    // Nota inferior, si existe.
+    if (note) {
+        const noteElement = document.createElement('p');
+        noteElement.className = 'tutorial-task-card-note';
+        noteElement.textContent = note;
+
+        this.taskCard.appendChild(noteElement);
+    }
+
+    document.body.appendChild(this.taskCard);
+}
+
 
     hideTaskCard() {
         this.taskCard?.remove();

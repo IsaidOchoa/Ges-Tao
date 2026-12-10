@@ -232,12 +232,12 @@ export class WorkspaceManager {
             <thead>
               <tr>
                 ${config.columns
-                  .map(
-                    (col) => `
+          .map(
+            (col) => `
                   <th style="width: ${col.width}; text-align: ${col.align || "left"};">${col.label.replace(/\n/g, "<br>")}</th>
                 `,
-                  )
-                  .join("")}
+          )
+          .join("")}
                 ${actionsTh}
               </tr>
             </thead>
@@ -540,6 +540,14 @@ export class WorkspaceManager {
       });
 
       if (!res?.success) throw new Error(res?.error || "Error al agregar");
+
+      if (entityType === "docente") {
+        window.dispatchEvent(
+          new CustomEvent("gestao:tutorial:hito", {
+            detail: { id: "periodo-docente-asociado" },
+          }),
+        );
+      }
 
       this.toast.success("Entidad asociada al periodo correctamente");
 
