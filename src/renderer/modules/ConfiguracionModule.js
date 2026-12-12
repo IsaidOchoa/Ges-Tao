@@ -8,21 +8,21 @@ export class ConfiguracionModule {
   }
 
   async init() {
-    console.log('⚙️ [ConfiguracionModule] Iniciando...');
+    console.log('[ConfiguracionModule] Iniciando...');
     try {
       // 1. Cargar configuración del backend (async)
       await this.cargarConfigBackend();
-      
+
       // 2. Aplicar tema desde localStorage (fuente principal para UI)
       this.aplicarTemaDesdeLocalStorage();
-      
+
       // 3. Configurar eventos (listeners con protección)
       this.configurarEventos();
-      
-      // 4. 🔹 CRÍTICO: Actualizar la UI con los datos ya resueltos
+
+      // 4. CRÍTICO: Actualizar la UI con los datos ya resueltos
       this.actualizarCampoRuta();
     } catch (error) {
-      console.error(' Error en ConfiguracionModule.init:', error);
+      console.error('[ConfiguracionModule] Error en init:', error);
       // Fallback visual si falla la carga
       this.config.rutaConstancias = 'Error al cargar. Use "Examinar".';
       this.actualizarCampoRuta();
@@ -32,18 +32,18 @@ export class ConfiguracionModule {
   async cargarConfigBackend() {
     try {
       if (!window.electronAPI?.obtenerConfig) {
-        console.warn('⚠️ electronAPI.obtenerConfig no disponible');
+        console.warn('[ConfiguracionModule] electronAPI.obtenerConfig no disponible');
         return;
       }
       const backendConfig = await window.electronAPI.obtenerConfig();
       if (backendConfig && backendConfig.rutaConstancias) {
         this.config.rutaConstancias = backendConfig.rutaConstancias;
-        console.log('✅ Ruta cargada desde backend:', this.config.rutaConstancias);
+        console.log('[ConfiguracionModule] Ruta cargada desde backend:', this.config.rutaConstancias);
       } else {
         this.config.rutaConstancias = '';
       }
     } catch (err) {
-      console.warn('⚠️ Fallo al cargar config del backend (usando fallback):', err.message);
+      console.warn('[ConfiguracionModule] Fallo al cargar config del backend (usando fallback):', err.message);
       this.config.rutaConstancias = '';
     }
   }
@@ -73,7 +73,25 @@ export class ConfiguracionModule {
       });
     }
 
-    // 2. Toggle Modo Oscuro
+    // 2. Botón para repetir el tutorial de bienvenida
+    const btnTutorial = document.getElementById('btn-repetir-tutorial');
+
+    if (btnTutorial && !btnTutorial.dataset.listenerAttached) {
+      btnTutorial.dataset.listenerAttached = 'true';
+
+      btnTutorial.addEventListener('click', () => {
+        if (typeof window.mostrarInvitacionTutorial === 'function') {
+          window.mostrarInvitacionTutorial();
+        } else {
+          console.error(
+            '[ConfiguracionModule] No se encontró la función de invitación al tutorial.'
+          );
+        }
+      });
+    }
+
+
+    // 3. Toggle Modo Oscuro
     const toggleDark = document.getElementById('toggle-dark-mode');
     if (toggleDark && !toggleDark.dataset.listenerAttached) {
       toggleDark.dataset.listenerAttached = 'true';
@@ -132,7 +150,7 @@ export class ConfiguracionModule {
   mostrarToastSeguro(type, title, message, duration = 4000) {
     const container = document.getElementById('toast-container');
     if (!container && typeof Toast !== 'undefined' && typeof Toast._init === 'function') {
-      try { Toast._init(); } catch {}
+      try { Toast._init(); } catch { }
     }
 
     if (document.getElementById('toast-container') && typeof Toast?.show === 'function') {

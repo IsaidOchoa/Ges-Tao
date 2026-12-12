@@ -118,16 +118,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 /* =========================================
    FLUJO DE BIENVENIDA POST-LOGIN
    ========================================= */
-const CORTINA_EXPERIMENTAL_ACTIVA = false;
+const CORTINA_EXPERIMENTAL_ACTIVA = true; // Cambiar a false para desactivar la cortina experimental
 
-function iniciarBienvenidaPostLogin() {
-  // Mostrar la vista inicial.
-  navigate('home');
-  // Crear la invitación al tutorial.
+function mostrarInvitacionTutorial() {
   const invitacion = new TutorialInvitation({
-    onStart: () => {
-      console.log('[Tutorial] Iniciando recorrido guiado.');
-      // Evento que escuchará posteriormente TutorialModule.
+    onStart: async () => {
+      console.log('[Tutorial] Preparando inicio del recorrido.');
+
+      // Primero regresar a la página de inicio.
+      await navigate('home');
+
+      // Después iniciar el tutorial.
       window.dispatchEvent(
         new CustomEvent('gestao:tutorial:iniciar')
       );
@@ -137,19 +138,31 @@ function iniciarBienvenidaPostLogin() {
     }
   });
 
+  invitacion.show();
+}
+
+function iniciarBienvenidaPostLogin() {
+  // Mostrar la vista inicial.
+  navigate('home');
+
   // Crear la cortina experimental.
   const cortina = new WelcomeCurtain({
     enabled: CORTINA_EXPERIMENTAL_ACTIVA,
     autoDismiss: false,
     onDismiss: () => {
-      // Pequeña pausa para separar ambas ventanas.
+      // Separar ambas ventanas.
       setTimeout(() => {
-        invitacion.show();
-      }, 350);
+        mostrarInvitacionTutorial();
+      }, 1000);
     }
   });
+
   cortina.show();
 }
+
+// Permitir que ConfiguracionModule reutilice la invitación.
+window.mostrarInvitacionTutorial = mostrarInvitacionTutorial;
+
 
 // Navegación principal
 async function navigate(viewName, targetTab = null) {
@@ -177,12 +190,38 @@ async function navigate(viewName, targetTab = null) {
     if (viewName === 'home') { setTimeout(() => cargarPeriodoActual(), 100); }
     pageTitle.innerText = titles[viewName] || 'Ges-TAO';
     // Orquestación de módulos por vista
+
+    // Orquestación de módulos por vista
     switch (viewName) {
-      case 'catalogos': await catalogos.init(targetTab); break; case 'emision': await emision.init(); break; case 'historial': await historial.init(); break; case 'biblioteca': await biblioteca.init(); break;
-      case 'configuracion': const configInstance = new ConfiguracionModule();
+      case 'catalogos':
+        await catalogos.init(targetTab);
+        break;
+
+      case 'emision':
+        await emision.init();
+
+        // Avisar al tutorial que Emisión ya está abierta.
+        window.dispatchEvent(
+          new CustomEvent('gestao:tutorial:hito', {
+            detail: { id: 'modulo-emision-abierto' }
+          })
+        );
+        break;
+
+      case 'historial':
+        await historial.init();
+        break;
+
+      case 'biblioteca':
+        await biblioteca.init();
+        break;
+
+      case 'configuracion':
+        const configInstance = new ConfiguracionModule();
         configInstance.init();
         break;
     }
+
   } catch (error) { console.error(`[navigate] Error cargando vista '${viewName}':`, error); contentDiv.innerHTML = `<div class="card error"><h4><i class="fa-solid fa-triangle-exclamation"></i> Error de Carga</h4><p>${error.message || 'No se pudo cargar la vista solicitada.'}</p><button class="btn btn-primary" onclick="navigate('home')"><i class="fa-solid fa-house"></i> Volver al Inicio</button></div>`; }
   finally { contentDiv.style.opacity = '1'; contentDiv.style.pointerEvents = 'auto'; }
 }

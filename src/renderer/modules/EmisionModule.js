@@ -554,7 +554,9 @@ export class EmisionModule {
     );
 
     this.contexto.periodo = periodo ? String(periodo.id) : null;
-
+    if (this.contexto.periodo) {
+      this._emitirHitoTutorial("periodo-emision-seleccionado");
+    }
     const search = document.getElementById("periodo-search");
 
     if (search) {
@@ -577,6 +579,9 @@ export class EmisionModule {
     );
 
     this.contexto.docente = docente ? String(docente.id) : null;
+    if (this.contexto.docente) {
+      this._emitirHitoTutorial("docente-emision-seleccionado");
+    }
 
     const search = document.getElementById("docente-search");
 
@@ -678,7 +683,11 @@ export class EmisionModule {
       if (e.key === "Escape") this._cerrarTipoDropdown();
     });
 
-    bindWithCleanup("sel-programa", "change", () => {
+    bindWithCleanup("sel-programa", "change", (e) => {
+      if (e.target.value) {
+        this._emitirHitoTutorial("programa-emision-seleccionado");
+      }
+
       this.actualizarContexto();
     });
 
@@ -839,6 +848,13 @@ export class EmisionModule {
       window.removeEventListener("assignmentModalClosed", onModalClosed),
     );
   }
+  _emitirHitoTutorial(id) {
+    window.dispatchEvent(
+      new CustomEvent("gestao:tutorial:hito", {
+        detail: { id },
+      })
+    );
+  }
 
   _tipoLabel(t) {
     return `${t.clave} — ${t.nombre}`;
@@ -884,6 +900,7 @@ export class EmisionModule {
       String(this.contexto.tipo) !== String(tipo.id);
 
     this.contexto.tipo = String(tipo.id);
+    this._emitirHitoTutorial("tipo-constancia-seleccionado");
 
     const input = document.getElementById("tipo-search");
 
@@ -1519,7 +1536,6 @@ export class EmisionModule {
     }
   }
 
-
   renderChipsTesis() {
     const container = document.getElementById("chips-tesis-container");
     const filtros = document.getElementById("tesis-role-buttons");
@@ -1958,7 +1974,9 @@ export class EmisionModule {
 
       item.addEventListener("mousedown", (e) => e.preventDefault());
       item.addEventListener("click", async () => {
-        this.periodosIncluidos.add(String(p.id));
+        const periodoId = String(p.id);
+        this.periodosIncluidos.add(periodoId);
+        this._emitirHitoTutorial("periodo-emision-seleccionado");
         const s = document.getElementById("chips-search");
         if (s) s.value = "";
         this.renderChips();
@@ -2040,7 +2058,10 @@ export class EmisionModule {
 
   async cargarAsignacionesMulti() {
     if (!this.contexto.docente) return;
-    const ids = [...this.periodosIncluidos].map(Number).filter(Boolean);
+
+    const ids = [...this.periodosIncluidos]
+      .map(Number)
+      .filter(Boolean);
 
     if (ids.length === 0) {
       this.datosAutoCargados.ee = [];
@@ -2064,6 +2085,11 @@ export class EmisionModule {
         periodo: a.periodo_clave,
         alumnos: Number(a.alumnos) || 0,
       }));
+
+      if (this.datosAutoCargados.ee.length > 0) {
+        this._emitirHitoTutorial("ee-emision-seleccionada");
+      }
+
       this.actualizarPreview();
     }
   }
@@ -2115,6 +2141,7 @@ export class EmisionModule {
           frame.classList.add("visible");
           this._setPlaceholder(false);
           frame.onload = () => this._habilitarEditables(frame);
+          this._emitirHitoTutorial("vista-previa-generada");
         } else {
           frame.srcdoc = "";
           frame.classList.remove("visible");
@@ -2386,6 +2413,8 @@ export class EmisionModule {
           `Constancia emitida exitosamente. Folio: ${resp.folio}`,
           8000,
         );
+
+        this._emitirHitoTutorial("constancia-emitida");
       } else {
         const errorMsg = resp?.error || "Error desconocido del servidor";
         console.error("[EmisionModule] Error del servidor:", errorMsg);

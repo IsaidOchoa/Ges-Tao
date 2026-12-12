@@ -11,7 +11,7 @@ export class TutorialModule {
     this.initialized = false;
     this.stage = 'idle';
     this.waitingFor = null;
-
+    this.previewReady = false;
     // INTRODUCCIÓN
     this.dialogues = [
       {
@@ -117,6 +117,7 @@ export class TutorialModule {
     this.currentIndex = 0;
     this.stage = 'introduction';
     this.waitingFor = null;
+    this.previewReady = false;
     this.dialog = new TutorialDialog({
       sprites: this.sprites,
       // Si ya integraste la música en TutorialDialog,
@@ -451,7 +452,6 @@ export class TutorialModule {
     if (this.stage === 'ee-instruction') {
       this.stage = 'waiting-ee-assignment';
       this.waitingFor = 'ee-docente-asignada';
-
       this.dialog.showTaskCard({
         title: 'Nueva tarea',
         description:
@@ -466,7 +466,6 @@ export class TutorialModule {
       this.dialog.hide();
       return;
     }
-
 
     // =========================================
     // 16. EE ASIGNADA: EXPLICAR LOS PERIODOS
@@ -542,7 +541,7 @@ export class TutorialModule {
         text:
           'Dicho eso, ahora sabes cómo asociar un docente ' +
           'a un periodo y a una Experiencia Educativa. ' +
-          'Para continuar, cierra el módulo de asignaciones y busca [Emimitir Constancias] en la barra lateral ' +
+          'Para continuar, cierra el módulo de asignaciones y busca [Emitir Constancias] en la barra lateral ' +
           'izquierda. Allí aprenderemos a generar nuestra primera constancia.',
         nextLabel: 'Entendido'
       });
@@ -557,16 +556,300 @@ export class TutorialModule {
       this.stage = 'waiting-emission';
       this.waitingFor = 'modulo-emision-abierto';
 
+      console.log('[Tutorial] Esperando Emisión:', {
+        stage: this.stage,
+        waitingFor: this.waitingFor
+      });
       this.dialog.hide();
       return;
     }
+
+    // =========================================
+    // 20. BIENVENIDA AL MÓDULO DE EMISIÓN
+    // =========================================
+    if (this.stage === 'emission-opened') {
+      this.stage = 'emission-type-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-tipo-constancia',
+        sprite: 'mochi-quest',
+        speaker: 'Mochi',
+        text:
+          'Como puedes ver, algunas funciones estan deshabilitadas. '+
+          'Para habilitarlas debemos indicar qué documento queremos generar. ' +
+          'Para esta actividad emitiremos una de impartición de Experiencias Educativas. ' +
+          'Este módulo recupera las asignaciones académicas ' +
+          'que organizamos en el ejercicio anterior.',
+        nextLabel: 'Entendido'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 21. ESPERAR SELECCIÓN DEL TIPO
+    // =========================================
+    if (this.stage === 'emission-type-instruction') {
+      this.stage = 'waiting-emission-type';
+      this.waitingFor = 'tipo-constancia-seleccionado';
+
+      this.dialog.showTaskCard({
+        title: 'Tipo de constancia',
+        description: 'Selecciona el siguiente tipo de documento:',
+        items: [
+          { text: 'Impartición de Experiencia Educativa' }
+        ],
+        note: 'Puedes usar la función de búsqueda para localizarlo.'
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 22. INDICAR PROGRAMA ACADÉMICO
+    // =========================================
+    if (this.stage === 'emission-type-selected') {
+      this.stage = 'emission-program-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-programa-emision',
+        sprite: 'mochi-look-up',
+        speaker: 'Mochi',
+        text:
+          'Ahora indica para qué programa académico ' +
+          'se esta emitiendo la constancia.',
+        nextLabel: 'Continuar'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 23. ESPERAR SELECCIÓN DEL PROGRAMA
+    // =========================================
+    if (this.stage === 'emission-program-instruction') {
+      this.stage = 'waiting-emission-program';
+      this.waitingFor = 'programa-emision-seleccionado';
+
+      this.dialog.showTaskCard({
+        title: 'Programa académico',
+        description: 'Selecciona el programa:',
+        items: [
+          { text: 'SNII' }
+        ],
+        note: ''
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 24. INDICAR SELECCIÓN DEL DOCENTE
+    // =========================================
+    if (this.stage === 'emission-program-selected') {
+      this.stage = 'emission-teacher-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-docente-emision',
+        sprite: 'mochi-quest',
+        speaker: 'Mochi',
+        text:
+          'Ahora selecciona al docente que requiere la constancia de su actividad académica ',
+        nextLabel: 'Continuar'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 25. ESPERAR SELECCIÓN DEL DOCENTE
+    // =========================================
+    if (this.stage === 'emission-teacher-instruction') {
+      this.stage = 'waiting-emission-teacher';
+      this.waitingFor = 'docente-emision-seleccionado';
+
+      this.dialog.showTaskCard({
+        title: 'Docente',
+        description: 'Selecciona al siguiente docente:',
+        items: [
+          { text: 'Laura Ochoa Tadeo' }
+        ],
+        note: 'Puedes usar la función de búsqueda para localizarlo.'
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 26. INDICAR SELECCIÓN DEL PERIODO
+    // =========================================
+    if (this.stage === 'emission-teacher-selected') {
+      this.stage = 'emission-period-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-periodo-emision',
+        sprite: 'mochi-look-up',
+        speaker: 'Mochi',
+        text:
+          'Recuerda que un docente puede tener asignaciones en ' +
+          'distintos periodos. Utilizaremos el mismo periodo que ' +
+          'asignamos durante el ejercicio anterior.',
+        nextLabel: 'Continuar'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 27. ESPERAR SELECCIÓN DEL PERIODO
+    // =========================================
+    if (this.stage === 'emission-period-instruction') {
+      this.stage = 'waiting-emission-period';
+      this.waitingFor = 'periodo-emision-seleccionado';
+
+      this.dialog.showTaskCard({
+        title: 'Periodo académico',
+        description:
+          'Agrega el periodo que seleccionaste al asociar al docente ' +
+          'con una Experiencia Educativa en el ejercicio anterior.',
+        items: [],
+        note:
+          'Puedes usar la función de búsqueda para localizarlo. ' +
+          'El sistema solo mostrará los periodos asignados al docente seleccionado.'
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 28. EXPLICAR LAS EXPERIENCIAS EDUCATIVAS
+    // =========================================
+    if (this.stage === 'emission-period-selected') {
+      this.stage = 'emission-ee-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-ee-emision',
+        sprite: 'mochi-hype',
+        speaker: 'Mochi',
+        text:
+          'Te cuento que las constancias se pueden personalizar de distintas maneras. '+
+          'Esta en particular permite agregar varios periodos a la vez para una sola emision. '+
+          'Por qué no intentas agregar uno más desde el atajo de asignaciones en el buscador de [Periodos incluidos] ',
+        nextLabel: 'Continuar'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 29. ESPERAR CARGA DE LAS EE
+    // =========================================
+    if (this.stage === 'emission-ee-instruction') {
+      this.stage = 'waiting-emission-ee';
+      this.waitingFor = 'ee-emision-seleccionada';
+
+      this.dialog.showTaskCard({
+        title: 'Experiencia Educativa',
+        description:
+          'Usa el atajo en [Periodos incluidos] para abrir el módulo de asignaciones y crea una nueva relación con otro periodo para otra Experiencia Educativa.',
+        items: [],
+        note:
+          'El atajo esta marcado en azul arriba del buscador de periodos.'
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 30. EXPLICAR LA VISTA PREVIA
+    // =========================================
+    if (this.stage === 'emission-ee-selected') {
+      this.stage = 'emission-preview-instruction';
+
+      this.mostrarDialogo({
+        id: 'instruccion-vista-previa',
+        sprite: 'mochi-look-up',
+        speaker: 'Mochi',
+        text:
+          '¡Perfecto! Ya tenemos la información necesaria. ' +
+          'Si lo haz notado, al centro del módulo puedes ver la vista previa de la constancia. ' +
+          'Revisa cómo se va organizando el documento y verifica que los datos ' +
+          'correspondan con la información seleccionada.',
+        nextLabel: 'Entendido'
+      });
+
+      return;
+    }
+
+    // =========================================
+    // 31. COMPROBAR VISTA PREVIA
+    // =========================================
+    if (this.stage === 'emission-preview-instruction') {
+      if (this.previewReady) {
+        this.stage = 'emission-generate-instruction';
+
+        this.mostrarDialogo({
+          id: 'instruccion-generar-constancia',
+          sprite: 'mochi-hype',
+          speaker: 'Mochi',
+          text:
+            'Ya casi! Ahora que has comprobado el documento, puedes ' +
+            'generar el PDF con el botón [Emitir constancia]. ',
+          nextLabel: 'Continuar'
+        });
+
+        return;
+      }
+
+      this.stage = 'waiting-emission-preview';
+      this.waitingFor = 'vista-previa-generada';
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 32. ESPERAR GENERACIÓN DEL PDF
+    // =========================================
+    if (this.stage === 'emission-generate-instruction') {
+      this.stage = 'waiting-emission-generation';
+      this.waitingFor = 'constancia-emitida';
+
+      this.dialog.showTaskCard({
+        title: 'Generar constancia',
+        description:
+          'Si los datos de la vista previa son correctos, genera la constancia.',
+        items: [
+          { text: 'Haz clic en [Emitir constancia].' }
+        ],
+        note: 'Espera a que Ges-TAO confirme la emisión del documento.'
+      });
+
+      this.dialog.hide();
+      return;
+    }
+
+    // =========================================
+    // 33. EMISIÓN COMPLETADA
+    // =========================================
+    if (this.stage === 'emission-completed') {
+      this.complete();
+      return;
+    }
+
   }
 
-
   // VALIDAR HITOS
-
   validarHito(detail) {
-
+    console.log('[Tutorial] Hito recibido:', detail?.id, {
+      stage: this.stage,
+      waitingFor: this.waitingFor
+    });
     // Ignorar hitos si no hay un tutorial activo.
     if (!detail?.id || !this.dialog) return;
 
@@ -697,7 +980,7 @@ export class TutorialModule {
         speaker: 'Mochi',
 
         text:
-          '¡Muy bien! Ya estamos en Emisión de constancias. ' +
+          '¡Muy bien! Ya estamos en el módulo de Emisión de constancias. ' +
           'Aquí utilizaremos la información que acabamos de ' +
           'organizar para generar nuestro documento.',
 
@@ -706,6 +989,123 @@ export class TutorialModule {
 
       return;
     }
+
+
+    // =========================================
+    // HITOS DEL MÓDULO DE EMISIÓN
+    // =========================================
+
+    // La vista previa puede generarse automáticamente antes
+    // de que el tutorial llegue a solicitarla.
+    if (detail.id === 'vista-previa-generada') {
+      if (
+        this.stage === 'emission-ee-selected' ||
+        this.stage === 'emission-preview-instruction' ||
+        this.stage === 'waiting-emission-preview'
+      ) {
+        this.previewReady = true;
+
+        if (this.waitingFor === 'vista-previa-generada') {
+          this.waitingFor = null;
+          this.stage = 'emission-generate-instruction';
+
+          this.dialog.reveal();
+
+          this.mostrarDialogo({
+            id: 'vista-previa-lista',
+            sprite: 'mochi-hype',
+            speaker: 'Mochi',
+            text:
+              '¡La vista previa está lista! Revisa el documento ' +
+              'y comprueba que la información se muestre correctamente. ' +
+              'Después podremos generar la constancia.',
+            nextLabel: 'Continuar'
+          });
+        }
+
+        return;
+      }
+
+      return;
+    }
+
+    // Los demás hitos solo se aceptan cuando se está
+    // esperando exactamente la acción correspondiente.
+    const hitosEmision = {
+      'tipo-constancia-seleccionado': {
+        stage: 'emission-type-selected',
+        sprite: 'mochi-hype',
+        text:
+          '¡Bien! ' +
+          'Ahora sabes donde buscar el tipo de constancia que deseas emitir.'
+      },
+
+      'programa-emision-seleccionado': {
+        stage: 'emission-program-selected',
+        sprite: 'mochi-hype',
+        text:
+          '¡Bien! Ahora el sistema puede clasificar la constancia. '
+      },
+
+      'docente-emision-seleccionado': {
+        stage: 'emission-teacher-selected',
+        sprite: 'mochi-hype',
+        text:
+          '¡Bien hecho! Ahora indicaremos el periodo ' +
+          'académico de sus asignaciones.'
+      },
+
+      'periodo-emision-seleccionado': {
+        stage: 'emission-period-selected',
+        sprite: 'mochi-hype',
+        text:
+          '¡Muy bien! Ya agregaste el periodo. Ahora Ges-TAO podrá ' +
+          'recuperar las Experiencias Educativas correspondientes.'
+      },
+
+      'ee-emision-seleccionada': {
+        stage: 'emission-ee-selected',
+        sprite: 'mochi-hype',
+        text:
+          '¡Excelente! Tu esfuerzo está dando resultados. '
+      },
+
+      'constancia-emitida': {
+        stage: 'emission-completed',
+        sprite: 'mochi-hype',
+        text:
+          '¡Enhorabuena! Has emitido tu primera constancia con Ges-TAO. ' +
+          'Aunque fue divertido acompañarte, este es el fin del recorrido. Pero eso no es todo!  ' +
+          'Aún puedes consultar tu constancia en la Biblioteca ubicada en el panel izquierdo. ' +
+          'O si lo deseas, puedes repetir el tutorial desde la configuracion del sistema.  ' +
+          '¡Buena suerte ;)!'
+      }
+    };
+
+    const hitoEmision = hitosEmision[detail.id];
+
+    if (hitoEmision) {
+      if (this.waitingFor !== detail.id) return;
+
+      this.waitingFor = null;
+      this.stage = hitoEmision.stage;
+
+      this.dialog.hideTaskCard();
+      this.dialog.reveal();
+
+      this.mostrarDialogo({
+        id: detail.id,
+        sprite: hitoEmision.sprite,
+        speaker: 'Mochi',
+        text: hitoEmision.text,
+        nextLabel: 'Continuar'
+      });
+
+      // Si la constancia ya se emitió, el siguiente clic
+      // finalizará el tutorial mediante complete().
+      return;
+    }
+
 
     // =========================================
     // CIERRE DEL FORMULARIO DE DOCENTE
