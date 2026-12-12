@@ -59,6 +59,7 @@ const tutorial = new TutorialModule({
     music: tutorialMusic
   }
 });
+window.catalogoModuleInstance = catalogos;
 let currentUser = null;
 let currentView = null;
 

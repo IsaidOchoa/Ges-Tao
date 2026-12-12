@@ -72,72 +72,12 @@
             <span class="text">Historial</span>
           </a>
 
-          <!-- Gestión de Datos - Dual mode -->
-          <div class="nav-item has-dropdown" id="gestion-datos-trigger" onclick="handleGestionDatosClick(event)"
-            title="Gestión de Datos">
-            <span class="icon"><i class="fa-solid fa-database"></i></span>
-            <span class="text">Gestión de Datos</span>
-            <span class="dropdown-indicator">
-              <i class="fa-solid fa-chevron-right"></i>
+          <!-- Gestión de Datos -->
+          <div class="nav-item" id="gestion-datos-trigger" onclick="navigate('catalogos')" title="Gestión de Datos">
+            <span class="icon">
+              <i class="fa-solid fa-database"></i>
             </span>
-          </div>
-
-          <!-- Dropdown inline (sidebar expandido) -->
-          <div id="catalogos-dropdown-inline" class="nav-dropdown hidden">
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-docentes'); toggleCatalogosDropdown(); return false;">Docentes</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-alumnos'); toggleCatalogosDropdown(); return false;">Alumnos</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-ee'); toggleCatalogosDropdown(); return false;">Experiencias
-              Educativas (EE)</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-tesis'); toggleCatalogosDropdown(); return false;">Tesis</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-periodos'); toggleCatalogosDropdown(); return false;">Periodos</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-semestres'); toggleCatalogosDropdown(); return false;">Semestres</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-generaciones'); toggleCatalogosDropdown(); return false;">Generaciones</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-planes'); toggleCatalogosDropdown(); return false;">Planes de
-              Estudio</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-tipos'); toggleCatalogosDropdown(); return false;">Tipos de
-              Constancia</a>
-            <a href="#" class="nav-dropdown-item"
-              onclick="navigate('catalogos', 'tab-programas'); toggleCatalogosDropdown(); return false;">Programas de
-              Estímulo</a>
-          </div>
-
-          <!-- Popover flotante (sidebar colapsado) -->
-          <div id="catalogos-popover" class="nav-popover hidden">
-            <div class="popover-arrow"></div>
-            <div class="popover-content">
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-docentes'); closeCatalogosPopover(); return false;">Docentes</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-alumnos'); closeCatalogosPopover(); return false;">Alumnos</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-ee'); closeCatalogosPopover(); return false;">Experiencias (EE)</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-tesis'); closeCatalogosPopover(); return false;">Tesis</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-periodos'); closeCatalogosPopover(); return false;">Periodos</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-semestres'); closeCatalogosPopover(); return false;">Semestres</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-generaciones'); closeCatalogosPopover(); return false;">Generaciones</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-planes'); closeCatalogosPopover(); return false;">Planes de
-                Estudio</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-tipos'); closeCatalogosPopover(); return false;">Tipos de
-                Constancia</a>
-              <a href="#" class="popover-item"
-                onclick="navigate('catalogos', 'tab-programas'); closeCatalogosPopover(); return false;">Programas de
-                Estímulo</a>
-            </div>
+            <span class="text">Gestión de Datos</span>
           </div>
 
           <div style="flex-grow: 1"></div>

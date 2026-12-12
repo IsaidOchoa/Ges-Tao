@@ -100,13 +100,16 @@ export class CatalogoModule {
   // =========================================
   // INICIALIZACIÓN CON NORMALIZACIÓN DE TARGET
   // =========================================
+
   async init(targetTab = null) {
     const tabsContainer = document.querySelector(".tabs-container");
+
     if (!tabsContainer) {
       console.warn("[CatalogoModule] Contenedor de pestañas no encontrado");
       return false;
     }
-    this.initializedModules.clear(); // Limpiar módulos inicializados al reiniciar
+
+    this.initializedModules.clear();
 
     console.log("[CatalogoModule] Sincronizando con vista...");
 
@@ -114,19 +117,88 @@ export class CatalogoModule {
     this.setupTabs();
     this.setupTabNavigation();
     this.setupDelegation(tabsContainer);
-
-    let buttonId = this._normalizeTabId(targetTab) || "btn-tab-docentes";
-
-    console.log(`Pestaña objetivo normalizada: ${buttonId}`);
-
-    setTimeout(() => this.initializeModuleByTab(buttonId), 50);
+    this.setupCatalogosGrid();
 
     this.setupGlobalHelpers();
     this.setupPanelTabs();
 
-    console.log("[CatalogoModule] Sincronización completa");
+    // Si se recibió una pestaña específica, se abre directamente.
+    if (targetTab) {
+      const buttonId = this._normalizeTabId(targetTab);
+
+      if (buttonId && this.moduleMap[buttonId]) {
+        this.showCatalogosContent();
+        console.log(`[CatalogoModule] Pestaña objetivo normalizada: ${buttonId}`);
+
+        setTimeout(() => {
+          this.initializeModuleByTab(buttonId);
+        }, 50);
+      } else {
+        console.warn("[CatalogoModule] Pestaña solicitada no válida:", targetTab);
+        this.showCatalogosGrid();
+      }
+    } else {
+      // Sin pestaña específica, mostrar la cuadrícula.
+      this.showCatalogosGrid();
+    }
+
     return true;
   }
+
+showCatalogosGrid() {
+  const gridView = document.getElementById("catalogos-grid-view");
+  const contentView = document.getElementById("catalogos-content-view");
+
+  if (gridView) gridView.hidden = false;
+  if (contentView) contentView.hidden = true;
+}
+
+showCatalogosContent() {
+  const gridView = document.getElementById("catalogos-grid-view");
+  const contentView = document.getElementById("catalogos-content-view");
+
+  if (gridView) gridView.hidden = true;
+  if (contentView) contentView.hidden = false;
+}
+
+setupCatalogosGrid() {
+  const gridView = document.getElementById("catalogos-grid-view");
+  const backButton = document.getElementById("btn-volver-catalogos");
+
+  if (!gridView || gridView.dataset.initialized === "true") {
+    return;
+  }
+
+  gridView.dataset.initialized = "true";
+
+  gridView.addEventListener("click", async (event) => {
+    const tile = event.target.closest(".catalogo-tile");
+
+    if (!tile) return;
+
+    const buttonId = tile.dataset.tabTarget;
+
+    if (!buttonId || !this.moduleMap[buttonId]) {
+      console.warn("[CatalogoModule] Catálogo no reconocido:", buttonId);
+      return;
+    }
+
+    try {
+      await this.initializeModuleByTab(buttonId);
+    } catch (error) {
+      console.error("[CatalogoModule] Error al abrir catálogo:", error);
+    }
+  });
+
+  if (backButton && backButton.dataset.initialized !== "true") {
+    backButton.dataset.initialized = "true";
+
+    backButton.addEventListener("click", () => {
+      this.showCatalogosGrid();
+    });
+  }
+}
+
 
   // =========================================
   // NORMALIZACIÓN DE ID DE PESTAÑA
@@ -173,6 +245,7 @@ export class CatalogoModule {
   }
 
   activateTab(buttonId) {
+    this.showCatalogosContent();
     document
       .querySelectorAll(".tab-btn")
       .forEach((btn) => btn.classList.remove("active"));
