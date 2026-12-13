@@ -17,7 +17,7 @@
   --bg-body: #ececee;
   --bg-light: #f8f9fa;
   --bg-white: #f9f5f1;
-  --border-color: #e6e2de;
+  --border-color: #cac7c4;
   
   /* Textos (Tema Claro) */
   --text-dark: #2c3e50;
@@ -37,6 +37,10 @@
   --shadow-sm: 0 2px 5px rgba(0,0,0,0.05);
   --shadow-md: 0 5px 15px rgba(0,0,0,0.1);
   --shadow-lg: 0 10px 25px rgba(0,0,0,0.25);
+
+  /* Superficies de campos editables */
+  --field-bg: #ffffff;
+  --field-border: #cbd3dc;
 }
 
 /* =========================================
@@ -47,7 +51,7 @@ body[data-theme="dark"] {
   --bg-body: #1a1a1a;
   --bg-light: #2c2c2c;
   --bg-white: #242424;
-  --border-color: #444444;
+  --border-color: #545353;
   
   /* Textos (Claros para contraste) */
   --text-dark: #ecf0f1;
@@ -59,10 +63,14 @@ body[data-theme="dark"] {
   --shadow-md: 0 5px 15px rgba(0,0,0,0.4);
   --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
 
+  /* Superficies de campos editables */
+  --field-bg: #1e2227;
+  --field-border: #505963;
+
 }
 
 /* =======================================================
-   🛠️ REGLAS GLOBALES DE TIPOGRAFÍA (Para que funcionen los temas)
+   REGLAS GLOBALES DE TIPOGRAFÍA (Para que funcionen los temas)
    ======================================================= */
 
 /* Todos los títulos usan la variable --text-dark (que cambia con el tema) */

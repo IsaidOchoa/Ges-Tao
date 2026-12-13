@@ -118,20 +118,6 @@
   width: 100%;
 }
 
-/* Vista angosta */
-@media (max-width: 760px) {
-  .tab-content .card-header-action .btn {
-    order: 2;
-    margin-left: auto;
-  }
-
-  .tab-content .search-wrapper {
-    order: 3;
-    flex-basis: 100%;
-  }
-}
-
-
 /* =========================================
    2. LAYOUT DE TARJETAS Y CABECERAS
    ========================================= */
@@ -286,11 +272,15 @@
 }
 
 /* =========================================
-   7. MODALES Y FORMULARIOS
+   MODALES Y FORMULARIOS
    ========================================= */
+
 .modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   z-index: 2000;
   display: flex;
@@ -318,7 +308,10 @@
   border-bottom: 1px solid var(--border-color);
 }
 
-.modal-header h3 { margin: 0; font-size: 1.3rem; }
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
 
 .btn-close {
   background: none;
@@ -328,7 +321,9 @@
   color: var(--text-muted);
 }
 
-.form-group { margin-bottom: 15px; }
+.form-group {
+  margin-bottom: 15px;
+}
 
 .form-group label {
   display: block;
@@ -337,14 +332,32 @@
   font-size: 0.85rem;
   color: var(--text-dark);
 }
-
 .form-group input,
-.form-group select {
-  width: 100%;
-  padding: 10px;
+.form-group select,
+.form-group textarea {
+  background: var(--bg-light);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  background: var(--bg-white);
+  color: var(--text-dark);
+  box-sizing: border-box;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  background: var(--bg-light);
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.12);
+}
+
+.form-group label {
   color: var(--text-dark);
 }
 
@@ -352,8 +365,18 @@
   display: flex;
   gap: 15px;
 }
-.flex-1 { flex: 1; }
-.flex-2 { flex: 2; }
+
+.form-row-flex > .form-group {
+  min-width: 0;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-2 {
+  flex: 2;
+}
 
 /* =========================================
    8. PANEL DE DETALLES (EE ESPECÍFICO)
@@ -710,11 +733,6 @@
 
 .tesis-col-title { margin: 0 0 0.75rem 0; }
 
-/* Responsive: si la ventana es angosta, vuelve a 1 columna */
-@media (max-width: 900px) {
-  .tesis-form-grid { grid-template-columns: 1fr; }
-}
-
 /* Mejorar visualización de optgroup en select */
 #doc-tratamiento optgroup {
   font-weight: 600;
@@ -858,7 +876,6 @@
 /* =========================================
    ZONA DE TABLA DE LOS CATÁLOGOS
    ========================================= */
-
 .tab-content > .card {
   align-items: stretch;
 }
@@ -899,37 +916,24 @@
   background: var(--bg-light);
 }
 
-/* Las tablas conservan su ancho natural */
 .catalog-table-wrapper .data-table {
   width: 100%;
 }
 
-/* Tesis necesita conservar su ancho extendido */
 .catalog-table-wrapper .table-tesis {
   min-width: 2100px;
 }
 
-/* El futuro paginador irá fuera del scroll de la tabla */
 .catalog-pagination {
   width: 100%;
   flex: 0 0 auto;
 }
 
-/* La vista vacía conserva su posición */
 .tab-content .empty-state {
   order: 6;
   flex-basis: 100%;
   width: 100%;
 }
-
-/* Adaptación a pantallas reducidas */
-@media (max-width: 760px) {
-  .catalog-table-wrapper {
-    max-height: 400px;
-  }
-}
-
-
 
 /* =========================================
    PAGINACIÓN EN EL ENCABEZADO DEL CATÁLOGO
@@ -1260,8 +1264,54 @@ body[data-theme="dark"] .catalogo-tile-description {
   }
 }
 
-/* Accesibilidad */
+@media (max-width: 760px) {
+  .tab-content .card-header-action .btn {
+    order: 2;
+    margin-left: auto;
+  }
 
+  .tab-content .search-wrapper {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+/* Responsive: si la ventana es angosta, vuelve a 1 columna */
+@media (max-width: 900px) {
+  .tesis-form-grid { grid-template-columns: 1fr; }
+}
+/* Adaptación a pantallas reducidas */
+@media (max-width: 760px) {
+  .catalog-table-wrapper {
+    max-height: 400px;
+  }
+}
+/* =========================================
+   RESPONSIVE: MODAL EXPERIENCIA EDUCATIVA
+   ========================================= */
+
+#modal-ee .modal-content.modal-ee-2col {
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#modal-ee .modal-header {
+  flex-shrink: 0;
+}
+
+#modal-ee #form-ee {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+}
+
+#modal-ee .modal-footer {
+  flex-shrink: 0;
+}
+/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
   .catalogo-tile {
     animation: none;
@@ -1269,3 +1319,4 @@ body[data-theme="dark"] .catalogo-tile-description {
     transition: none;
   }
 }
+

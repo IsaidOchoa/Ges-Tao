@@ -1,7 +1,7 @@
 
 /* Contenedor principal más ancho para 2 columnas */
-.modal-ee-2col .modal-content {
-  max-width: 1100px !important;
+.modal-content.modal-ee-2col {
+  max-width: 900px;
   width: 95%;
 }
 
@@ -18,7 +18,25 @@
 .ee-col-right {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+/* Distribución compacta de la columna izquierda */
+.ee-col-left {
+  gap: 12px;
+}
+
+.ee-col-left .form-group {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* NRC y Tipo: dos columnas iguales */
+.ee-row-nrc-tipo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-width: 0;
 }
 
 /* Tarjetas de sección (Créditos y Horas) */

@@ -13,60 +13,65 @@
 
       <!-- GRID DE 2 COLUMNAS -->
       <div class="ee-form-grid">
-        
-        <!-- COLUMNA IZQUIERDA: Datos principales -->
+
         <div class="ee-col-left">
-          
-          <div class="form-group">
-            <label>Clave EE *</label>
-            <input type="text" id="ee-clave" required placeholder="Ej: MSC-101" />
-            <small class="help-text">Código único de la experiencia educativa</small>
+
+          <!-- NRC y Tipo en la misma fila -->
+          <div class="ee-row-nrc-tipo">
+
+            <div class="form-group">
+              <label>NRC *</label>
+              <input type="text" id="ee-clave" required placeholder="12345" />
+            </div>
+
+            <div class="form-group">
+              <label>Tipo *</label>
+              <select id="ee-tipo" required>
+                <option value="">Seleccione...</option>
+                <option value="Obligatoria">Obligatoria</option>
+                <option value="Optativa">Optativa</option>
+                <option value="Taller">Taller</option>
+              </select>
+            </div>
+
           </div>
 
+          <!-- Nombre -->
           <div class="form-group">
             <label>Nombre *</label>
             <input type="text" id="ee-nombre" required placeholder="Ej: Metodología de la Investigación" />
           </div>
 
-          <div class="form-group">
-            <label>Tipo *</label>
-            <select id="ee-tipo" required>
-              <option value="">Seleccione...</option>
-              <option value="Obligatoria">Obligatoria</option>
-              <option value="Optativa">Optativa</option>
-              <option value="Taller">Taller</option>
-            </select>
-          </div>
-
+          <!-- Programa -->
           <div class="form-group">
             <label>Programa Académico</label>
             <input type="text" id="ee-programa" placeholder="Ej: Maestría en Tecnologías" />
           </div>
 
-          <!-- Área y Línea de Investigación (Ahora con más espacio) -->
-          <div class="form-row-flex">
-            <div class="form-group flex-1">
-              <label>Área</label>
-              <input type="text" id="ee-area" placeholder="Ej: Computación" />
-            </div>
-            <div class="form-group flex-1">
-              <label>Línea de Investigación</label>
-              <input type="text" id="ee-linea" placeholder="Ej: IA Aplicada" />
-            </div>
+          <!-- Área -->
+          <div class="form-group">
+            <label>Área</label>
+            <input type="text" id="ee-area" placeholder="Ej: Computación" />
+          </div>
+
+          <!-- Línea de investigación -->
+          <div class="form-group">
+            <label>Línea de Investigación</label>
+            <input type="text" id="ee-linea" placeholder="Ej: IA Aplicada" />
           </div>
 
         </div>
 
         <!-- COLUMNA DERECHA: Créditos y Horas -->
         <div class="ee-col-right">
-          
-          <!-- 🔹 CRÉDITOS -->
+
+          <!-- CRÉDITOS -->
           <div class="ee-section-card">
             <div class="section-header">
               <i class="fa-solid fa-calculator"></i>
               <span>Créditos (Desglose)</span>
             </div>
-            
+
             <div class="creditos-grid">
               <div class="creditos-item">
                 <label>Teoría</label>
@@ -95,7 +100,7 @@
               <i class="fa-regular fa-clock"></i>
               <span>Horas Semanales</span>
             </div>
-            
+
             <div class="form-row-flex">
               <div class="form-group flex-1">
                 <label>Hrs. Teoría</label>
@@ -115,7 +120,7 @@
     <!-- Footer -->
     <div class="modal-footer">
       <button class="btn btn-cancel" id="btn-cancelar-ee">Cancelar</button>
-      <button class="btn btn-primary" id="btn-guardar-ee">Guardar EE</button>
+      <button class="btn btn-primary" id="btn-guardar-ee">Guardar</button>
     </div>
   </div>
 </div>

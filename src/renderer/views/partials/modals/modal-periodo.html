@@ -72,10 +72,7 @@
           </div>
 
           <!-- FECHAS PERSONALIZADAS (Solo modo personalizado) -->
-          <div
-            id="section-fechas-personalizadas"
-            class="custom-dates-section hidden"
-          >
+          <div id="section-fechas-personalizadas" class="custom-dates-section hidden">
             <div class="section-alert">
               <i class="fa-solid fa-circle-info"></i>
               <span>Modo personalizado: define manualmente las fechas</span>
@@ -83,19 +80,11 @@
             <div class="form-row-flex">
               <div class="form-group flex-1">
                 <label>Fecha de Inicio *</label>
-                <input
-                  type="date"
-                  id="periodo-fecha-inicio"
-                  class="form-control"
-                />
+                <input type="date" id="periodo-fecha-inicio" class="form-control" />
               </div>
               <div class="form-group flex-1">
                 <label>Fecha de Fin *</label>
-                <input
-                  type="date"
-                  id="periodo-fecha-fin"
-                  class="form-control"
-                />
+                <input type="date" id="periodo-fecha-fin" class="form-control" />
               </div>
             </div>
           </div>
@@ -121,54 +110,34 @@
           </div>
 
           <!-- 🔹 CHECKBOX: Vigencia Forzada (Minimalista) -->
-          <div
-            class="form-group"
-            style="
-              margin-top: 15px;
-              padding: 10px;
-              background: rgba(0, 0, 0, 0.02);
-              border-radius: var(--radius-sm);
-              border-left: 3px solid var(--accent-color);
-            "
-          >
+          <div class="form-group vigencia-forzada-group" style="
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-color);
+  ">
             <div style="display: flex; align-items: center; gap: 10px">
-              <input
-                type="checkbox"
-                id="chk-vigencia-forzada"
-                value="1"
-                style="width: auto; margin: 0"
-              />
-              <label
-                for="chk-vigencia-forzada"
-                style="margin: 0; font-weight: 500; cursor: pointer; flex: 1"
-              >
+              <input type="checkbox" id="chk-vigencia-forzada" value="1" style="width: auto; margin: 0" />
+              <label for="chk-vigencia-forzada" style="margin: 0; font-weight: 500; cursor: pointer; flex: 1">
                 Forzar vigencia manual
               </label>
-              <button
-                type="button"
-                id="btn-info-vigencia"
-                class="btn-icon-info"
-                style="
+              <button type="button" id="btn-info-vigencia" class="btn-icon-info" style="
                   background: none;
                   border: none;
                   cursor: pointer;
                   padding: 5px;
                   color: var(--text-muted);
                   font-size: 1rem;
-                "
-              >
+                ">
                 <i class="fa-solid fa-circle-info"></i>
               </button>
             </div>
-            <p
-              id="vigencia-status-msg"
-              class="help-text"
-              style="
+            <p id="vigencia-status-msg" class="help-text" style="
                 margin: 5px 0 0 26px;
                 font-size: 0.8rem;
                 font-style: italic;
-              "
-            ></p>
+              "></p>
           </div>
 
           <!-- PANEL DE ESTADO/VALIDACIÓN (Ahora al final) -->

@@ -1,10 +1,11 @@
 /* --- CONTENEDOR PRINCIPAL --- */
 #modal-periodo .modal-content.modal-periodo-2col {
-  max-width: 900px !important;
+  max-width: 700px !important;
   width: 95% !important;
   padding: 24px !important;
   max-height: 85vh !important;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 /* --- GRID DE 2 COLUMNAS --- */
@@ -125,24 +126,24 @@
 
 /* --- CLAVE BADGE --- */
 .clave-badge-container {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  padding: 10px 14px;
-  background: var(--bg-light, #2a2a2a);
-  border: 2px solid var(--border-color, #444);
-  border-radius: 8px;
-  min-height: 44px;
   width: 100%;
-  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  cursor: default;
 }
 
 .clave-badge {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--accent-color);
+  color: var(--text-muted);
   font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  font-weight: 600;
   letter-spacing: 0.5px;
-  word-break: break-all;
+  cursor: default;
 }
 
 /* --- FECHAS --- */
@@ -272,6 +273,84 @@
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
+/* =========================================
+   REDISTRIBUCIÓN DEL MODAL DE PERIODOS
+   ========================================= */
+
+/* Columna izquierda para las plantillas */
+#modal-periodo .periodo-grid-2col {
+  grid-template-columns: 300px minmax(0, 1fr) !important;
+  gap: 32px !important;
+}
+
+/* Columna derecha */
+#modal-periodo .periodo-col-right {
+  min-width: 0;
+  gap: 16px;
+}
+
+/* Distribución de año y clave */
+#modal-periodo .periodo-col-right > .form-row-flex:first-child {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  gap: 16px;
+}
+
+#modal-periodo .periodo-col-right .form-row-flex {
+  min-width: 0;
+}
+
+#modal-periodo .periodo-col-right .form-group {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* Fechas automáticas y personalizadas */
+#modal-periodo .custom-dates-section,
+#modal-periodo .auto-dates-section {
+  margin: 8px 0;
+}
+
+#modal-periodo .custom-dates-section .form-row-flex,
+#modal-periodo .auto-dates-section .form-row-flex {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Ocultar temporalmente el forzador */
+#modal-periodo .vigencia-forzada-group {
+  display: none !important;
+}
+
+/* Ocultar la falsa confirmación de validación */
+#modal-periodo #panel-estado {
+  display: none !important;
+}
+
+/* Adaptación a ventanas pequeñas */
+@media (max-width: 768px) {
+  #modal-periodo .modal-content.modal-periodo-2col {
+    max-width: 95vw !important;
+  }
+
+  #modal-periodo .periodo-grid-2col {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  #modal-periodo .periodo-col-right > .form-row-flex:first-child {
+    grid-template-columns: 1fr 1.4fr;
+  }
+}
+
+@media (max-width: 480px) {
+  #modal-periodo .periodo-col-right > .form-row-flex:first-child,
+  #modal-periodo .custom-dates-section .form-row-flex,
+  #modal-periodo .auto-dates-section .form-row-flex {
+    grid-template-columns: 1fr;
+  }
+}
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
   .periodo-grid-2col {
