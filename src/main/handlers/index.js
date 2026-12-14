@@ -16,6 +16,7 @@ const entityPeriodHandlers = require('./entityPeriodHadlers');
 const configHandlers = require('./configHandlers');
 const tesisHandlers = require('./tesisHandlers');
 const firmanteHandlers = require('./firmanteHandlers');
+const eventoAcademicoHandlers = require('./eventoAcademicoHandlers');
 
 module.exports = () => {
   authHandlers();
@@ -35,6 +36,6 @@ module.exports = () => {
   configHandlers();
   tesisHandlers();
   firmanteHandlers();
-  
+  eventoAcademicoHandlers();
   console.log('[HANDLERS] Todos los handlers IPC registrados correctamente.');
 };

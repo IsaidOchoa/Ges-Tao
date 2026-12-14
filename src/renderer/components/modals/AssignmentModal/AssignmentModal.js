@@ -17,6 +17,7 @@ import { DocenteRenderer } from "./relations/docente/DocenteRenderer.js";
 import { GeneracionAlumnosRenderer } from "./relations/generacion/GeneracionAlumnosRenderer.js";
 import { AlumnosGeneracionRenderer } from "./relations/generacion/AlumnosGeneracionRenderer.js";
 import { PlanGeneracionesRenderer } from "./relations/plan/PlanGeneracionesRenderer.js";
+import { EventoDocenteRenderer } from "./relations/evento/EventoDocenteRenderer.js";
 
 export class AssignmentModal {
   constructor() {
@@ -164,6 +165,19 @@ export class AssignmentModal {
           uiLoader: uiLoader,
         }),
       );
+    } else if (entityType === "evento") {
+      console.log("[AssignmentModal] Registrando renderers para EVENTO");
+
+      this.workspaceManager.registerRenderer(
+        "docentes_participantes",
+        new EventoDocenteRenderer({
+          api: window.electronAPI,
+          toast: Toast,
+          confirm: globalConfirm,
+          stateManager: this.stateManager,
+          uiLoader: uiLoader,
+        }),
+      );
     } else {
       console.warn("[AssignmentModal] entityType no reconocido:", entityType);
     }
@@ -294,6 +308,7 @@ export class AssignmentModal {
     );
   }
 
+
   async _loadInitialData() {
     try {
       if (this._contextRequiresPeriod()) {
@@ -334,19 +349,19 @@ export class AssignmentModal {
     const overlay = this.elements.overlay;
     if (!overlay) return;
 
-    // Sección 2: "Contexto activo" + selector de periodo
-    const periodSection = overlay
-      .querySelector("#ctx-period-selector")
-      ?.closest("section.context-section");
-    if (periodSection) periodSection.style.display = "none";
+    const periodControls = overlay.querySelector(".sidebar-controls");
 
-    // Sección 3: panel "Relaciones actuales"
-    const relationsPanel = overlay.querySelector("#sidebar-relations-panel");
-    if (relationsPanel) relationsPanel.style.display = "none";
+    if (periodControls) {
+      periodControls.style.display = "none";
+    }
 
-    // Sección 4: chips + tuerca
-    const periodsManager = overlay.querySelector("#sidebar-periods-manager");
-    if (periodsManager) periodsManager.style.display = "none";
+    const periodsManager = overlay.querySelector(
+      "#sidebar-periods-manager"
+    );
+
+    if (periodsManager) {
+      periodsManager.style.display = "none";
+    }
   }
 
   async _switchTab(tabId) {

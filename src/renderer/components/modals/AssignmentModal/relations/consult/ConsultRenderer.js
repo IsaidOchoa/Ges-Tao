@@ -16,7 +16,7 @@ export class ConsultRenderer {
   async render() {
     const { entityType, entityId } = this.stateManager.context || {};
     
-    console.log('🚀 [ConsultRenderer] Renderizando para:', { entityType, entityId });
+    console.log('[ConsultRenderer] Renderizando para:', { entityType, entityId });
     
     this.container.innerHTML = `
       <div class="section-header">
@@ -38,12 +38,12 @@ export class ConsultRenderer {
       columns: columns,
       expandable: true,
       actions: false,
-      // ❌ NO pasar onExpandAction aquí
+      // NO pasar onExpandAction aquí
     });
 
     await this.loadData();
 
-    // 🔥 ESCUCHAR EL EVENTO GLOBAL
+    // ESCUCHAR EL EVENTO GLOBAL
     console.log(' [ConsultRenderer] Agregando listener para table:rowExpanded');
     this.container.addEventListener('table:rowExpanded', this.handleExpandEvent);
   }
@@ -63,11 +63,11 @@ export class ConsultRenderer {
     const { entityType, entityId } = this.stateManager.context || {};
     
     try {
-      console.log('📡 [ConsultRenderer] Llamando a obtenerPeriodosDeEntidad:', { entityType, entityId });
+      console.log('[ConsultRenderer] Llamando a obtenerPeriodosDeEntidad:', { entityType, entityId });
       const res = await this.api.obtenerPeriodosDeEntidad({ entityType, entityId });
       const periodos = res?.success ? res.data : [];
       
-      console.log('📊 [ConsultRenderer] Periodos recibidos:', periodos.length);
+      console.log('[ConsultRenderer] Periodos recibidos:', periodos.length);
       
       if (periodos.length === 0) {
         this.container.innerHTML = `
@@ -83,13 +83,13 @@ export class ConsultRenderer {
       this.dataTable.setData(periodos);
       
     } catch (error) {
-      console.error('❌ [ConsultRenderer] Error cargando historial:', error);
+      console.error('[ConsultRenderer] Error cargando historial:', error);
       this.container.innerHTML = '<div class="error-text" style="padding: 2rem; text-align: center;">Error al cargar el historial.</div>';
     }
   }
 
   async loadPeriodDetails(rowId, entityType, entityId) {
-    console.log('🔎 [ConsultRenderer] loadPeriodDetails llamado con:', { rowId, entityType, entityId });
+    console.log('[ConsultRenderer] loadPeriodDetails llamado con:', { rowId, entityType, entityId });
     
     //Buscar por id, clave o descripción
     const period = this.dataTable.data.find(p => 
@@ -99,16 +99,16 @@ export class ConsultRenderer {
     );
     
     if (!period) {
-      console.error('❌ [ConsultRenderer] Periodo no encontrado para rowId:', rowId);
-      console.log('🔍 [ConsultRenderer] Datos disponibles:', this.dataTable.data);
+      console.error('[ConsultRenderer] Periodo no encontrado para rowId:', rowId);
+      console.log('[ConsultRenderer] Datos disponibles:', this.dataTable.data);
       return;
     }
 
-    console.log('✅ [ConsultRenderer] Periodo encontrado:', period);
+    console.log('[ConsultRenderer] Periodo encontrado:', period);
 
     const summaryContainer = document.getElementById(`summary-${rowId}`);
     if (!summaryContainer) {
-      console.error('❌ [ConsultRenderer] Contenedor de chips no encontrado:', `summary-${rowId}`);
+      console.error('[ConsultRenderer] Contenedor de chips no encontrado:', `summary-${rowId}`);
       return;
     }
 
@@ -118,37 +118,37 @@ export class ConsultRenderer {
       let eeInfo = null;
       let tutorInfo = null;
 
-      console.log('📡 [ConsultRenderer] Consultando APIs para periodo ID:', period.id);
+      console.log('[ConsultRenderer] Consultando APIs para periodo ID:', period.id);
 
       if (entityType === 'docente') {
         const eeRes = await this.api.obtenerEEDelDocente({ docenteId: entityId, periodoId: period.id });
         eeInfo = eeRes?.success ? eeRes.data : [];
-        console.log('📚 [ConsultRenderer] EE del docente:', eeInfo);
+        console.log('[ConsultRenderer] EE del docente:', eeInfo);
         
         const tutRes = await this.api.obtenerTutorados({ docenteId: entityId, periodoId: period.id });
         tutorInfo = tutRes?.success ? tutRes.data : [];
-        console.log('👥 [ConsultRenderer] Tutorados:', tutorInfo);
+        console.log('[ConsultRenderer] Tutorados:', tutorInfo);
       } 
       else if (entityType === 'alumno') {
         const tutRes = await this.api.obtenerTutorDeAlumno({ alumnoId: entityId, periodoId: period.id });
         tutorInfo = tutRes?.success ? tutRes.data : [];
-        console.log('👨‍🏫 [ConsultRenderer] Tutor del alumno:', tutorInfo);
+        console.log('[ConsultRenderer] Tutor del alumno:', tutorInfo);
         
         const eeRes = await this.api.obtenerEEDeAlumno({ alumnoId: entityId });
         eeInfo = eeRes?.success ? eeRes.data.filter(e => String(e.periodo_id) === String(period.id) || e.periodo === period.descripcion) : [];
-        console.log('📚 [ConsultRenderer] EE del alumno (filtradas):', eeInfo);
+        console.log('[ConsultRenderer] EE del alumno (filtradas):', eeInfo);
       }
       else if (entityType === 'ee') {
         const docRes = await this.api.obtenerDocenteDeEE({ eeId: entityId, periodoId: period.id });
         eeInfo = docRes?.success ? docRes.data : [];
-        console.log('👨‍🏫 [ConsultRenderer] Docente de la EE:', eeInfo);
+        console.log('[ConsultRenderer] Docente de la EE:', eeInfo);
       }
 
-      console.log('🎨 [ConsultRenderer] Renderizando chips...');
+      console.log('[ConsultRenderer] Renderizando chips...');
       this.renderChips(summaryContainer, entityType, eeInfo, tutorInfo);
 
     } catch (error) {
-      console.error('❌ [ConsultRenderer] Error cargando detalles del periodo:', error);
+      console.error('[ConsultRenderer] Error cargando detalles del periodo:', error);
       summaryContainer.innerHTML = '<span class="chip" style="color: var(--danger-color); border-color: var(--danger-color);">Error al cargar</span>';
     }
   }
@@ -189,7 +189,7 @@ export class ConsultRenderer {
     }
 
     container.innerHTML = html;
-    console.log('✅ [ConsultRenderer] Chips renderizados:', html);
+    console.log('[ConsultRenderer] Chips renderizados:', html);
   }
 
   escapeHtml(text) {

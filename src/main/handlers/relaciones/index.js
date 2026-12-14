@@ -7,6 +7,7 @@ module.exports = () => {
   require('./docenteTutoradosHandlers.js')();
   require('./alumnoTutorHandlers.js')();
   require('./generacionAlumnosHandlers.js')();
+  require('./eventoDocenteHandlers.js')();
   
   console.log('[relaciones] Todos los módulos de relaciónes registrados');
 };

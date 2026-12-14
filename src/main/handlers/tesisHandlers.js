@@ -394,7 +394,5 @@ module.exports = () => {
       }
     }
   );
-
-
   console.log("[tesisHandlers] Handlers de tesis registrados");
 };

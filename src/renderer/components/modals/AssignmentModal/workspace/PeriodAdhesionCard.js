@@ -13,7 +13,7 @@ export class PeriodAdhesionCard {
 
   async render(container) {
     this._cacheElements(container);
-    
+
     if (!this._elements.listContainer || !this._elements.select) return;
 
     if (this.stateManager.isCacheValid(this._moduleName)) return;
@@ -35,7 +35,7 @@ export class PeriodAdhesionCard {
 
       this._renderAssignedPeriods(assignedPeriods, entityType, entityId, entityName, signal);
       this._renderAvailablePeriods(assignedPeriods, allPeriods, entityType, entityId, signal);
-      
+
       this.stateManager.setCache(this._moduleName, true);
     } catch (error) {
       console.error('Error en PeriodAdhesionCard:', error);
@@ -72,11 +72,11 @@ export class PeriodAdhesionCard {
         </span>
       `;
     });
-    
+
     if (remainingCount > 0) {
       html += `<span class="adhesion-item adhesion-counter" title="Ver más en Consultar" data-action="view-all">+${remainingCount}</span>`;
     }
-    
+
     if (assignedPeriods.length === 0) {
       html = '<span class="adhesion-item empty">Sin periodos asignados</span>';
     }
@@ -103,7 +103,7 @@ export class PeriodAdhesionCard {
     const availablePeriods = allPeriods.filter(
       (p) => !assignedPeriods.some((ap) => ap.id == p.id)
     );
-    
+
     if (availablePeriods.length === 0) {
       this._elements.select.innerHTML = '<option value="" disabled>Se han asignado todos los periodos</option>';
       if (this._elements.btnAdd) this._elements.btnAdd.disabled = true;
@@ -122,7 +122,7 @@ export class PeriodAdhesionCard {
       this._elements.btnAdd.title = availablePeriods.length === 0
         ? 'No hay periodos disponibles'
         : 'Asignar periodo seleccionado';
-        
+
       this._elements.btnAdd.addEventListener('click', async () => {
         const periodId = this._elements.select.value;
         if (!periodId) {
@@ -142,23 +142,23 @@ export class PeriodAdhesionCard {
     const periodId = btn.dataset.period;
     const periodChip = btn.closest('.adhesion-item');
     const periodClave = periodChip?.dataset.periodClave || 'este periodo';
-    
+
     const entityLabel = entityType === 'docente' ? 'al docente' : entityType === 'alumno' ? 'al alumno' : 'a la EE';
     const message = `¿Desvincular ${entityLabel} "${entityName}" del periodo "${periodClave}"?`;
 
     const confirmed = await this.confirm.ask(message, 0);
-    
+
     if (confirmed) {
       await this._removeEntityFromPeriod(entityType, entityId, periodId);
       this.stateManager.invalidateModules(['adhesion', 'sidebar']);
       await this.render(this._elements.listContainer.parentElement.parentElement);
-      
+
       if (this.stateManager.activePeriod == periodId) {
         this.stateManager.setActivePeriod(null);
         const periodSelector = document.getElementById('ctx-period-selector');
         if (periodSelector) periodSelector.value = '';
       }
-      
+
       this.toast.success(`${entityName} desvinculado de ${periodClave}`);
     }
   }

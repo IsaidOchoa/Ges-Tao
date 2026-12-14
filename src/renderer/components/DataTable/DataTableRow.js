@@ -89,13 +89,15 @@ export class DataTableRow {
     return `
     <td class="col-actions" style="position:relative; width:60px;">
       <div id="${menuId}" class="context-menu hidden">
-        <!-- 🔹 Usamos data-action y data-id en lugar de onclick -->
         <div class="context-item" data-action="edit" data-id="${safeRowId}">
           <i class="fa-solid fa-pen-to-square"></i> Editar
         </div>
         <div class="context-item" data-action="toggle" data-id="${safeRowId}">
           <i class="fa-solid ${esActivo ? 'fa-toggle-on' : 'fa-toggle-off'}"></i> 
           ${esActivo ? 'Desactivar' : 'Activar'}
+        </div>
+        <div class="context-item text-danger" data-action="delete" data-id="${safeRowId}">
+          <i class="fa-solid fa-trash"></i> Eliminar
         </div>
       </div>
       

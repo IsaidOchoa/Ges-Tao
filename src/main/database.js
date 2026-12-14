@@ -1,3 +1,4 @@
+//src/main/database.js
 const { app } = require("electron");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -693,6 +694,93 @@ function initSchema(db) {
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_tesis_participante_activos
     ON tesis_participante(tesis_id, rol, nombre)
     WHERE deleted_at IS NULL`);
+
+  //30. EVENTOS ACADÉMICOS (sincronizable + soft delete)
+  db.exec(`CREATE TABLE IF NOT EXISTS eventos_academicos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_global TEXT NOT NULL UNIQUE,
+    nombre TEXT NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    estado TEXT NOT NULL DEFAULT 'activo'
+      CHECK(estado IN ('activo','inactivo')),
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME,
+    CHECK(fecha_fin >= fecha_inicio)
+  )`);
+
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_eventos_academicos_id_global
+     ON eventos_academicos(id_global)`
+  );
+
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_eventos_academicos_nombre
+     ON eventos_academicos(nombre)`
+  );
+  // 30. CATÁLOGO DE TIPOS DE PARTICIPACIÓN EN EVENTOS
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS tipos_participacion_evento (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_global TEXT NOT NULL UNIQUE,
+    nombre TEXT NOT NULL UNIQUE,
+    estado TEXT NOT NULL DEFAULT 'activo'
+      CHECK(estado IN ('activo', 'inactivo')),
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_tipos_participacion_evento_id_global
+    ON tipos_participacion_evento(id_global);
+
+  CREATE INDEX IF NOT EXISTS idx_tipos_participacion_evento_nombre
+    ON tipos_participacion_evento(nombre);
+`);
+  // 31. EVENTO DOCENTE (relación entre evento y docente)
+  db.exec(`CREATE TABLE IF NOT EXISTS evento_docente (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_global TEXT NOT NULL UNIQUE,
+    evento_id INTEGER NOT NULL,
+    docente_id INTEGER NOT NULL,
+    tipo_participacion_id INTEGER NOT NULL,
+    horas REAL NOT NULL DEFAULT 0 CHECK(horas >= 0),
+    estado TEXT NOT NULL DEFAULT 'activo'
+      CHECK(estado IN ('activo','inactivo')),
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (evento_id)
+      REFERENCES eventos_academicos(id) ON DELETE RESTRICT,
+    FOREIGN KEY (docente_id)
+      REFERENCES docentes(id) ON DELETE RESTRICT,
+    FOREIGN KEY (tipo_participacion_id)
+      REFERENCES tipos_participacion_evento(id) ON DELETE RESTRICT
+  )`);
+
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_evento_docente_id_global
+     ON evento_docente(id_global)`
+  );
+
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_evento_docente_evento
+     ON evento_docente(evento_id)`
+  );
+
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_evento_docente_docente
+     ON evento_docente(docente_id)`
+  );
+
+  db.exec(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_evento_docente_unico_activo
+     ON evento_docente(evento_id, docente_id)
+     WHERE estado = 'activo'`
+  );
 
   // ============================================================
   // CAPA DE SINCRONIZACIÓN
@@ -1405,6 +1493,34 @@ function seedData(db) {
       "activa",
     );
   }
+  // 6. TIPOS DE PARTICIPACIÓN EN EVENTOS ACADÉMICOS
+  if (
+    db.prepare("SELECT COUNT(*) AS c FROM tipos_participacion_evento").get().c === 0
+  ) {
+    const tipos = [
+      "Organizador",
+      "Evaluador",
+      "Ponente",
+      "Conferencista",
+      "Tallerista",
+      "Moderador",
+      "Participante"
+    ];
+
+    const insertar = db.prepare(`
+    INSERT INTO tipos_participacion_evento (
+      id_global,
+      nombre
+    ) VALUES (?, ?)
+  `);
+
+    for (const nombre of tipos) {
+      insertar.run(
+        generarIdGlobal(installationId),
+        nombre
+      );
+    }
+  }
 
   // 7. ALUMNOS
   if (db.prepare("SELECT count(*) as c FROM alumnos").get().c === 0) {
@@ -1577,7 +1693,7 @@ function seedData(db) {
     }
   }
 
-  console.log("[DB] Seeds cargados ✅");
+  console.log("[DB] Seeds cargados ");
 }
 
 module.exports = { getDB, generarIdGlobal };

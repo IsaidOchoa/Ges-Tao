@@ -31,13 +31,19 @@
       <button type="button" class="catalogo-tile" data-tab-target="btn-tab-ee" style="--tile-diagonal: 2">
         <span class="catalogo-tile-icon"><i class="fa-solid fa-book-open"></i></span>
         <span class="catalogo-tile-title">Experiencias Educativas</span>
-        <span class="catalogo-tile-description">Materias y cursos</span>
+        <span class="catalogo-tile-description">Cursos y asignaciones</span>
+      </button>
+
+      <button type="button" class="catalogo-tile" data-tab-target="btn-tab-eventos" style="--tile-diagonal: 4">
+        <span class="catalogo-tile-icon"><i class="fa-solid fa-calendar-check"></i></span>
+        <span class="catalogo-tile-title">Eventos Académicos</span>
+        <span class="catalogo-tile-description">Actividades y participación docente</span>
       </button>
 
       <button type="button" class="catalogo-tile" data-tab-target="btn-tab-tesis" style="--tile-diagonal: 3">
         <span class="catalogo-tile-icon"><i class="fa-solid fa-file-signature"></i></span>
         <span class="catalogo-tile-title">Tesis</span>
-        <span class="catalogo-tile-description">Actas y jurados</span>
+        <span class="catalogo-tile-description">Trabajo recepcional y jurados</span>
       </button>
 
       <button type="button" class="catalogo-tile" data-tab-target="btn-tab-periodos" style="--tile-diagonal: 4">
@@ -99,6 +105,9 @@
         </button>
         <button class="tab-btn" id="btn-tab-ee" data-tab="tab-ee">
           <i class="fa-solid fa-book-open"></i> Experiencias (EE)
+        </button>
+        <button class="tab-btn" id="btn-tab-eventos" data-tab="tab-eventos">
+          <i class="fa-solid fa-calendar-check"></i> Eventos Académicos
         </button>
         <button class="tab-btn" id="btn-tab-tesis" data-tab="tab-tesis">
           <i class="fa-solid fa-file-signature"></i> Tesis
@@ -347,7 +356,95 @@
     </div>
 
     <!-- =========================================
-       SECCIÓN 4: TESIS
+     SECCIÓN: EVENTOS ACADÉMICOS
+     ========================================= -->
+    <div id="tab-eventos" class="tab-content">
+      <div class="card">
+
+        <div class="card-header-action">
+          <div class="section-title-group">
+            <h3 class="section-title">Eventos Académicos</h3>
+            <p class="section-desc">
+              Registre actividades académicas y administre la participación de docentes.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" id="btn-nuevo-evento">
+            <i class="fa-solid fa-plus"></i> Nuevo Evento
+          </button>
+        </div>
+
+        <div class="search-wrapper">
+          <i class="fa-solid fa-search search-icon"></i>
+          <input type="text" id="buscador-eventos" class="buscador-catalogos"
+            placeholder="Buscar evento por nombre o fecha..." />
+          <button class="btn-clear hidden" id="btn-clear-eventos" title="Limpiar búsqueda">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="catalog-table-area">
+          <div class="table-responsive catalog-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>EVENTO</th>
+                  <th>FECHA DE INICIO</th>
+                  <th>FECHA DE FIN</th>
+                  <th>PARTICIPANTES</th>
+                  <th>ESTADO</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-eventos-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="empty-eventos" class="empty-state hidden">
+          <i class="fa-regular fa-folder-open"></i>
+          <p>No hay eventos académicos registrados</p>
+          <button class="btn btn-primary" id="btn-empty-evento">
+            <i class="fa-solid fa-plus"></i> Crear primer evento
+          </button>
+        </div>
+
+      </div>
+
+      <!-- PANEL DE PARTICIPANTES DEL EVENTO -->
+      <div id="panel-participantes-evento" class="event-details-panel hidden">
+
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h3 id="panel-evento-titulo">Participantes del evento</h3>
+            <span id="panel-evento-fechas" class="text-muted"></span>
+          </div>
+
+          <button class="btn btn-sm btn-secondary" id="btn-cerrar-panel-evento">
+            <i class="fa-solid fa-times"></i> Cerrar
+          </button>
+        </div>
+
+        <div class="panel-toolbar">
+          <p class="text-muted small">
+            Administre los docentes participantes y sus actividades dentro del evento.
+          </p>
+
+          <button class="btn btn-primary btn-sm" id="btn-asignar-docente-evento">
+            <i class="fa-solid fa-user-plus"></i> Asignar Docente
+          </button>
+        </div>
+
+        <div class="panel-list-container" id="lista-participantes-evento">
+          <div class="empty-state">
+            Seleccione un evento para consultar sus participantes.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================
+       SECCIÓN 5: TESIS
        ========================================= -->
     <div id="tab-tesis" class="tab-content">
       <div class="card">
@@ -392,7 +489,7 @@
     </div>
 
     <!-- =========================================
-       SECCIÓN 5: TIPOS DE CONSTANCIA
+       SECCIÓN 7: TIPOS DE CONSTANCIA
        ========================================= -->
     <div id="tab-tipos-constancia" class="tab-content">
       <div class="card">

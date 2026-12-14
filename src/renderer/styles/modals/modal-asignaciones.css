@@ -1418,3 +1418,71 @@ body[data-theme="dark"] #modal-asignaciones .loader-inline {
   background: none;
   border: none;
 }
+/* === FECHAS DEL EVENTO ACADÉMICO === */
+#modal-asignaciones .context-summary-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+#modal-asignaciones .context-summary-label,
+#modal-asignaciones .context-summary-value {
+  display: block !important;
+  width: 100% !important;
+  flex: none !important;
+  margin: 0 !important;
+}
+.event-dates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.event-date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.event-date-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.event-date-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+/* Resumen de eventos: sin encabezado ni divisor */
+#modal-asignaciones .event-summary-panel {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+#modal-asignaciones .event-summary-panel .event-dates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+#modal-asignaciones .event-summary-panel .event-date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+#modal-asignaciones .event-summary-panel .event-date-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+#modal-asignaciones .event-summary-panel .event-date-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}

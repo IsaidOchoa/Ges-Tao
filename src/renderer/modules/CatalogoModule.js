@@ -22,6 +22,7 @@ import { PlanModule } from "./PlanModule.js";
 import { SemestreModule } from "./SemestreModule.js";
 import { GeneracionModule } from "./GeneracionModule.js";
 import { TesisModule } from "./TesisModule.js";
+import { EventoAcademicoModule } from "./EventoAcademicoModule.js";
 
 export class CatalogoModule {
   constructor() {
@@ -36,6 +37,7 @@ export class CatalogoModule {
     this.semestreModule = new SemestreModule();
     this.generacionModule = new GeneracionModule();
     this.tesisModule = new TesisModule();
+    this.eventoAcademicoModule = new EventoAcademicoModule();
     // Referencias DOM
     this.tabButtons = [];
     this.tabContents = [];
@@ -58,6 +60,10 @@ export class CatalogoModule {
       "planes-estudio": "btn-tab-planes",
       semestres: "btn-tab-semestres",
       generaciones: "btn-tab-generaciones",
+      eventos: "btn-tab-eventos",
+      "eventos-academicos": "btn-tab-eventos",
+      "tab-eventos": "btn-tab-eventos",
+      "btn-tab-eventos": "btn-tab-eventos",
       "tab-docentes": "btn-tab-docentes",
       "tab-alumnos": "btn-tab-alumnos",
       "tab-ee": "btn-tab-ee",
@@ -94,6 +100,7 @@ export class CatalogoModule {
       "btn-tab-semestres": () => this.semestreModule.init(),
       "btn-tab-generaciones": () => this.generacionModule.init(),
       "btn-tab-tesis": () => this.tesisModule.init(),
+      "btn-tab-eventos": () => this.eventoAcademicoModule.init(),
     };
   }
 
@@ -145,59 +152,59 @@ export class CatalogoModule {
     return true;
   }
 
-showCatalogosGrid() {
-  const gridView = document.getElementById("catalogos-grid-view");
-  const contentView = document.getElementById("catalogos-content-view");
+  showCatalogosGrid() {
+    const gridView = document.getElementById("catalogos-grid-view");
+    const contentView = document.getElementById("catalogos-content-view");
 
-  if (gridView) gridView.hidden = false;
-  if (contentView) contentView.hidden = true;
-}
-
-showCatalogosContent() {
-  const gridView = document.getElementById("catalogos-grid-view");
-  const contentView = document.getElementById("catalogos-content-view");
-
-  if (gridView) gridView.hidden = true;
-  if (contentView) contentView.hidden = false;
-}
-
-setupCatalogosGrid() {
-  const gridView = document.getElementById("catalogos-grid-view");
-  const backButton = document.getElementById("btn-volver-catalogos");
-
-  if (!gridView || gridView.dataset.initialized === "true") {
-    return;
+    if (gridView) gridView.hidden = false;
+    if (contentView) contentView.hidden = true;
   }
 
-  gridView.dataset.initialized = "true";
+  showCatalogosContent() {
+    const gridView = document.getElementById("catalogos-grid-view");
+    const contentView = document.getElementById("catalogos-content-view");
 
-  gridView.addEventListener("click", async (event) => {
-    const tile = event.target.closest(".catalogo-tile");
+    if (gridView) gridView.hidden = true;
+    if (contentView) contentView.hidden = false;
+  }
 
-    if (!tile) return;
+  setupCatalogosGrid() {
+    const gridView = document.getElementById("catalogos-grid-view");
+    const backButton = document.getElementById("btn-volver-catalogos");
 
-    const buttonId = tile.dataset.tabTarget;
-
-    if (!buttonId || !this.moduleMap[buttonId]) {
-      console.warn("[CatalogoModule] Catálogo no reconocido:", buttonId);
+    if (!gridView || gridView.dataset.initialized === "true") {
       return;
     }
 
-    try {
-      await this.initializeModuleByTab(buttonId);
-    } catch (error) {
-      console.error("[CatalogoModule] Error al abrir catálogo:", error);
-    }
-  });
+    gridView.dataset.initialized = "true";
 
-  if (backButton && backButton.dataset.initialized !== "true") {
-    backButton.dataset.initialized = "true";
+    gridView.addEventListener("click", async (event) => {
+      const tile = event.target.closest(".catalogo-tile");
 
-    backButton.addEventListener("click", () => {
-      this.showCatalogosGrid();
+      if (!tile) return;
+
+      const buttonId = tile.dataset.tabTarget;
+
+      if (!buttonId || !this.moduleMap[buttonId]) {
+        console.warn("[CatalogoModule] Catálogo no reconocido:", buttonId);
+        return;
+      }
+
+      try {
+        await this.initializeModuleByTab(buttonId);
+      } catch (error) {
+        console.error("[CatalogoModule] Error al abrir catálogo:", error);
+      }
     });
+
+    if (backButton && backButton.dataset.initialized !== "true") {
+      backButton.dataset.initialized = "true";
+
+      backButton.addEventListener("click", () => {
+        this.showCatalogosGrid();
+      });
+    }
   }
-}
 
 
   // =========================================

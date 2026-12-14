@@ -1,0 +1,58 @@
+<!-- MODAL EVENTO ACADÉMICO -->
+<div id="modal-evento-academico" class="modal-overlay hidden">
+    <div class="modal-content modal-evento-academico">
+
+        <!-- Header -->
+        <div class="modal-header">
+            <h3 id="modal-titulo-evento">Nuevo Evento Académico</h3>
+            <button class="btn-close" id="btn-cerrar-modal-evento" title="Cerrar" type="button">&times;</button>
+        </div>
+
+        <!-- Formulario -->
+        <form id="form-evento-academico">
+            <input type="hidden" id="evento-id" />
+
+            <div class="evento-form-body">
+
+                <!-- Nombre -->
+                <div class="form-group">
+                    <label for="evento-nombre">Nombre del evento *</label>
+                    <input type="text" id="evento-nombre" required maxlength="200"
+                        placeholder="Ej. Congreso Internacional de Investigación" />
+                </div>
+
+                <!-- Fechas -->
+                <div class="evento-fechas-grid">
+
+                    <div class="form-group">
+                        <label for="evento-fecha-inicio">Fecha de inicio *</label>
+                        <input type="date" id="evento-fecha-inicio" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="evento-fecha-fin">Fecha de finalización *</label>
+                        <input type="date" id="evento-fecha-fin" required />
+                    </div>
+
+                </div>
+
+                <span class="help-text">
+                    Registra el periodo durante el cual se desarrolló el evento.
+                </span>
+
+            </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="modal-footer">
+            <button class="btn btn-cancel" id="btn-cancelar-evento" type="button">
+                Cancelar
+            </button>
+
+            <button class="btn btn-primary" id="btn-guardar-evento" type="button">
+                Guardar
+            </button>
+        </div>
+
+    </div>
+</div>

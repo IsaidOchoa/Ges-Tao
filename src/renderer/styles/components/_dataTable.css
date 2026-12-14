@@ -205,7 +205,72 @@ body[data-theme="dark"] .context-item:hover {
   background: #333;
 }
 
+/* =========================================
+   FILAS EXPANDIBLES
+   ========================================= */
 
+.data-table .sub-row-details > .expansion-cell {
+  padding: 6px 15px !important;
+  height: auto;
+  vertical-align: middle !important;
+}
+
+.data-table .expansion-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.data-table .info-panel,
+.data-table .summary-chips,
+.data-table .action-panel {
+  display: flex;
+  align-items: center;
+}
+
+.data-table .summary-chips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.data-table .action-panel {
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+.data-table .btn-manage {
+  white-space: nowrap;
+}
+
+/* =========================================
+   ACCIÓN DE ELIMINAR
+   ========================================= */
+
+.context-item[data-action="delete"] {
+  color: #e74c3c;
+}
+
+.context-item[data-action="delete"] i {
+  color: #e74c3c !important;
+}
+
+.context-item[data-action="delete"]:hover {
+  color: #e74c3c;
+}
+
+.context-item[data-action="delete"]:hover i {
+  color: #e74c3c !important;
+}
+
+/* Mayor contraste en tema oscuro */
+body[data-theme="dark"] .context-item[data-action="delete"],
+body[data-theme="dark"] .context-item[data-action="delete"] i {
+  color: #ff6b6b !important;
+}
 /* =========================================
    3. MODO OSCURO
    ========================================= */

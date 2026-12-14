@@ -1,4 +1,4 @@
-// src/renderer/components/modals/AssignmentModal/sidebar/SidebarManager.js
+
 import { DOMHelpers } from "../utils/DOMHelpers.js";
 
 export class SidebarManager {
@@ -134,6 +134,12 @@ export class SidebarManager {
         icon: '<i class="fa-solid fa-users"></i>',
         meta: "GENERACIÓN",
       },
+      evento: {
+        label: "ID",
+        value: entityId,
+        icon: '<i class="fa-solid fa-calendar-days"></i>',
+        meta: "EVENTO ACADÉMICO",
+      },
     };
 
     const config = entityConfig[entityType] || {
@@ -150,12 +156,16 @@ export class SidebarManager {
       </div>
     `;
 
-    // 2) Card de identidad pegada al encabezado
+    // 2) Card de identidad
     html += `
       <div class="entity-badge ${entityType}">
         <span class="icon">${config.icon}</span>
         <div>
-          <strong>${this.helpers.escapeHtml(entityName || "")}</strong>
+          <strong class="evento-context-name">
+            ${this.helpers.escapeHtml(
+      entityName || context.nombre || context.nombre_evento || ""
+    )}
+          </strong>
           <small>${this.helpers.escapeHtml(config.label)}: ${this.helpers.escapeHtml(String(config.value ?? entityId))}</small>
         </div>
       </div>
@@ -165,6 +175,7 @@ export class SidebarManager {
     if (entityType === "generacion") {
       const plan = this.helpers.escapeHtml(planNombre || "Sin plan");
       const ingreso = this.helpers.escapeHtml(periodoIngreso || "Sin periodo");
+
       html += `
         <div class="context-section" style="margin-top: 1rem;">
           <span class="section-label">Contexto</span>
@@ -183,8 +194,36 @@ export class SidebarManager {
     }
 
     container.innerHTML = html;
+    // Si el nombre no llegó en el contexto, consultarlo en el catálogo.
+    if (entityType === "evento" && !entityName && !context.nombre && !context.nombre_evento) {
+      this._loadEventoNombre(container, entityId);
+    }
   }
 
+  async _loadEventoNombre(container, eventoId) {
+    try {
+      const respuesta = await this.api.listarEventosAcademicos();
+
+      if (!respuesta?.success) {
+        throw new Error(respuesta?.error || "No se pudieron consultar los eventos.");
+      }
+
+      const evento = (respuesta.rows || []).find(
+        (item) => Number(item.id) === Number(eventoId)
+      );
+
+      const nameElement = container.querySelector(".evento-context-name");
+
+      if (nameElement) {
+        nameElement.textContent = evento?.nombre || "Evento académico";
+      }
+    } catch (error) {
+      console.error(
+        "[SidebarManager] Error cargando nombre del evento:",
+        error
+      );
+    }
+  }
   async renderRelationsPanel(container) {
     if (!container) return;
 
@@ -192,6 +231,12 @@ export class SidebarManager {
 
     const { entityType, entityId } = this.stateManager.context || {};
     const periodId = this.stateManager.activePeriod;
+
+    // Los eventos utilizan este espacio para mostrar sus fechas.
+    if (entityType === "evento") {
+      await this._renderEventoResumen(container, entityId);
+      return;
+    }
 
     const relationDefs = {
       docente: [
@@ -201,11 +246,14 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerEEDelDocente?.({
               docenteId: entityId,
               periodoId: periodId,
             });
+
             const ee = res?.data?.[0];
+
             return ee
               ? { value: ee.nombre || ee.clave_ee, empty: false }
               : { value: "Sin asignar", empty: true };
@@ -217,11 +265,14 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerTutorados?.({
               docenteId: entityId,
               periodoId: periodId,
             });
+
             const count = res?.data?.length || 0;
+
             return {
               value:
                 count > 0
@@ -232,6 +283,7 @@ export class SidebarManager {
           },
         },
       ],
+
       ee: [
         {
           key: "docente_asignado",
@@ -239,16 +291,19 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerDocenteDeEE?.({
               eeId: entityId,
               periodoId: periodId,
             });
+
             const doc = res?.data?.[0];
+
             return doc
               ? {
-                  value: `${doc.tratamiento} ${doc.apellido_paterno}`,
-                  empty: false,
-                }
+                value: `${doc.tratamiento} ${doc.apellido_paterno}`,
+                empty: false,
+              }
               : { value: "Sin asignar", empty: true };
           },
         },
@@ -258,11 +313,14 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerAlumnosDeEE?.({
               eeId: entityId,
               periodoId: periodId,
             });
+
             const count = res?.data?.length || 0;
+
             return {
               value:
                 count > 0
@@ -273,6 +331,7 @@ export class SidebarManager {
           },
         },
       ],
+
       alumno: [
         {
           key: "tutor_asignado",
@@ -280,16 +339,19 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerTutorDeAlumno?.({
               alumnoId: entityId,
               periodoId: periodId,
             });
+
             const tutor = res?.data?.[0];
+
             return tutor
               ? {
-                  value: `${tutor.tratamiento} ${tutor.apellido_paterno}`,
-                  empty: false,
-                }
+                value: `${tutor.tratamiento} ${tutor.apellido_paterno}`,
+                empty: false,
+              }
               : { value: "Sin asignar", empty: true };
           },
         },
@@ -299,11 +361,14 @@ export class SidebarManager {
           fetch: async () => {
             if (!periodId)
               return { value: "Sin periodo seleccionado", empty: true };
+
             const res = await this.api.obtenerEEDeAlumno?.({
               alumnoId: entityId,
               periodoId: periodId,
             });
+
             const count = res?.data?.length || 0;
+
             return {
               value:
                 count > 0
@@ -323,15 +388,15 @@ export class SidebarManager {
         <div class="relations-panel-title">Relaciones Actuales</div>
         <div id="relations-list">
           ${relations
-            .map(
-              (rel) => `
+        .map(
+          (rel) => `
             <div class="relation-block" data-relation="${rel.key}">
               <div class="relation-label">${rel.label}</div>
               <div class="relation-value loading">Cargando...</div>
             </div>
           `,
-            )
-            .join("")}
+        )
+        .join("")}
         </div>
       </div>
     `;
@@ -339,18 +404,22 @@ export class SidebarManager {
     relations.forEach(async (rel) => {
       try {
         const data = await rel.fetch();
+
         const valueEl = container.querySelector(
           `[data-relation="${rel.key}"] .relation-value`,
         );
+
         if (valueEl) {
           valueEl.textContent = data.value;
           valueEl.classList.toggle("empty", data.empty);
         }
       } catch (error) {
         console.warn(`Error cargando ${rel.key}:`, error);
+
         const valueEl = container.querySelector(
           `[data-relation="${rel.key}"] .relation-value`,
         );
+
         if (valueEl) {
           valueEl.textContent = "Error";
           valueEl.classList.add("empty");
@@ -359,11 +428,58 @@ export class SidebarManager {
     });
   }
 
+  async _renderEventoResumen(container, entityId) {
+    try {
+      const res = await this.api.listarEventosAcademicos();
+      const eventos = res?.rows || res?.data || [];
+
+      const evento = eventos.find(
+        (item) => String(item.id) === String(entityId)
+      );
+
+      if (!evento) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const formatearFecha = (fecha) => {
+        if (!fecha) return "No definida";
+
+        const [year, month, day] = fecha.split("-");
+        return `${day}/${month}/${year}`;
+      };
+
+      container.innerHTML = `
+      <div class="sidebar-relations-panel event-summary-panel">
+        <div class="event-dates-list">
+          <div class="event-date-block">
+            <span class="event-date-label">Fecha de inicio</span>
+            <span class="event-date-value">
+              ${formatearFecha(evento.fecha_inicio)}
+            </span>
+          </div>
+
+          <div class="event-date-block">
+            <span class="event-date-label">Fecha de fin</span>
+            <span class="event-date-value">
+              ${formatearFecha(evento.fecha_fin)}
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+    } catch (error) {
+      console.error("Error cargando resumen del evento:", error);
+      container.innerHTML = "";
+    }
+  }
+
   cleanup() {
     if (this._abortController) {
       this._abortController.abort();
       this._abortController = null;
     }
+
     this._container = null;
   }
 }

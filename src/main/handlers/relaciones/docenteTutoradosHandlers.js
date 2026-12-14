@@ -1,3 +1,4 @@
+//src/main/handlers/relaciones/docenteTutoradosHandlers.js
 const { ipcMain } = require('electron');
 const { getDB, generarIdGlobal } = require('../../database');
 
@@ -32,12 +33,12 @@ module.exports = () => {
       
       return { success: true, data };
     } catch (error) {
-      console.error('❌ Error listando alumnos disponibles:', error);
+      console.error('Error listando alumnos disponibles:', error);
       return { success: false, error: error.message };
     }
   });
 
-  // ✅ Asignar alumno como tutorado - CORREGIDO con id_global
+  //  Asignar alumno como tutorado - CORREGIDO con id_global
   ipcMain.handle('asignarTutor', async (event, { docenteId, alumnoId, periodoId }) => {
     try {
       const exists = db.prepare(`
@@ -60,7 +61,7 @@ module.exports = () => {
       
       return { success: true, message: 'Tutorado asignado correctamente.' };
     } catch (error) {
-      console.error('❌ Error asignando tutorado:', error);
+      console.error('Error asignando tutorado:', error);
       if (error.message.includes('UNIQUE constraint failed')) {
         return { success: false, error: 'Esta relación de tutoría ya existe.' };
       }
@@ -68,7 +69,7 @@ module.exports = () => {
     }
   });
 
-  // ✅ Remover asignación
+  // Remover asignación
   ipcMain.handle('removerTutor', async (event, { docenteId, alumnoId, periodoId }) => {
     try {
       if (!docenteId || !alumnoId) {
@@ -100,12 +101,12 @@ module.exports = () => {
       };
       
     } catch (error) {
-      console.error('❌ Error en removerTutor:', error);
+      console.error('Error en removerTutor:', error);
       return { success: false, error: error.message };
     }
   });
 
-  // ✅ Obtener tutorados
+  // Obtener tutorados
   ipcMain.handle('obtenerTutorados', async (event, { docenteId, periodoId }) => {
     try {
       let query = `
@@ -131,10 +132,10 @@ module.exports = () => {
       
       return { success: true, data };
     } catch (error) {
-      console.error('❌ Error obteniendo tutorados:', error);
+      console.error('Error obteniendo tutorados:', error);
       return { success: false, error: error.message };
     }
   });
 
-  console.log('✅ [relaciones/docenteTutorados] Handlers registrados');
+  console.log('[relaciones/docenteTutorados] Handlers registrados');
 };

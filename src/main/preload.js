@@ -296,6 +296,32 @@ try {
     obtenerPeriodosTesisDocente: (data) =>
       ipcRenderer.invoke("obtener-periodos-tesis-docente", data),
 
+    // EVENTOS ACADÉMICOS
+    listarEventosAcademicos: () => {
+      console.log("[PRELOAD] Obteniendo lista de eventos académicos...");
+      return ipcRenderer.invoke("obtener-eventos-academicos");
+    },
+    guardarEventoAcademico: (datos) => {
+      console.log("[PRELOAD] Guardando evento académico:", datos.nombre);
+      return ipcRenderer.invoke("guardar-evento-academico", datos);
+    },
+    actualizarEstadoEventoAcademico: (data) =>
+      ipcRenderer.invoke("actualizar-estado-evento-academico", data),
+    eliminarEventoAcademico: (id) =>
+      ipcRenderer.invoke("eliminar-evento-academico", id),
+
+    // EVENTO ↔ DOCENTE
+    obtenerParticipantesEvento: (eventoId) =>
+      ipcRenderer.invoke("obtener-participantes-evento", eventoId),
+    asignarDocenteEvento: (datos) =>
+      ipcRenderer.invoke("asignar-docente-evento", datos),
+    actualizarParticipacionEvento: (datos) =>
+      ipcRenderer.invoke("actualizar-participacion-evento", datos),
+    actualizarEstadoParticipacionEvento: (data) =>
+      ipcRenderer.invoke("actualizar-estado-participacion-evento", data),
+    listarTiposParticipacionEvento: () =>
+      ipcRenderer.invoke("obtener-tipos-participacion-evento"),
+
     // CONFIGURACIÓN
     obtenerConfig: () => ipcRenderer.invoke("obtener-config"),
     guardarConfig: (data) => ipcRenderer.invoke("guardar-config", data),

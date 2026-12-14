@@ -114,5 +114,23 @@ export const TAB_CONFIGS = {
       readOnly: true,
       requiresPeriod: false,
     },
+  ],
+    evento: [
+    {
+      key: "docentes_participantes",
+      label: "Participantes",
+      icon: "fa-chalkboard-user",
+      title: "Docentes participantes",
+      listHeader: "Docentes registrados en el evento",
+      columns: [
+        { key: "nombre_completo", label: "Docente", width: "35%" },
+        { key: "tipo_participacion", label: "Tipo de participación", width: "35%" },
+        { key: "horas", label: "Horas", width: "15%" },
+        { key: "estado", label: "Estado", width: "15%" },
+      ],
+      removeBtnText: "Retirar participación",
+      requiresPeriod: false,
+      allowEditRelation: true,
+    },
   ]
 };
