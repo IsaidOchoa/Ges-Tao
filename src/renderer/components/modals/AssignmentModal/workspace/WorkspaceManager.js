@@ -3,6 +3,7 @@
 import { PeriodAdhesionCard } from "./PeriodAdhesionCard.js";
 import { TAB_CONFIGS } from "../config/TabConfig.js";
 import { ConsultRenderer } from "../relations/consult/ConsultRenderer.js";
+import { SearchableSelect } from "../../../common/SearchableSelect.js";
 
 export class WorkspaceManager {
   constructor({ api, stateManager, toast, confirm, uiLoader }) {
@@ -14,6 +15,7 @@ export class WorkspaceManager {
 
     this._renderers = new Map();
     this._components = new Map();
+    this._searchableSelects = new Map();
     this._abortController = null;
     this._workspaceContent = null;
     this._activeOption = null;
@@ -202,7 +204,7 @@ export class WorkspaceManager {
       const controlsHTML = config.readOnly
         ? ""
         : `
-        <div class="controls-inline">
+        <div class="controls-inline controls-inline-searchable">
           <div class="select-wrapper">
             <label class="form-label">Asignar nuevo ${config.title.toLowerCase()}</label>
             <select id="${config.selectId}" class="form-select">
@@ -257,9 +259,19 @@ export class WorkspaceManager {
       c.style.display = c === card ? "block" : "none";
     });
 
+    const select = card.querySelector(`#${config.selectId}`);
+
+    if (select && !this._searchableSelects.has(select)) {
+      const searchableSelect = new SearchableSelect(select, {
+        placeholder: "Buscar...",
+      });
+
+      this._searchableSelects.set(select, searchableSelect);
+    }
+
     return {
       card,
-      select: card.querySelector(`#${config.selectId}`),
+      select,
       assignButton: card.querySelector('[data-action="assign"]'),
       counter: card.querySelector(`#${config.counterId}`),
       listContainer: card.querySelector(`#${config.listId}`),
@@ -412,9 +424,9 @@ export class WorkspaceManager {
 
       this._updateOverlayContent(overlay, {
         icon: "fa-circle-info",
-        title: "Seleccione un periodo académico",
+        title: "Periodo no detectado",
         message:
-          "Seleccione un periodo para habilitar las relaciones operativas",
+          "Seleccione un periodo en el buscador para habilitar las herramientas de asignación",
         showButton: false,
       });
 
@@ -603,7 +615,11 @@ export class WorkspaceManager {
       this._abortController.abort();
       this._abortController = null;
     }
+    for (const searchableSelect of this._searchableSelects.values()) {
+      searchableSelect.destroy();
+    }
 
+    this._searchableSelects.clear();
     this.periodAdhesion.cleanup();
 
     for (const [type, renderer] of this._renderers) {

@@ -1,6 +1,5 @@
-/* =========================================
-   1. TARJETAS (CARDS)
-   ========================================= */
+/*src/renderer/styles/core/04-components.css */
+/*1. TARJETAS (CARDS) */
 .card {
   background: var(--bg-white);
   padding: 20px;
@@ -24,65 +23,32 @@
   padding-bottom: 10px;
 }
 
-/* =========================================
-   2. DROPDOWNS (MENÚS DESPLEGABLES)
-   ========================================= */
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: auto;
-  margin-top: 10px;
-  width: 220px;
-  background: var(--bg-white); /* Variable dinámica */
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--border-color); /* Variable dinámica */
-  z-index: 1002;
-  overflow: hidden;
-  animation: fadeInDown 0.2s ease-out;
+/* Dropdowns (reutilizable para tesis y otros módulos) */
+.dd-container {
+  background: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
 }
 
-.dropdown-header {
-  padding: 10px 15px;
-  background: var(--bg-light); /* Variable dinámica */
-  border-bottom: 1px solid var(--border-color);
-  text-align: center;
-}
-
-.dropdown-header strong { 
-  display: block; 
-  color: var(--text-dark); 
-  font-size: 1rem; 
-}
-
-.dropdown-header small { 
-  color: var(--text-muted); 
-  font-size: 0.8rem; 
-}
-
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 15px;
+.dd-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  background-color: var(--bg-white);
   color: var(--text-dark);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: background 0.2s, color 0.2s;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.dropdown-item:hover { 
-  background: var(--bg-light); /* Variable dinámica */
+.dd-item:last-child {
+  border-bottom: none;
 }
 
-.dropdown-item.text-danger { 
-  color: var(--danger-color); 
-}
-
-.dropdown-item.text-danger:hover { 
-  background: var(--danger-color); 
-  color: #ffffff; /* Texto blanco al hover en rojo */
+.dd-item:hover {
+  background-color: var(--bg-light);
 }
 
 /* =========================================
@@ -708,34 +674,6 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   pointer-events: none;
-}
-
-/* Dropdowns (reutilizable para tesis y otros módulos) */
-.dd-container {
-  background: var(--card-bg, #2a2a2a);
-  border: 1px solid var(--border-color, #444);
-  border-radius: 4px;
-  max-height: 200px;
-  overflow-y: auto;
-  z-index: 1000;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-}
-
-.dd-item {
-  padding: 8px 12px;
-  cursor: pointer;
-  background-color: var(--card-bg, #2a2a2a);
-  color: var(--text-primary, #e0e0e0);
-  border-bottom: 1px solid var(--border-color, #444);
-  transition: background-color 0.2s;
-}
-
-.dd-item:last-child {
-  border-bottom: none;
-}
-
-.dd-item:hover {
-  background-color: var(--hover-bg, #3a3a3a);
 }
 
 #group-generacion.fc-error #tesis-generacion-display {

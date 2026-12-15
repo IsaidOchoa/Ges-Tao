@@ -1,0 +1,94 @@
+/*src/renderer/styles/components/_searchableSelect.css */
+/* Contenedor del buscador */
+.searchable-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Input visible */
+.searchable-select-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Selector original: conserva su funcionamiento interno */
+.searchable-select-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+/* Resultados del buscador */
+.searchable-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+}
+
+.searchable-select-dropdown:not(.hidden) {
+  display: block;
+}
+
+.searchable-select-dropdown .dd-item {
+  color: var(--text-dark);
+}
+
+.searchable-select-dropdown .dd-item:hover,
+.searchable-select-dropdown .dd-item.active {
+  background: var(--bg-light);
+}
+
+.searchable-select-dropdown .dd-empty {
+  padding: 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Distribución del buscador y botón */
+.controls-inline-searchable {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.controls-inline-searchable .select-wrapper {
+  flex: 0 1 50%;
+  min-width: 0;
+}
+
+.controls-inline-searchable .btn-wrapper {
+  flex: 0 0 20%;
+}
+
+.controls-inline-searchable .btn-wrapper button {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .controls-inline-searchable {
+    flex-wrap: wrap;
+  }
+
+  .controls-inline-searchable .select-wrapper {
+    flex: 1 1 100%;
+  }
+
+  .controls-inline-searchable .btn-wrapper {
+    flex: 0 0 auto;
+  }
+}
