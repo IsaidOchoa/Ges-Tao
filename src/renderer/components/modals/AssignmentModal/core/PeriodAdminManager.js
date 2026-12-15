@@ -111,7 +111,6 @@ async _loadData() {
   try {
     // Verificar que el método exista
     if (!this.api.obtenerPeriodosDeEntidad) {
-      console.error('[PeriodAdmin] El método obtenerPeriodosDeEntidad NO existe en la API');
       this.toast.error('Error: Método de API no disponible');
       return;
     }
@@ -171,11 +170,11 @@ async _loadData() {
   _getEntityLabel() {
     const { entityType } = this.stateManager.context || {};
     const labels = {
-      docente: 'docente',
-      alumno: 'alumno',
-      ee: 'experiencia educativa'
+      docente: 'Docente',
+      alumno: 'Alumno',
+      ee: 'Experiencia Educativa'
     };
-    return labels[entityType] || 'entidad';
+    return labels[entityType] || 'Entidad';
   }
 
   _bindEvents(signal) {

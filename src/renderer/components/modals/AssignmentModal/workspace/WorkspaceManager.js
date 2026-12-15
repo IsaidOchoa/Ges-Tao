@@ -80,12 +80,13 @@ export class WorkspaceManager {
       ".section-consult-view",
     );
 
-    if (gestionarView) gestionarView.style.display = "block";
-    if (adhesionSection) adhesionSection.style.display = "block";
+    if (gestionarView) gestionarView.style.display = "";
+    if (adhesionSection) adhesionSection.style.display = "";
     if (consultSection) consultSection.style.display = "none";
 
-    await this._renderActiveOptionContent();
+    await this._renderOptionTabs();
   }
+
 
   async _showConsultView() {
     const gestionarView =
@@ -434,8 +435,8 @@ export class WorkspaceManager {
 
       this._updateOverlayContent(overlay, {
         icon: "fa-circle-exclamation",
-        title: "Entidad no asociada al periodo",
-        message: `Este ${this._getEntityLabel()} no pertenece al periodo seleccionado.`,
+        title: `${this._getEntityLabel()} no pertenece al periodo seleccionado.`,
+        message: `¿Desea asignarlo?`,
         showButton: true,
         buttonText: "Asociar al periodo",
         buttonAction: () => this._handleAddToPeriod(periodId),

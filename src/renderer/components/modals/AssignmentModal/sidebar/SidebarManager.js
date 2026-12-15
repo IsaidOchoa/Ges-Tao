@@ -25,54 +25,85 @@ export class SidebarManager {
     await this.renderRelationsPanel(this._container);
   }
 
+
   async loadPeriods(selectElement) {
     if (!selectElement) return;
 
     try {
+      const selectedValue = selectElement.value;
       const res = await this.api.listarPeriodos();
-      if (!res?.success)
+
+      if (!res?.success) {
         throw new Error(res?.error || "Error cargando periodos");
+      }
 
       const periodos = res.data || [];
+
       selectElement.innerHTML =
         '<option value="">Todos los periodos (Histórico)</option>';
 
-      periodos.forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.descripcion;
-        selectElement.appendChild(opt);
+      periodos.forEach((periodo) => {
+        const option = document.createElement("option");
+        option.value = periodo.id;
+        option.textContent = periodo.descripcion;
+        selectElement.appendChild(option);
       });
 
+      selectElement.value = selectedValue;
+
       this._addAdminButton(selectElement);
+      this._renderPeriodOptions(selectElement);
 
       return periodos;
     } catch (error) {
       console.error("Error cargando periodos:", error);
       selectElement.innerHTML =
         '<option value="">Error al cargar periodos</option>';
+      this._renderPeriodOptions(selectElement);
       return [];
     }
   }
 
+
+  _
   _addAdminButton(selectElement) {
-    // Verificar si ya existe el botón
-    const existingBtn =
-      selectElement.parentElement?.querySelector(".period-admin-btn");
-    if (existingBtn) return;
+    if (!selectElement?.parentElement) return;
+
+    let row = selectElement.closest(".period-selector-row");
+
+    if (row) return;
 
     const parent = selectElement.parentElement;
-    if (!parent) return;
-
-    // Crear contenedor flex
-    const row = document.createElement("div");
+    row = document.createElement("div");
     row.className = "period-selector-row";
 
-    // Insertar el row antes del select y mover el select dentro
     parent.insertBefore(row, selectElement);
     row.appendChild(selectElement);
 
-    // Crear botón de administración
+    selectElement.classList.add("period-native-select");
+
+    const selector = document.createElement("div");
+    selector.className = "period-search-select";
+
+    selector.innerHTML = `
+    <button type="button" class="period-select-trigger" aria-expanded="false">
+      <span class="period-select-value">Todos los periodos (Histórico)</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+    <div class="period-select-dropdown hidden">
+      <input
+        type="text"
+        class="period-search-input"
+        placeholder="Buscar periodo..."
+        autocomplete="off"
+      >
+      <div class="period-options-list"></div>
+    </div>
+  `;
+
+    row.insertBefore(selector, selectElement);
+
     const adminBtn = document.createElement("button");
     adminBtn.className = "period-admin-btn";
     adminBtn.innerHTML = '<i class="fa-solid fa-gear"></i>';
@@ -81,18 +112,134 @@ export class SidebarManager {
 
     row.appendChild(adminBtn);
 
-    // Event listener
-    adminBtn.addEventListener("click", async () => {
-      if (this.periodAdminManager) {
-        await this.periodAdminManager.open(async (assignedPeriods) => {
-          await this.loadPeriods(selectElement);
-          if (this._container) {
-            await this.renderRelationsPanel(this._container);
-          }
-        });
+    const trigger = selector.querySelector(".period-select-trigger");
+    const dropdown = selector.querySelector(".period-select-dropdown");
+    const searchInput = selector.querySelector(".period-search-input");
+    const valueLabel = selector.querySelector(".period-select-value");
+
+    const closeDropdown = () => {
+      dropdown.classList.add("hidden");
+      trigger.setAttribute("aria-expanded", "false");
+      searchInput.value = "";
+      this._renderPeriodOptions(selectElement);
+    };
+
+    trigger.addEventListener("click", () => {
+      const isOpening = dropdown.classList.contains("hidden");
+
+      dropdown.classList.toggle("hidden", !isOpening);
+      trigger.setAttribute("aria-expanded", String(isOpening));
+
+      if (isOpening) {
+        searchInput.value = "";
+        this._renderPeriodOptions(selectElement);
+        searchInput.focus();
       }
     });
+
+    searchInput.addEventListener("input", () => {
+      this._renderPeriodOptions(selectElement, searchInput.value);
+    });
+
+    selectElement.addEventListener("change", () => {
+      const selectedOption = selectElement.selectedOptions[0];
+
+      valueLabel.textContent =
+        selectedOption?.textContent || "Seleccionar periodo";
+
+      closeDropdown();
+    });
+
+    selector.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-period-value]");
+      if (!option) return;
+
+      selectElement.value = option.dataset.periodValue;
+      selectElement.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+    });
+
+    this._periodOutsideClick = (event) => {
+      if (!row.contains(event.target)) {
+        closeDropdown();
+      }
+    };
+
+    document.addEventListener("click", this._periodOutsideClick);
+
+    adminBtn.addEventListener("click", async () => {
+      if (!this.periodAdminManager) return;
+
+      await this.periodAdminManager.open(async () => {
+        await this.loadPeriods(selectElement);
+
+        if (this._container) {
+          await this.renderRelationsPanel(this._container);
+        }
+      });
+    });
+
+    this._periodSelector = {
+      selectElement,
+      selector,
+      trigger,
+      dropdown,
+      searchInput,
+      valueLabel
+    };
+
+    this._renderPeriodOptions(selectElement);
   }
+
+  _renderPeriodOptions(selectElement, search = "") {
+    const selector = this._periodSelector?.selectElement === selectElement
+      ? this._periodSelector.selector
+      : selectElement.closest(".period-selector-row")
+        ?.querySelector(".period-search-select");
+
+    if (!selector) return;
+
+    const list = selector.querySelector(".period-options-list");
+    const valueLabel = selector.querySelector(".period-select-value");
+    const normalizedSearch = search.trim().toLowerCase();
+
+    const options = Array.from(selectElement.options);
+
+    list.innerHTML = "";
+
+    options.forEach((option) => {
+      const label = option.textContent.trim();
+
+      if (!label.toLowerCase().includes(normalizedSearch)) return;
+
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "period-option";
+      item.dataset.periodValue = option.value;
+      item.textContent = label;
+
+      if (option.value === selectElement.value) {
+        item.classList.add("selected");
+      }
+
+      list.appendChild(item);
+    });
+
+    if (!list.children.length) {
+      const empty = document.createElement("div");
+      empty.className = "period-search-empty";
+      empty.textContent = "No se encontraron periodos";
+      list.appendChild(empty);
+    }
+
+    const selectedOption = selectElement.selectedOptions[0];
+
+    if (valueLabel && selectedOption) {
+      valueLabel.textContent = selectedOption.textContent;
+    }
+  }
+
 
   renderContext(container, context) {
     if (!container || !context) return;
@@ -479,6 +626,12 @@ export class SidebarManager {
       this._abortController.abort();
       this._abortController = null;
     }
+    if (this._periodOutsideClick) {
+      document.removeEventListener("click", this._periodOutsideClick);
+      this._periodOutsideClick = null;
+    }
+
+    this._periodSelector = null;
 
     this._container = null;
   }
