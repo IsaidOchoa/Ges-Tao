@@ -11,7 +11,7 @@ module.exports = () => {
     try {
       const db = getDB();
       const rows = db.prepare(`
-        SELECT d.id, d.codigo, d.nombres, d.apellido_paterno, d.apellido_materno, d.tratamiento, d.correo_contacto as correo
+        SELECT d.id, d.codigo, d.nombres, d.apellido_paterno, d.apellido_materno, d.tratamiento, d.correo_contacto as correo, t.fecha_asignacion
         FROM docentes d
         INNER JOIN tutor_alumno t ON d.id = t.docente_id
         WHERE t.alumno_id = ? 
@@ -21,7 +21,7 @@ module.exports = () => {
       
       return { success: true, data: rows };
     } catch (error) {
-      console.error('❌ Error obteniendo tutor de alumno:', error);
+      console.error('Error obteniendo tutor de alumno:', error);
       return { success: false, error: error.message };
     }
   });
@@ -49,10 +49,10 @@ module.exports = () => {
 
       return { success: true, data: data };
     } catch (error) {
-      console.error('❌ Error obteniendo EE de alumno:', error);
+      console.error('Error obteniendo EE de alumno:', error);
       return { success: false, error: error.message };
     }
   });
 
-  console.log('✅ [alumnoTutorHandlers] Handlers registrados');
+  console.log('[alumnoTutorHandlers] Handlers registrados');
 };

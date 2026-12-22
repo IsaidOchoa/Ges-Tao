@@ -200,9 +200,19 @@ export class TutorialModule {
     // =========================================
     // 2. INDICACIÓN PARA ABRIR DOCENTES
     // =========================================
+
     if (this.stage === 'catalog-instruction') {
       this.stage = 'waiting-catalog';
       this.waitingFor = 'catalogo-docentes-abierto';
+
+      this.dialog.showTaskCard({
+        title: 'Localiza el catálogo',
+        description:
+          'Abre el apartado de Gestión de Datos en la barra lateral y entra al catálogo de Docentes.',
+        items: [],
+        note:
+          'También puedes acceder desde el botón [Nuevo Registro] de la página principal.'
+      });
 
       console.log(
         '[TutorialModule] Esperando que el usuario abra Docentes.'
@@ -211,6 +221,7 @@ export class TutorialModule {
       this.dialog.hide();
       return;
     }
+
 
     // =========================================
     // 3. CATÁLOGO ENCONTRADO
@@ -238,6 +249,13 @@ export class TutorialModule {
       this.stage = 'waiting-form';
       this.waitingFor = 'formulario-docente-abierto';
 
+      this.dialog.showTaskCard({
+        title: 'Objetivo',
+        description:
+          'Localiza y haz clic en el botón [+ Nuevo docente] del catálogo.',
+        items: [],
+      });
+
       console.log(
         '[TutorialModule] Esperando apertura del formulario.'
       );
@@ -260,7 +278,7 @@ export class TutorialModule {
           'Ahora completa los datos del docente. ' +
           'Revisa que la información sea correcta y ' +
           'guarda el registro cuando hayas terminado.',
-        nextLabel: 'Entendido'
+        nextLabel: 'Comenzar tarea'
       });
 
       return;
@@ -272,6 +290,7 @@ export class TutorialModule {
     if (this.stage === 'save-instruction') {
       this.stage = 'waiting-save';
       this.waitingFor = 'docente-guardado';
+      this.dialog.showTaskCard();
 
       console.log(
         '[TutorialModule] Esperando guardado exitoso del docente.'
@@ -351,13 +370,20 @@ export class TutorialModule {
       this.stage = 'waiting-relations';
       this.waitingFor = 'relaciones-docente-abiertas';
 
-      // La tarjeta no debe aparecer todavía.
-      this.dialog.hideTaskCard();
+      this.dialog.showTaskCard({
+        title: 'Objetivo',
+        description:
+          'Localiza la sección de asignaciones del docente y abre su espacio de trabajo.',
+        items: [],
+        note:
+          'Haz clic en la fila de la tabla para desplegar el boton [Gestionar asignaciones].'
+      });
 
       console.log(
         '[TutorialModule] Esperando que el usuario abra el workspace de relaciones.'
       );
 
+      this.dialog.hide();
       return;
     }
 
@@ -552,14 +578,25 @@ export class TutorialModule {
     // =========================================
     // 19. ESPERAR APERTURA DE EMISIÓN
     // =========================================
+
     if (this.stage === 'emission-instruction') {
       this.stage = 'waiting-emission';
       this.waitingFor = 'modulo-emision-abierto';
+
+      this.dialog.showTaskCard({
+        title: 'Objetivo',
+        description:
+          'Cierra el módulo de asignaciones y localiza [Emitir Constancias] en la barra lateral izquierda.',
+        items: [],
+        note:
+          'Al entrar al módulo comenzaremos a preparar nuestra primera constancia.'
+      });
 
       console.log('[Tutorial] Esperando Emisión:', {
         stage: this.stage,
         waitingFor: this.waitingFor
       });
+
       this.dialog.hide();
       return;
     }
@@ -575,8 +612,8 @@ export class TutorialModule {
         sprite: 'mochi-quest',
         speaker: 'Mochi',
         text:
-          'Como puedes ver, algunas funciones estan deshabilitadas. '+
-          'Para habilitarlas debemos indicar qué documento queremos generar. ' +
+          'Como puedes ver, algunas funciones estan deshabilitadas. ' +
+          'Para activarlas debemos indicar qué documento queremos generar. ' +
           'Para esta actividad emitiremos una de impartición de Experiencias Educativas. ' +
           'Este módulo recupera las asignaciones académicas ' +
           'que organizamos en el ejercicio anterior.',
@@ -633,7 +670,7 @@ export class TutorialModule {
       this.waitingFor = 'programa-emision-seleccionado';
 
       this.dialog.showTaskCard({
-        title: 'Programa académico',
+        title: 'Programa Institucional',
         description: 'Selecciona el programa:',
         items: [
           { text: 'SNII' }
@@ -736,8 +773,8 @@ export class TutorialModule {
         sprite: 'mochi-hype',
         speaker: 'Mochi',
         text:
-          'Te cuento que las constancias se pueden personalizar de distintas maneras. '+
-          'Esta en particular permite agregar varios periodos a la vez para una sola emision. '+
+          'Te cuento que las constancias se pueden personalizar de distintas maneras. ' +
+          'Esta en particular permite agregar varios periodos a la vez para una sola emision. ' +
           'Por qué no intentas agregar uno más desde el atajo de asignaciones en el buscador de [Periodos incluidos] ',
         nextLabel: 'Continuar'
       });
@@ -756,9 +793,13 @@ export class TutorialModule {
         title: 'Experiencia Educativa',
         description:
           'Usa el atajo en [Periodos incluidos] para abrir el módulo de asignaciones y crea una nueva relación con otro periodo para otra Experiencia Educativa.',
-        items: [],
+        items: [
+          { text: 'Crea una nueva asignación a otro periodo y una EE.' },
+          { text: 'Selecciona la nueva asignación en el buscador.' },
+        ],
+
         note:
-          'El atajo esta marcado en azul arriba del buscador de periodos.'
+          'Para completar esta tarea deberas ver 2 tarjetas azules de periodos seleccionados'
       });
 
       this.dialog.hide();
@@ -859,7 +900,9 @@ export class TutorialModule {
 
     // El workspace de relaciones se cerró.
     if (detail.id === 'relaciones-docente-cerradas') {
-      this.dialog.hideTaskCard();
+      console.log(
+        '[TutorialModule] Workspace de relaciones cerrado.'
+      );
       return;
     }
 
@@ -971,6 +1014,7 @@ export class TutorialModule {
 
       this.waitingFor = null;
       this.stage = 'emission-opened';
+      this.dialog.hideTaskCard();
 
       this.dialog.reveal();
 
@@ -1087,6 +1131,18 @@ export class TutorialModule {
     if (hitoEmision) {
       if (this.waitingFor !== detail.id) return;
 
+      // Durante el tutorial solo aceptamos la constancia EE.
+      if (
+        detail.id === 'tipo-constancia-seleccionado' &&
+        detail.tipoClave !== 'EE'
+      ) {
+        console.log(
+          '[TutorialModule] Tipo incorrecto. Se esperaba EE:',
+          detail.tipoClave
+        );
+        return;
+      }
+
       this.waitingFor = null;
       this.stage = hitoEmision.stage;
 
@@ -1126,8 +1182,6 @@ export class TutorialModule {
     // =========================================
 
     if (detail.id === 'formulario-docente-abierto') {
-
-      // Primera apertura: completar el hito esperado.
       if (this.waitingFor === 'formulario-docente-abierto') {
         this.waitingFor = null;
         this.stage = 'form-opened';
@@ -1136,25 +1190,22 @@ export class TutorialModule {
           '[TutorialModule] Hito completado: formulario-docente-abierto'
         );
 
+        this.dialog.hideTaskCard();
         this.dialog.reveal();
-        this.dialog.showTaskCard();
 
         this.mostrarDialogo({
           id: 'formulario-docente-abierto',
           sprite: 'mochi-look-up',
           speaker: 'Mochi',
-
           text:
             '¡Perfecto! Ya tienes el formulario de registro. ' +
             'Vamos a completar los datos para agregar un docente.',
-
           nextLabel: 'Continuar'
         });
 
         return;
       }
 
-      // Reapertura: conservar el progreso y recuperar la tarjeta.
       if (
         this.stage === 'waiting-save' &&
         this.waitingFor === 'docente-guardado'
@@ -1191,6 +1242,7 @@ export class TutorialModule {
     if (detail.id === 'catalogo-docentes-abierto') {
       this.stage = 'catalog-found';
 
+      this.dialog.hideTaskCard();
       this.dialog.reveal();
 
       this.mostrarDialogo({

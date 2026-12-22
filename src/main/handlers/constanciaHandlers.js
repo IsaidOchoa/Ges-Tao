@@ -160,14 +160,14 @@ module.exports = () => {
             ORDER BY 
             CASE t.clave 
               WHEN 'EE'   THEN 1
-              WHEN 'TUT'  THEN 2
-              WHEN 'DDT'  THEN 3
-              WHEN 'DT'   THEN 4
-              WHEN 'DJG'  THEN 5
-              WHEN 'JE'   THEN 6
-              WHEN 'EV'   THEN 7
-              WHEN 'CAP'  THEN 8
-              WHEN 'DTA'  THEN 9
+              WHEN 'TUTO'  THEN 2
+              WHEN 'DTUTO'  THEN 3
+              WHEN 'DTE'  THEN 4
+              WHEN 'DDTE'   THEN 5
+              WHEN 'DJURA'  THEN 6
+              WHEN 'PSINO'   THEN 7
+              WHEN 'EVENA'   THEN 8
+              WHEN 'CAP'  THEN 9
               WHEN 'PE'   THEN 10
               WHEN 'SNP'  THEN 11
               WHEN 'CA'   THEN 12

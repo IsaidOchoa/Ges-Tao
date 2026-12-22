@@ -21,7 +21,7 @@
   
   /* Textos (Tema Claro) */
   --text-dark: #2c3e50;
-  --text-muted: #7f8c8d;
+  --text-muted: #555f62;
   --text-light: #ecf0f1;
 
   /* Dimensiones del Layout */
@@ -82,14 +82,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Textos secundarios usan --text-muted */
-p, span, label, small, .description, .help-text {
+/*p, span, label, small, .description, .help-text {
   color: var(--text-muted);
-}
+}*/
 
 /* Asegurar que las tarjetas tengan buen contraste */
-.card {
+/*.card {
   color: var(--text-dark);
 }
 .card p, .card span:not(.badge), .card label {
-  color: var(--text-muted);
-}
+  color: var(--text-light);
+}*/

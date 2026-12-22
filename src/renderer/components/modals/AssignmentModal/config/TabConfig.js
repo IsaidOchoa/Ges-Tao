@@ -23,15 +23,13 @@ export const TAB_CONFIGS = {
       icon: "fa-user-graduate",
       title: "Alumnos Tutorados",
       columns: [
-        { key: "nombre_completo", label: "Nombre del Alumno", width: "40%" },
-        { key: "matricula", label: "Matrícula", width: "30%" },
-        {
-          key: "programa_academico",
-          label: "Programa Académico",
-          width: "30%",
-        },
+        { key: "nombre_completo", label: "Nombre del Alumno", width: "35%" },
+        { key: "matricula", label: "Matrícula", width: "20%" },
+        { key: "programa_academico", label: "Programa Académico", width: "25%" },
+        { key: "fecha_asignacion", label: "Fecha de asignación", width: "20%" },
       ],
       removeBtnText: "Desasignar Tutorado",
+      requiresAssignmentDate: true,
     },
   ],
 
@@ -42,12 +40,14 @@ export const TAB_CONFIGS = {
       icon: "fa-chalkboard-user",
       title: "Tutor Académico Asignado",
       columns: [
-        { key: "nombre_completo", label: "Nombre del Tutor", width: "50%" },
-        { key: "codigo", label: "Código", width: "30%" },
+        { key: "nombre_completo", label: "Nombre del Tutor", width: "40%" },
+        { key: "codigo", label: "Código", width: "20%" },
         { key: "correo", label: "Correo", width: "20%" },
+        { key: "fecha_asignacion", label: "Fecha de asignación", width: "20%" },
       ],
       removeBtnText: "Desasignar Tutor",
       singleItem: true,
+      requiresAssignmentDate: true,
     },
     {
       key: "generacion",
@@ -98,7 +98,7 @@ export const TAB_CONFIGS = {
     },
   ],
 
-    plan: [
+  plan: [
     {
       key: "generaciones",
       label: "Generaciones",
@@ -115,7 +115,7 @@ export const TAB_CONFIGS = {
       requiresPeriod: false,
     },
   ],
-    evento: [
+  evento: [
     {
       key: "docentes_participantes",
       label: "Participantes",

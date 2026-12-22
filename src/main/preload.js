@@ -229,7 +229,9 @@ try {
     removerTutor: (data) => ipcRenderer.invoke("removerTutor", data),
     obtenerTutorados: (params) =>
       ipcRenderer.invoke("obtenerTutorados", params),
-
+    actualizarFechaAsignacionTutor: (data) =>
+      ipcRenderer.invoke("actualizarFechaAsignacionTutor", data),
+    
     // Docente-EE
     asignarEEAdocente: (data) => ipcRenderer.invoke("asignarEEAdocente", data),
     removerDocenteEE: (data) => ipcRenderer.invoke("removerDocenteEE", data),

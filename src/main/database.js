@@ -478,7 +478,7 @@ function initSchema(db) {
     docente_id INTEGER NOT NULL,
     alumno_id INTEGER NOT NULL,
     periodo_id INTEGER,
-    fecha_asignacion DATE DEFAULT (date('now')),
+    fecha_asignacion DATE NOT NULL,
     fecha_baja DATE,
     estado TEXT DEFAULT 'activo' CHECK(estado IN ('activo','inactivo')),
     version INTEGER NOT NULL DEFAULT 1,
@@ -1296,9 +1296,9 @@ function seedData(db) {
     );
   }
 
+  
   // 5. TIPOS DE CONSTANCIA
   if (db.prepare("SELECT count(*) as c FROM tipos_constancia").get().c === 0) {
-    // Se agrega 'requiere_tesis' a la lista de columnas y valores
     const s = db.prepare(
       "INSERT INTO tipos_constancia(id_global, clave, nombre, descripcion, requiere_ee, requiere_periodo, requiere_tesis, estado) VALUES(?,?,?,?,?,?,?,?)",
     );
@@ -1309,33 +1309,33 @@ function seedData(db) {
       "EE",
       "Constancia de impartición de Experiencia Educativa",
       "Acredita impartición de materia",
-      1, // requiere_ee
-      1, // requiere_periodo
-      0, // requiere_tesis
+      1,
+      1,
+      0,
       "activo",
     );
 
-    // DT: Requiere Periodo y Tesis (Dirección de trabajos recepcionales)
+    // DTE: Requiere Periodo y Tesis
     s.run(
       generarIdGlobal(installationId),
-      "DT",
+      "DTE",
       "Constancia de dirección/codirección de tesis/trabajo recepcional",
       "Acredita dirección de trabajos",
-      0, // requiere_ee
-      1, // requiere_periodo (se mantiene para filtrar por ciclo)
-      1, // requiere_tesis (NUEVO)
+      0,
+      1,
+      1,
       "activo",
     );
 
-    // JE: Requiere Tesis (Participación como sinodal/jurado)
+    // PSINO: Requiere Tesis
     s.run(
       generarIdGlobal(installationId),
-      "JE",
+      "PSINO",
       "Constancia participación Sinodal/jurado de examen profesional",
       "Acredita jurados de examen",
-      0, // requiere_ee
-      0, // requiere_periodo (ahora se basa en la fecha de la tesis)
-      1, // requiere_tesis (NUEVO)
+      0,
+      0,
+      1,
       "activo",
     );
 
@@ -1351,10 +1351,10 @@ function seedData(db) {
       "activo",
     );
 
-    // EV
+    // EVENA
     s.run(
       generarIdGlobal(installationId),
-      "EV",
+      "EVENA",
       "Constancia de eventos académicos",
       "Congresos, seminarios, talleres",
       0,
@@ -1363,10 +1363,10 @@ function seedData(db) {
       "activo",
     );
 
-    // TUT
+    // TUTO
     s.run(
       generarIdGlobal(installationId),
-      "TUT",
+      "TUTO",
       "Constancia de tutorías académica",
       "Función como tutor de alumnos",
       0,
@@ -1387,22 +1387,22 @@ function seedData(db) {
       "activo",
     );
 
-    // DDT: Requiere Tesis (Designación de directora)
+    // DDTE: Requiere Tesis
     s.run(
       generarIdGlobal(installationId),
-      "DDT",
+      "DDTE",
       "Constancia de designación de directora o codirectora de tesis",
       "Asignación administrativa",
-      0, // requiere_ee
-      0, // requiere_periodo
-      1, // requiere_tesis (NUEVO)
+      0,
+      0,
+      1,
       "activo",
     );
 
-    // DTA
+    // DTUTO: Designación de tutor académico
     s.run(
       generarIdGlobal(installationId),
-      "DTA",
+      "DTUTO",
       "Constancia de designación de tutor académico",
       "Asignación formal",
       0,
@@ -1411,15 +1411,15 @@ function seedData(db) {
       "activo",
     );
 
-    // DJG: Requiere Tesis (Designación de jurado de examen de grado)
+    // DJURA: Requiere Tesis
     s.run(
       generarIdGlobal(installationId),
-      "DJG",
+      "DJURA",
       "Constancia de designación de jurado de examen de grado",
       "Nombramiento para jurados",
-      0, // requiere_ee
-      0, // requiere_periodo (ahora se basa en la fecha de designación de la tesis)
-      1, // requiere_tesis (NUEVO)
+      0,
+      0,
+      1,
       "activo",
     );
 
@@ -1589,109 +1589,108 @@ function seedData(db) {
     );
   }
 
-  // 10. FORMATOS CONSTANCIA (configuración; el HTML vive en archivos)
-  if (
-    db.prepare("SELECT count(*) as c FROM formatos_constancia").get().c === 0
-  ) {
-    const s = db.prepare(`INSERT INTO formatos_constancia
+
+// 10. FORMATOS CONSTANCIA (configuración; el HTML vive en archivos)
+{
+  const insertarFormato = db.prepare(`
+    INSERT INTO formatos_constancia
       (id_global, tipo_constancia_id, version_formato, nombre_version, plantilla_archivo, es_actual)
-      VALUES (?,?,?,?,?,1)`);
+    VALUES (?, ?, ?, ?, ?, 1)
+  `);
 
-    const registrar = (clave, archivo, nombreVersion) => {
-      const tipo = db
-        .prepare("SELECT id FROM tipos_constancia WHERE clave = ?")
-        .get(clave);
-      if (!tipo) {
-        console.warn(`[seed] Tipo "${clave}" no existe, se omite formato`);
-        return null;
-      }
-      const info = s.run(
-        generarIdGlobal(installationId),
-        tipo.id,
-        1,
-        nombreVersion,
-        archivo,
-      );
-      return info.lastInsertRowid;
-    };
+  const registrar = (clave, archivo, nombreVersion) => {
+    const tipo = db.prepare(`
+      SELECT id FROM tipos_constancia WHERE clave = ?
+    `).get(clave);
 
-    // Tipos con plantilla lista
-    const fmtEE = registrar(
-      "EE",
-      "constancia-ee.html",
-      "v1.0 Impartición de EE",
-    );
-    const fmtEV = registrar(
-      "EV",
-      "constancia-eventosAcademicos.html",
-      "v1.0 Eventos Académicos",
-    );
-    const fmtTUT = registrar(
-      "TUT",
-      "constancia-tutoriaAcademica.html",
-      "v1.0 Tutoría Académica",
-    );
-    const fmtDT = registrar(
-      "DT",
-      "constancia-direccionTesis.html",
-      "v1.0 Dirección de Tesis",
-    );
-    const fmtJE = registrar(
-      "JE",
-      "constancia-participacionSinodal.html",
-      "v1.0 Participación Sinodal",
-    );
-    const fmtDJG = registrar(
-      "DJG",
-      "constancia-designacionJuradoExamenGrado.html",
-      "v1.0 Designación Jurado",
-    );
-    const fmtDDT = registrar(
-      "DDT",
-      "constancia-designacionDirectoraTesis.html",
-      "v1.0 Designación Directora",
-    );
-
-    // Los tipos restantes (CAP, DDT, DTA, SNP, PE, NAB, CA) quedan sin formato
-    // hasta que se creen sus plantillas correspondientes.
-
-    // Firmas por defecto de cada formato (el orden define aparición en el documento)
-    const firmantes = db.prepare("SELECT id FROM firmantes ORDER BY id").all();
-    if (firmantes.length < 3) {
-      console.warn("[seed] Menos de 3 firmantes, firmas por defecto omitidas");
-    } else {
-      const sf = db.prepare(
-        `INSERT INTO formato_firmas (id_global, formato_id, firmante_id, orden) VALUES (?,?,?,?)`,
-      );
-
-      if (fmtEE) {
-        sf.run(generarIdGlobal(installationId), fmtEE, firmantes[2].id, 1);
-        sf.run(generarIdGlobal(installationId), fmtEE, firmantes[0].id, 2);
-      }
-      if (fmtTUT) {
-        sf.run(generarIdGlobal(installationId), fmtTUT, firmantes[2].id, 1);
-      }
-      if (fmtEV) {
-        sf.run(generarIdGlobal(installationId), fmtEV, firmantes[1].id, 1);
-        sf.run(generarIdGlobal(installationId), fmtEV, firmantes[0].id, 2);
-      }
-      if (fmtDT) {
-        sf.run(generarIdGlobal(installationId), fmtDT, firmantes[2].id, 1);
-        sf.run(generarIdGlobal(installationId), fmtDT, firmantes[0].id, 2);
-      }
-      if (fmtJE) {
-        sf.run(generarIdGlobal(installationId), fmtJE, firmantes[2].id, 1);
-        sf.run(generarIdGlobal(installationId), fmtJE, firmantes[1].id, 2);
-      }
-      if (fmtDJG) {
-        sf.run(generarIdGlobal(installationId), fmtDJG, firmantes[2].id, 1);
-      }
-      if (fmtDDT) {
-        sf.run(generarIdGlobal(installationId), fmtDDT, firmantes[2].id, 1); // Director de Facultad
-        sf.run(generarIdGlobal(installationId), fmtDDT, firmantes[0].id, 2); // Otro firmante si aplica
-      }
+    if (!tipo) {
+      console.warn(`[seed] Tipo "${clave}" no existe, se omite formato`);
+      return null;
     }
+
+    const existente = db.prepare(`
+      SELECT id FROM formatos_constancia
+      WHERE tipo_constancia_id = ? AND es_actual = 1
+      ORDER BY version_formato DESC
+      LIMIT 1
+    `).get(tipo.id);
+
+    if (existente) return existente.id;
+
+    const info = insertarFormato.run(
+      generarIdGlobal(installationId),
+      tipo.id,
+      1,
+      nombreVersion,
+      archivo
+    );
+
+    return info.lastInsertRowid;
+  };
+
+  // Registro de formatos por clave vigente
+  const formatos = {
+    EE: registrar("EE", "constancia-ee.html", "v1.0 Impartición de EE"),
+    EVENA: registrar("EVENA", "constancia-eventosAcademicos.html", "v1.0 Eventos Académicos"),
+    TUTO: registrar("TUTO", "constancia-tutoriaAcademica.html", "v1.0 Tutoría Académica"),
+    DTUTO: registrar("DTUTO", "constancia-designacionTutorado.html", "v1.0 Designación de Tutorado"),
+    DTE: registrar("DTE", "constancia-direccionTesis.html", "v1.0 Dirección de Tesis"),
+    DDTE: registrar("DDTE", "constancia-designacionDirectoraTesis.html", "v1.0 Designación Directora"),
+    PSINO: registrar("PSINO", "constancia-participacionSinodal.html", "v1.0 Participación Sinodal"),
+    DJURA: registrar("DJURA", "constancia-designacionJuradoExamenGrado.html", "v1.0 Designación Jurado")
+  };
+
+  // Firmas por defecto: los índices corresponden al orden de firmantes
+  const firmasPorFormato = {
+    EE: [2, 0],
+    EVENA: [1, 0],
+    TUTO: [2],
+    DTUTO: [2],
+    DTE: [2, 0],
+    DDTE: [2, 0],
+    PSINO: [2, 1],
+    DJURA: [2]
+  };
+
+  const firmantes = db.prepare("SELECT id FROM firmantes ORDER BY id").all();
+
+  const contarFirmas = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM formato_firmas
+    WHERE formato_id = ?
+  `);
+
+  const insertarFirma = db.prepare(`
+    INSERT INTO formato_firmas
+      (id_global, formato_id, firmante_id, orden)
+    VALUES (?, ?, ?, ?)
+  `);
+
+  for (const [clave, indices] of Object.entries(firmasPorFormato)) {
+    const formatoId = formatos[clave];
+    if (!formatoId) continue;
+
+    // No duplicar firmas si el formato ya tiene configuración
+    if (contarFirmas.get(formatoId).total > 0) continue;
+
+    indices.forEach((indice, posicion) => {
+      const firmante = firmantes[indice];
+
+      if (!firmante) {
+        console.warn(`[seed] No existe el firmante en posición ${indice} para ${clave}`);
+        return;
+      }
+
+      insertarFirma.run(
+        generarIdGlobal(installationId),
+        formatoId,
+        firmante.id,
+        posicion + 1
+      );
+    });
   }
+}
+
 
   console.log("[DB] Seeds cargados ");
 }

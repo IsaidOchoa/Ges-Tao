@@ -1,3 +1,4 @@
+
 // src/renderer/config/ConstanciaConfig.js
 export const TIPOS_CONFIG = {
   // ─── SOLO PERIODOS ─────────────────────────────────────────────
@@ -23,7 +24,7 @@ export const TIPOS_CONFIG = {
     }
   },
 
-  TUT: {
+  TUTO: {
     nombre: "Tutoría Académica",
     campos: [
       {
@@ -39,12 +40,11 @@ export const TIPOS_CONFIG = {
     ],
     validar: (ctx, datos) => {
       if (!ctx.docente) return "Seleccione un docente.";
-      // Aquí habría que validar que existan tutorados en esos periodos
       return null;
     }
   },
 
-  EV: {
+  EVENA: {
     nombre: "Eventos Académicos",
     campos: [
       {
@@ -67,7 +67,7 @@ export const TIPOS_CONFIG = {
   },
 
   // ─── SOLO TESIS ────────────────────────────────────────────────
-  DDT: {
+  DDTE: {
     nombre: "Designación de Directora de Tesis",
     campos: [
       {
@@ -89,7 +89,7 @@ export const TIPOS_CONFIG = {
     }
   },
 
-  DJG: {
+  DJURA: {
     nombre: "Designación de Jurado de Examen de Grado",
     campos: [
       {
@@ -111,7 +111,7 @@ export const TIPOS_CONFIG = {
     }
   },
 
-  JE: {
+  PSINO: {
     nombre: "Participación Sinodal",
     campos: [
       {
@@ -119,7 +119,7 @@ export const TIPOS_CONFIG = {
         tipo: "multi-select",
         label: "Tesis asignadas",
         dependencia: "docente",
-        endpoint: "obtenerTesisJuradoDocente", // Mismo endpoint que DJG
+        endpoint: "obtenerTesisJuradoDocente",
         payloadKey: "tesis",
         obligatorio: true,
         ayuda: "Tesis donde el docente participó como sinodal."
@@ -134,7 +134,7 @@ export const TIPOS_CONFIG = {
   },
 
   // ─── PERIODOS + TESIS ──────────────────────────────────────────
-  DT: {
+  DTE: {
     nombre: "Dirección de Tesis",
     campos: [
       {

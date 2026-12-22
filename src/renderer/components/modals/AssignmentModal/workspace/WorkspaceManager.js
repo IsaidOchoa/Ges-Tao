@@ -204,18 +204,33 @@ export class WorkspaceManager {
       const controlsHTML = config.readOnly
         ? ""
         : `
-        <div class="controls-inline controls-inline-searchable">
+        <div class="assignment-controls">
           <div class="select-wrapper">
             <label class="form-label">Asignar nuevo ${config.title.toLowerCase()}</label>
             <select id="${config.selectId}" class="form-select">
               <option value="">Cargando...</option>
             </select>
           </div>
-          <div class="btn-wrapper">
-            <button class="btn btn-primary" data-action="assign">
-              <i class="fa-solid fa-plus"></i> Asignar
-            </button>
-          </div>
+          ${config.requiresAssignmentDate
+          ? `
+              <div class="assignment-date-row">
+                <div class="form-group">
+                  <label class="form-label" for="${config.dateInputId}">Fecha de asignación</label>
+                  <input type="date" id="${config.dateInputId}" class="form-input" required>
+                </div>
+                <button class="btn btn-primary" data-action="assign">
+                  <i class="fa-solid fa-plus"></i> Asignar
+                </button>
+              </div>
+            `
+          : `
+              <div class="btn-wrapper">
+                <button class="btn btn-primary" data-action="assign">
+                  <i class="fa-solid fa-plus"></i> Asignar
+                </button>
+              </div>
+            `
+        }
         </div>`;
 
       const actionsTh = config.readOnly
@@ -272,6 +287,7 @@ export class WorkspaceManager {
     return {
       card,
       select,
+      dateInput: card.querySelector(`#${config.dateInputId}`),
       assignButton: card.querySelector('[data-action="assign"]'),
       counter: card.querySelector(`#${config.counterId}`),
       listContainer: card.querySelector(`#${config.listId}`),
@@ -312,6 +328,8 @@ export class WorkspaceManager {
       singleItem: tabConfig.singleItem || false,
       allowEditRelation: tabConfig.allowEditRelation || false,
       readOnly: tabConfig.readOnly || false,
+      requiresAssignmentDate: tabConfig.requiresAssignmentDate || false,
+      dateInputId: `date-${optionType}-${entityId}`,
       listHeader: tabConfig.listHeader || `${tabConfig.title} asignados`,
     };
   }

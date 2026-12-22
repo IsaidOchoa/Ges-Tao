@@ -301,30 +301,34 @@ export class EmisionModule {
         periodo: "multiple",
         alumno: "ninguno",
       },
-      EV: {
+      EVENA: {
         periodo: "ninguno",
         alumno: "ninguno",
       },
-      TUT: {
+      TUTO: {
         periodo: "ninguno",
         alumno: "ninguno",
       },
-      JE: {
+      DTUTO: {
+        periodo: "ninguno",
+        alumno: "unico",
+      },
+      PSINO: {
         periodo: "unico",
         alumno: "unico",
         roles: ["presidente", "secretario", "vocal"],
       },
-      DT: {
+      DTE: {
         periodo: "unico",
         alumno: "unico",
         roles: ["director", "codirector"],
       },
-      DDT: {
+      DDTE: {
         periodo: "unico",
         alumno: "unico",
         roles: ["director", "codirector"],
       },
-      DJG: {
+      DJURA: {
         periodo: "unico",
         alumno: "unico",
         roles: ["presidente", "secretario", "vocal"],
@@ -848,10 +852,10 @@ export class EmisionModule {
       window.removeEventListener("assignmentModalClosed", onModalClosed),
     );
   }
-  _emitirHitoTutorial(id) {
+  _emitirHitoTutorial(id, datos = {}) {
     window.dispatchEvent(
       new CustomEvent("gestao:tutorial:hito", {
-        detail: { id },
+        detail: { id, ...datos },
       })
     );
   }
@@ -900,8 +904,11 @@ export class EmisionModule {
       String(this.contexto.tipo) !== String(tipo.id);
 
     this.contexto.tipo = String(tipo.id);
-    this._emitirHitoTutorial("tipo-constancia-seleccionado");
-
+    this._emitirHitoTutorial("tipo-constancia-seleccionado", {
+      tipoId: tipo.id,
+      tipoClave: tipo.clave,
+      nombre: tipo.nombre
+    });
     const input = document.getElementById("tipo-search");
 
     if (input) {

@@ -2117,6 +2117,7 @@ body[data-theme="dark"] #modal-asignaciones .loader-inline {
   gap: 1.5rem;
   align-items: stretch;
 }
+
 /* Selector de periodos con búsqueda */
 .period-selector-row {
   display: flex;
@@ -2154,6 +2155,7 @@ body[data-theme="dark"] #modal-asignaciones .loader-inline {
   font-size: .85rem;
   cursor: pointer;
 }
+
 .period-select-trigger:hover {
   background: var(--bg-light);
 }
@@ -2244,4 +2246,159 @@ body[data-theme="dark"] #modal-asignaciones .loader-inline {
   color: var(--text-muted);
   font-size: .8rem;
   text-align: center;
+}
+
+.assignment-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.assignment-controls .select-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.assignment-controls .btn-wrapper {
+  flex: 0 0 auto;
+}
+
+.assignment-controls .btn-wrapper .btn {
+  width: auto;
+  height: 40px;
+  white-space: nowrap;
+}
+
+.assignment-date-row {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+}
+
+.assignment-date-row .form-group {
+  flex: 0 0 180px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.assignment-date-row input {
+  width: 100%;
+}
+
+.assignment-date-row .btn {
+  flex: 0 0 auto;
+  width: auto;
+  height: 40px;
+  white-space: nowrap;
+}
+
+/* Fecha de asignación de tutorías */
+#modal-asignaciones .assignment-date-row .form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+#modal-asignaciones .assignment-date-row .form-input,
+#modal-asignaciones .assignment-date-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-white);
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+#modal-asignaciones .assignment-date-row .form-input:focus,
+#modal-asignaciones .assignment-date-input:focus {
+  border-color: var(--accent-color);
+}
+
+#modal-asignaciones .assignment-date-input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Acciones de fecha en relaciones */
+#modal-asignaciones .btn-edit-row {
+  all: unset;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px;
+  height: 32px;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#modal-asignaciones .btn-edit-row:hover {
+  background: rgba(243, 156, 18, 0.1);
+  color: #e67e22;
+}
+
+#modal-asignaciones .btn-edit-row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#modal-asignaciones .assigned-item .btn-edit-row:disabled{
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Campo de fecha en relaciones */
+#modal-asignaciones .assigned-item .assignment-date-input {
+  width: 145px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .assignment-controls {
+    flex-wrap: wrap;
+  }
+
+  .assignment-controls .select-wrapper {
+    flex: 1 1 100%;
+  }
+
+  .assignment-controls .btn-wrapper {
+    flex: 1 1 auto;
+  }
+
+  .assignment-controls .btn-wrapper .btn {
+    width: 100%;
+  }
+
+  .assignment-date-row {
+    flex: 1 1 100%;
+  }
+
+  .assignment-date-row .form-group {
+    flex: 1 1 auto;
+  }
+
+  .assignment-date-row .btn {
+    width: auto;
+  }
+
+  #modal-asignaciones .assigned-item .assignment-date-input {
+    width: 125px;
+  }
 }
