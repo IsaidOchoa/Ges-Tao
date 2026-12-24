@@ -68,7 +68,7 @@ function updateConnectionStatus() { const isOnline = navigator.onLine, indicator
 function applyDarkMode(isDark) { document.body.setAttribute('data-theme', isDark ? 'dark' : ''); localStorage.setItem('gesTao_darkMode', isDark); }
 function initSidebarLogo(root = document) {
   const logos = root.querySelectorAll(
-    '.sidebar-logo, .dashboard-logo'
+    '.sidebar-logo, .dashboard-logo, .setup-logo, .login-logo'
   );
 
   logos.forEach((logo) => {

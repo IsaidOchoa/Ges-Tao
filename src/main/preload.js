@@ -12,13 +12,21 @@ try {
   console.log("[PRELOAD] Exponiendo electronAPI...");
 
   contextBridge.exposeInMainWorld("electronAPI", {
+
     // ==========================================
     // 1. AUTENTICACIÓN
     // ==========================================
     loginUser: (creds) => {
-      console.log("[PRELOAD] Enviando login para:", creds.username);
-      return ipcRenderer.invoke("login-user", creds);
+      return ipcRenderer.invoke('login-user', creds);
     },
+    getSession: () => {
+      return ipcRenderer.invoke('get-session');
+    },
+    logoutUser: () => {
+      return ipcRenderer.invoke('logout-user');
+    },
+    getSetupStatus: () => ipcRenderer.invoke('get-setup-status'),
+    createInitialUser: (data) => ipcRenderer.invoke('create-initial-user', data),
 
     // ==========================================
     // 2. GESTIÓN DE DOCENTES
@@ -27,20 +35,16 @@ try {
       console.log("[PRELOAD] Guardando docente:", datos.nombres);
       return ipcRenderer.invoke("guardar-docente", datos);
     },
-
     listarDocentes: () => {
       console.log("[PRELOAD] Obteniendo lista de docentes...");
       return ipcRenderer.invoke("obtener-docentes");
     },
-
     eliminarDocente: (id) => {
       console.log("[PRELOAD] Eliminando docente ID:", id);
       return ipcRenderer.invoke("eliminar-docente", id);
     },
-
     actualizarEstadoDocente: (data) =>
       ipcRenderer.invoke("actualizar-estado-docente", data),
-
     // ==========================================
     // 3. EMISIÓN DE CONSTANCIAS
     // ==========================================
@@ -48,10 +52,8 @@ try {
       console.log("[PRELOAD] Solicitando datos maestros para constancias...");
       return ipcRenderer.invoke("obtener-datos-constancia");
     },
-
     previsualizarConstancia: (payload) =>
       ipcRenderer.invoke("previsualizar-constancia", payload),
-
     guardarConstancia: (datos) => {
       console.log(
         "[PRELOAD] Generando constancia para docente ID:",
@@ -231,7 +233,7 @@ try {
       ipcRenderer.invoke("obtenerTutorados", params),
     actualizarFechaAsignacionTutor: (data) =>
       ipcRenderer.invoke("actualizarFechaAsignacionTutor", data),
-    
+
     // Docente-EE
     asignarEEAdocente: (data) => ipcRenderer.invoke("asignarEEAdocente", data),
     removerDocenteEE: (data) => ipcRenderer.invoke("removerDocenteEE", data),

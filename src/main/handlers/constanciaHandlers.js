@@ -151,7 +151,7 @@ module.exports = () => {
       const tipos = db
         .prepare(
           `
-          SELECT t.id, t.clave, t.nombre, t.descripcion, t.requiere_ee, t.requiere_periodo,
+          SELECT t.id, t.clave, t.nombre, t.descripcion, t.requiere_periodo,
                  f.plantilla_archivo, f.nombre_version, f.version_formato
           FROM tipos_constancia t
           LEFT JOIN formatos_constancia f

@@ -622,7 +622,7 @@
 }
 
 .user-profile-trigger:hover {
-  background-color: #f1f5f9;
+  background-color: var(--bg-white);
 }
 
 .user-details {

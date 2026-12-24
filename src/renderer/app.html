@@ -12,8 +12,12 @@
   <div id="view-login" class="app-view active">
     <div class="login-wrapper">
       <div class="login-card">
-        <div class="logo-area">
-          <h1>Ges-TAO</h1>
+        <div class="login-brand">
+          <div class="login-brand-title">
+            <img class="login-logo" alt="Logotipo de Ges-TAO" />
+            <h1>Ges-TAO</h1>
+          </div>
+
           <p>Gestión de Constancias MSICU</p>
         </div>
         <form id="loginForm">
@@ -31,6 +35,133 @@
       </div>
     </div>
   </div>
+
+  <!-- VISTA 1.5: CONFIGURACIÓN INICIAL -->
+  <div id="view-setup" class="app-view hidden">
+    <div class="setup-wrapper">
+
+      <div class="setup-card">
+
+        <!-- PANEL IZQUIERDO: BIENVENIDA -->
+        <section class="setup-info">
+          <div class="setup-brand">
+            <img alt="Logotipo de Ges-TAO" class="setup-logo" />
+            <h1>Ges-TAO</h1>
+          </div>
+
+          <div class="setup-welcome">
+            <span class="setup-eyebrow">CONFIGURACIÓN INICIAL</span>
+
+            <h2>¡Bienvenido!</h2>
+
+            <p>
+              Para comenzar, crea un perfil para utilizar Ges-TAO.
+            </p>
+
+            <div class="setup-info-detail">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>
+                Tus credenciales te permitirán acceder a la aplicación.
+              </span>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            Sistema Integral de Gestión de Constancias Académicas
+          </div>
+        </section>
+
+
+        <!-- PANEL DERECHO: FORMULARIO -->
+        <section class="setup-form-panel">
+
+          <div class="setup-form-heading">
+            <h2>Crea tu perfil</h2>
+            <p>Completa los datos para registrar tu primer cuenta de acceso.</p>
+          </div>
+          <form id="setupForm">
+            <div class="setup-fields-grid">
+              <div class="input-group">
+                <label for="setupNombre">Nombre completo</label>
+                <input type="text" id="setupNombre" placeholder="Nombre y apellidos" maxlength="120" autocomplete="name"
+                  required />
+              </div>
+
+              <div class="input-group">
+                <label for="setupUsername">Identificador Institucional</label>
+                <input type="text" id="setupUsername" placeholder="Ej. S1234567890" minlength="3" maxlength="30"
+                  pattern="[a-zA-Z0-9._-]{3,30}" autocomplete="username" required />
+                <small class="setup-field-help">
+                  Identificador que usarás para iniciar sesión.
+                </small>
+              </div>
+
+              <div class="input-group setup-field-full">
+                <label for="setupRol">Cargo o función institucional</label>
+                <input type="text" id="setupRol" placeholder="Ej. Coordinador" maxlength="80" required />
+                <small class="setup-field-help">
+                  La función aparecerá asociada a tu perfil.
+                </small>
+              </div>
+
+
+              <!-- CONTRASEÑA -->
+              <div class="input-group password-group">
+                <label for="setupPassword">Contraseña</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="setupPassword" placeholder="**********" minlength="10" maxlength="128"
+                    autocomplete="new-password" required />
+                  <button type="button" class="password-toggle" data-password-target="setupPassword"
+                    aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+
+                <div id="setupPasswordRules" class="password-rules hidden">
+                  <div class="password-rule" data-rule="password-length">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Al menos 10 caracteres</span>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- CONFIRMACIÓN -->
+              <div class="input-group password-group">
+                <label for="setupConfirmPassword">Confirmar contraseña</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="setupConfirmPassword" placeholder="**********" minlength="10"
+                    maxlength="128" autocomplete="new-password" required />
+                  <button type="button" class="password-toggle" data-password-target="setupConfirmPassword"
+                    aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+
+                <div id="setupConfirmPasswordRules" class="password-rules hidden">
+                  <div class="password-rule" data-rule="confirm-length">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Al menos 10 caracteres</span>
+                  </div>
+                  <div class="password-rule" data-rule="password-match">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Las contraseñas coinciden</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btnSetup" class="setup-submit">
+              Crear cuenta e ingresar
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div id="setupErrorMsg" class="error-msg hidden"></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
 
   <!-- VISTA 2: DASHBOARD -->
   <div id="view-dashboard" class="app-view hidden">
@@ -75,7 +206,7 @@
           </a>
 
           <div style="flex-grow: 1"></div>
-          
+
           <a href="#" class="nav-item" onclick="navigate('historial')" title="Historial">
             <span class="icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
             <span class="text">Historial</span>
@@ -107,16 +238,14 @@
 
               <!-- Dropdown -->
               <div id="profile-dropdown" class="dropdown-menu hidden">
-                <div class="dropdown-header">
-                  <strong id="dropUserName">Usuario</strong>
-                  <small id="dropUserRole">Rol</small>
-                </div>
-                <hr style="border: 0; border-top: 1px solid #eee; margin: 5px 0" />
                 <a href="#" class="dropdown-item" onclick="navigate('perfil'); toggleProfileMenu();">
-                  <i class="fa-regular fa-id-card"></i> Mi Perfil
+                  <i class="fa-regular fa-id-card"></i>
+                  Mi Perfil
                 </a>
+
                 <a href="#" class="dropdown-item text-danger" onclick="doLogout(); toggleProfileMenu();">
-                  <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  Cerrar Sesión
                 </a>
               </div>
             </div>
