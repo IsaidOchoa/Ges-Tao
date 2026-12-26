@@ -4,7 +4,7 @@
 const { ipcMain } = require('electron');
 const AuthManager = require('../auth/AuthManager');
 
-module.exports = () => {
+module.exports = (auditManager) => {
 
   // =========================================
   // CONSULTAR CONFIGURACIÓN INICIAL
@@ -40,6 +40,152 @@ module.exports = () => {
       return {
         success: false,
         error: 'No fue posible crear la cuenta inicial.'
+      };
+    }
+  });
+
+  // =========================================
+  // CREAR NUEVA CUENTA
+  // =========================================
+
+  ipcMain.handle('create-user', async (event, data) => {
+    try {
+      console.log('[IPC] Solicitud de creación de cuenta.');
+
+      return await AuthManager.createUser(
+        data || {},
+        auditManager
+      );
+
+    } catch (error) {
+      console.error('[IPC] Error en create-user:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible crear la nueva cuenta.'
+      };
+    }
+  });
+
+  // =========================================
+  // CAMBIAR CONTRASEÑA PROPIA
+  // =========================================
+
+  ipcMain.handle('change-own-password', async (event, data) => {
+    try {
+      console.log('[IPC] Solicitud de cambio de contraseña.');
+
+      return await AuthManager.changeOwnPassword(
+        data || {},
+        auditManager
+      );
+
+    } catch (error) {
+      console.error('[IPC] Error en change-own-password:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible cambiar la contraseña.'
+      };
+    }
+  });
+
+  // =========================================
+  // GENERAR CÓDIGO DE RECUPERACIÓN PROPIO
+  // =========================================
+
+  ipcMain.handle('issue-recovery-code', async () => {
+    try {
+      console.log('[IPC] Solicitud de generación de código de recuperación.');
+
+      return await AuthManager.issueRecoveryCode(auditManager);
+
+    } catch (error) {
+      console.error('[IPC] Error en issue-recovery-code:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible generar el código de recuperación.'
+      };
+    }
+  });
+
+  // =========================================
+  // RECUPERAR CONTRASEÑA
+  // =========================================
+
+  ipcMain.handle('recover-own-password', async (event, data) => {
+    try {
+      console.log('[IPC] Solicitud de recuperación de cuenta.');
+
+      return await AuthManager.recoverOwnPassword(data || {});
+
+    } catch (error) {
+      console.error('[IPC] Error en recover-own-password:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible recuperar la cuenta.'
+      };
+    }
+  });
+
+  // =========================================
+  // REGENERAR CREDENCIALES DE PRIMER ACCESO
+  // =========================================
+
+  ipcMain.handle('regenerate-initial-credentials', async (event, data) => {
+    try {
+      console.log('[IPC] Solicitud de regeneración de credenciales iniciales.');
+
+      return await AuthManager.regenerateInitialCredentials(
+        data || {},
+        auditManager
+      );
+
+    } catch (error) {
+      console.error('[IPC] Error en regenerate-initial-credentials:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible regenerar las credenciales.'
+      };
+    }
+  });
+
+  // =========================================
+  // CONSULTAR CUENTAS REGISTRADAS
+  // =========================================
+
+  ipcMain.handle('get-accounts', async (event, data) => {
+    try {
+      return AuthManager.getAccounts(data || {});
+    } catch (error) {
+      console.error('[IPC] Error en get-users:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible consultar las cuentas registradas.'
+      };
+    }
+  });
+
+  // =========================================
+  // ACTIVAR / DESACTIVAR CUENTA
+  // =========================================
+
+  ipcMain.handle('set-account-status', async (event, data) => {
+    try {
+      return AuthManager.setAccountStatus(
+        data || {},
+        auditManager
+      );
+    } catch (error) {
+      console.error('[IPC] Error en set-user-status:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible modificar el estado de la cuenta.'
       };
     }
   });

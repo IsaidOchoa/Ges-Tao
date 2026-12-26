@@ -1,7 +1,7 @@
 // src/renderer/app.js
 import './styles/main.css'; // Estilos globales
 import gestaoLogo from './assets/images/gestao-logo.svg';
-import { WelcomeCurtain } from './components/WelcomeCurtain.js';
+import gestaoLogin from './assets/images/gestao-login.png';import { WelcomeCurtain } from './components/WelcomeCurtain.js';
 import { TutorialInvitation } from './components/Tutorial/TutorialInvitation.js';
 import { TutorialModule } from './components/Tutorial/TutorialModule.js';
 
@@ -16,6 +16,7 @@ import bibliotecaHtml from './views/pages/biblioteca.html';
 
 // Módulos
 import { AuthModule } from './modules/AuthModule.js';
+import { PerfilModule } from './modules/PerfilModule.js';
 import { CatalogoModule } from './modules/CatalogoModule.js';
 import { EmisionModule } from './modules/EmisionModule.js';
 import { HistorialModule } from './modules/HistorialModule.js';
@@ -45,7 +46,7 @@ if (process.env.NODE_ENV === 'development') { console.log('[app.js] allRelations
 const views = { 'home': homeHtml, 'catalogos': catalogosHtml, 'configuracion': configuracionHtml, 'perfil': perfilHtml, 'emision': emisionHtml, 'historial': historialHtml, 'biblioteca': bibliotecaHtml };
 
 // Instancias globales
-const auth = new AuthModule(), catalogos = new CatalogoModule(), emision = new EmisionModule(), historial = new HistorialModule(), biblioteca = new BibliotecaModule(), assignmentModal = new AssignmentModal();
+const auth = new AuthModule(), perfil = new PerfilModule(), catalogos = new CatalogoModule(), emision = new EmisionModule(), historial = new HistorialModule(), biblioteca = new BibliotecaModule(), assignmentModal = new AssignmentModal();
 const tutorial = new TutorialModule({
   sprites: {
     "mochi-1": sprite1,
@@ -67,6 +68,7 @@ let currentView = null;
 function updateConnectionStatus() { const isOnline = navigator.onLine, indicator = document.getElementById('connection-status'); if (indicator) { indicator.classList.toggle('offline', !isOnline); indicator.title = isOnline ? "Conectado al WiFi" : "Sin conexión a internet"; } }
 function applyDarkMode(isDark) { document.body.setAttribute('data-theme', isDark ? 'dark' : ''); localStorage.setItem('gesTao_darkMode', isDark); }
 function initSidebarLogo(root = document) {
+  // Logotipos de Ges-TAO
   const logos = root.querySelectorAll(
     '.sidebar-logo, .dashboard-logo, .setup-logo, .login-logo'
   );
@@ -74,6 +76,13 @@ function initSidebarLogo(root = document) {
   logos.forEach((logo) => {
     logo.src = gestaoLogo;
   });
+
+  // Imagen principal del login
+  const loginImage = root.querySelector('.login-visual-image');
+
+  if (loginImage) {
+    loginImage.src = gestaoLogin;
+  }
 }
 // Inicialización DOM
 document.addEventListener('DOMContentLoaded', async () => {
@@ -119,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 /* =========================================
    FLUJO DE BIENVENIDA POST-LOGIN
    ========================================= */
-const CORTINA_EXPERIMENTAL_ACTIVA = true; // Cambiar a false para desactivar la cortina experimental
+const CORTINA_EXPERIMENTAL_ACTIVA = false; // Cambiar a false para desactivar la cortina experimental
 
 function mostrarInvitacionTutorial() {
   const invitacion = new TutorialInvitation({
@@ -164,36 +173,90 @@ function iniciarBienvenidaPostLogin() {
 // Permitir que ConfiguracionModule reutilice la invitación.
 window.mostrarInvitacionTutorial = mostrarInvitacionTutorial;
 
-
 // Navegación principal
 async function navigate(viewName, targetTab = null) {
-  const contentDiv = document.getElementById('content-area'), pageTitle = document.getElementById('pageTitle');
-  contentDiv.style.opacity = '0.5'; contentDiv.style.pointerEvents = 'none'; // Feedback visual de carga
-  document.querySelectorAll('.nav-item, .nav-subitem').forEach(el => el.classList.remove('active'));
-  const activeLink = document.querySelector(`.nav-item[onclick*="'${viewName}'"], .nav-subitem[data-view="${viewName}"]`);
+
+  // Evitar reconstruir Mi Perfil si ya está abierto.
+  // Esto conserva el DOM, los datos y los eventos del módulo.
+  if (currentView === "perfil" && viewName === "perfil") {
+    document
+      .getElementById("profile-dropdown")
+      ?.classList.add("hidden");
+
+    return;
+  }
+
+  const contentDiv = document.getElementById('content-area');
+  const pageTitle = document.getElementById('pageTitle');
+
+  contentDiv.style.opacity = '0.5';
+  contentDiv.style.pointerEvents = 'none';
+
+  // Actualizar navegación activa.
+  document.querySelectorAll('.nav-item, .nav-subitem')
+    .forEach(el => el.classList.remove('active'));
+
+  const activeLink = document.querySelector(
+    `.nav-item[onclick*="'${viewName}'"], .nav-subitem[data-view="${viewName}"]`
+  );
+
   if (activeLink) activeLink.classList.add('active');
-  const dropdown = document.getElementById('profile-dropdown'); if (dropdown) dropdown.classList.add('hidden');
-  await new Promise(resolve => setTimeout(resolve, 50)); // Pequeño delay para transición suave
+
+  // Cerrar menú de perfil.
+  const dropdown = document.getElementById('profile-dropdown');
+
+  if (dropdown) {
+    dropdown.classList.add('hidden');
+  }
+
+  await new Promise(resolve => setTimeout(resolve, 50));
 
   try {
-    const htmlContent = views[viewName]; if (!htmlContent) throw new Error(`Vista '${viewName}' no encontrada`);
+    const htmlContent = views[viewName];
+
+    if (!htmlContent) {
+      throw new Error(`Vista '${viewName}' no encontrada`);
+    }
+
     // Liberar recursos de la vista anterior.
+    if (currentView === "perfil" && viewName !== "perfil") {
+      perfil.destroy();
+    }
+
     if (currentView === "emision" && viewName !== "emision") {
       emision.destroy();
     }
+
+    // Actualizar vista actual.
     currentView = viewName;
+
+    // Insertar contenido.
     contentDiv.innerHTML = htmlContent;
+
     // Inicializar logotipos de la vista recién insertada.
     if (viewName === 'home') {
       initSidebarLogo(contentDiv);
     }
-    const titles = { 'home': 'Panel Principal', 'catalogos': 'Gestión de Datos', 'configuracion': 'Configuración del Sistema', 'perfil': 'Mi Perfil', 'emision': 'Emisión de Constancias', 'historial': 'Historial y Búsqueda', 'biblioteca': 'Biblioteca de Constancias' };
-    if (viewName === 'home') { setTimeout(() => cargarPeriodoActual(), 100); }
-    pageTitle.innerText = titles[viewName] || 'Ges-TAO';
-    // Orquestación de módulos por vista
 
-    // Orquestación de módulos por vista
+    const titles = {
+      'home': 'Panel Principal',
+      'catalogos': 'Gestión de Datos',
+      'configuracion': 'Configuración del Sistema',
+      'perfil': 'Cuentas',
+      'emision': 'Emisión de Constancias',
+      'historial': 'Historial y Búsqueda',
+      'biblioteca': 'Biblioteca de Constancias'
+    };
+
+    if (viewName === 'home') {
+      setTimeout(() => cargarPeriodoActual(), 100);
+    }
+
+    pageTitle.innerText = titles[viewName] || 'Ges-TAO';
+
+    // Orquestación de módulos por vista.
     switch (viewName) {
+
       case 'catalogos':
         await catalogos.init(targetTab);
         break;
@@ -221,10 +284,36 @@ async function navigate(viewName, targetTab = null) {
         const configInstance = new ConfiguracionModule();
         configInstance.init();
         break;
+
+      case 'perfil':
+        await perfil.init();
+        break;
     }
 
-  } catch (error) { console.error(`[navigate] Error cargando vista '${viewName}':`, error); contentDiv.innerHTML = `<div class="card error"><h4><i class="fa-solid fa-triangle-exclamation"></i> Error de Carga</h4><p>${error.message || 'No se pudo cargar la vista solicitada.'}</p><button class="btn btn-primary" onclick="navigate('home')"><i class="fa-solid fa-house"></i> Volver al Inicio</button></div>`; }
-  finally { contentDiv.style.opacity = '1'; contentDiv.style.pointerEvents = 'auto'; }
+  } catch (error) {
+    console.error(
+      `[navigate] Error cargando vista '${viewName}':`,
+      error
+    );
+
+    contentDiv.innerHTML = `
+      <div class="card error">
+        <h4>
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Error de Carga
+        </h4>
+        <p>${error.message || 'No se pudo cargar la vista solicitada.'}</p>
+        <button class="btn btn-primary" onclick="navigate('home')">
+          <i class="fa-solid fa-house"></i>
+          Volver al Inicio
+        </button>
+      </div>
+    `;
+
+  } finally {
+    contentDiv.style.opacity = '1';
+    contentDiv.style.pointerEvents = 'auto';
+  }
 }
 
 // Cargar periodo actual para home

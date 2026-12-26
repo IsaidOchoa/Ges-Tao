@@ -1,24 +1,6 @@
-// src/main/handlers/docenteHandlers.js
 
 const { ipcMain } = require('electron');
 const { getDB, generarIdGlobal } = require('../database.js');
-
-// ==========================================
-// UTILIDAD: REGISTRAR AUDITORÍA
-// ==========================================
-
-function registrarAuditoria(db, accion, registroId, detalles) {
-  db.prepare(`
-    INSERT INTO historial_auditoria
-      (accion, tabla_afectada, registro_id, detalles, fecha_sistema)
-    VALUES (?, ?, ?, ?, datetime('now'))
-  `).run(
-    accion,
-    'docentes',
-    registroId,
-    JSON.stringify(detalles)
-  );
-}
 
 // ==========================================
 // UTILIDAD: NOMBRE COMPLETO
@@ -34,7 +16,14 @@ function obtenerNombreCompleto(docente) {
     .join(' ');
 }
 
-module.exports = () => {
+module.exports = (auditManager) => {
+
+  // Verificar que se haya inyectado el servicio central.
+  if (!auditManager || typeof auditManager.registrar !== 'function') {
+    throw new Error(
+      '[docenteHandlers] No se recibió un AuditManager válido.'
+    );
+  }
 
   // ==========================================
   // 1. LISTAR DOCENTES
@@ -64,10 +53,7 @@ module.exports = () => {
 
   ipcMain.handle('guardar-docente', async (event, datos) => {
     console.log('[IPC] Guardando docente:', datos.nombres);
-    console.log('[AUDITORÍA DOCENTE] Solicitud recibida:', {
-      id: datos.id,
-      codigo: datos.codigo
-    });
+
     try {
       const db = getDB();
 
@@ -86,7 +72,9 @@ module.exports = () => {
           `).get(datos.id);
 
           if (!docenteAnterior) {
-            throw new Error('El docente que intenta actualizar no existe.');
+            throw new Error(
+              'El docente que intenta actualizar no existe.'
+            );
           }
 
           const info = db.prepare(`
@@ -123,15 +111,15 @@ module.exports = () => {
               WHERE id = ?
             `).get(datos.id);
 
-            registrarAuditoria(
-              db,
-              'EDITAR_DOCENTE',
-              datos.id,
-              {
+            auditManager.registrar(db, {
+              accion: 'EDITAR_DOCENTE',
+              tabla: 'docentes',
+              registroId: datos.id,
+              detalles: {
                 nombre_completo: obtenerNombreCompleto(docenteActualizado),
                 codigo: docenteActualizado.codigo
               }
-            );
+            });
           }
 
           return {
@@ -197,15 +185,15 @@ module.exports = () => {
           WHERE id = ?
         `).get(docenteId);
 
-        registrarAuditoria(
-          db,
-          'CREAR_DOCENTE',
-          docenteId,
-          {
+        auditManager.registrar(db, {
+          accion: 'CREAR_DOCENTE',
+          tabla: 'docentes',
+          registroId: docenteId,
+          detalles: {
             nombre_completo: obtenerNombreCompleto(docente),
             codigo: docente.codigo
           }
-        );
+        });
 
         return {
           success: true,
@@ -286,17 +274,17 @@ module.exports = () => {
             ? 'DESACTIVAR_DOCENTE'
             : 'ACTIVAR_DOCENTE';
 
-          registrarAuditoria(
-            db,
+          auditManager.registrar(db, {
             accion,
-            id,
-            {
+            tabla: 'docentes',
+            registroId: id,
+            detalles: {
               nombre_completo: obtenerNombreCompleto(docente),
               codigo: docente.codigo,
               estado_anterior: docente.estado,
               estado_nuevo: nuevoEstado
             }
-          );
+          });
 
           return { success: true };
 
@@ -347,16 +335,15 @@ module.exports = () => {
           throw new Error('No se pudo eliminar el docente.');
         }
 
-        // Registrar después de confirmar el DELETE.
-        registrarAuditoria(
-          db,
-          'ELIMINAR_DOCENTE',
-          id,
-          {
+        auditManager.registrar(db, {
+          accion: 'ELIMINAR_DOCENTE',
+          tabla: 'docentes',
+          registroId: id,
+          detalles: {
             nombre_completo: obtenerNombreCompleto(docente),
             codigo: docente.codigo
           }
-        );
+        });
 
         return { success: true };
 

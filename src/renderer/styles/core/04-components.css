@@ -1353,21 +1353,20 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   margin: 0;
   text-align: center;
 }
-/* Contador regresivo de intentos de acceso */
-.login-countdown {
-  display: inline-block;
-  margin-top: 6px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4px;
-}
-/* Identidad visual del inicio de sesión */
+
+
+/* ============================================================
+   LOGIN — IDENTIDAD VISUAL
+============================================================ */
+
 .login-brand {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 10px;
+  margin-bottom: 30px;
 }
 
 .login-brand-title {
@@ -1375,6 +1374,7 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   align-items: center;
   justify-content: center;
   gap: 12px;
+  width: 100%;
 }
 
 .login-logo {
@@ -1386,11 +1386,123 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
 
 .login-brand-title h1 {
   margin: 0;
+  font-size: 2rem;
 }
 
 .login-brand p {
   margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
+
+.login-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 1.5rem;
+  font-size: 0.85rem;
+}
+
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.login-remember input {
+  accent-color: var(--accent-color);
+  cursor: pointer;
+}
+
+.login-options a,
+.login-switch-profile a {
+  color: var(--accent-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-options a:hover,
+.login-switch-profile a:hover {
+  text-decoration: underline;
+}
+
+.login-switch-profile {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 1.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.login-countdown {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+}
+/* ============================================================
+   LOGIN — CAMPO DE CONTRASEÑA
+============================================================ */
+
+.login-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.login-password-wrapper input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+
+  transition: color 0.2s ease;
+}
+
+.login-password-toggle:hover {
+  background: transparent;
+  color: var(--accent-color);
+}
+
+.login-password-toggle:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.login-password-toggle i {
+  pointer-events: none;
+}
+.login-password-toggle:active {
+  transform: translateY(-50%);
+}
+
 /* Mensajes de autenticación sin contenedor */
 #errorMsg {
   background: transparent !important;
@@ -1405,10 +1517,12 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
 #btnLogin:disabled {
   opacity: 1;
   color: var(--text-dark) !important;
 }
+
 /* =========================================
    MENÚ DESPLEGABLE DEL PERFIL
 ========================================= */
@@ -1495,14 +1609,442 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   background: rgba(231, 76, 60, 0.08);
   color: var(--danger-color);
 }
+
 #profile-dropdown .dropdown-item.text-danger,
 #profile-dropdown .dropdown-item.text-danger i {
   color: #dc5148 !important;
 }
 
 /* =========================================
-   RESPONSIVE
+   MI PERFIL
    ========================================= */
+
+.perfil-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.perfil-header h3 {
+  margin-bottom: 5px;
+}
+
+.perfil-header p,
+.perfil-card-header p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.perfil-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.perfil-card {
+  min-width: 0;
+}
+
+.perfil-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.perfil-card-header h4 {
+  margin: 0 0 5px;
+}
+
+.perfil-card-header>i {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+}
+
+.perfil-info,
+.perfil-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.perfil-info .form-group,
+.perfil-card form .form-group {
+  margin: 0;
+}
+
+.perfil-loading {
+  color: var(--text-muted);
+  padding: 20px 0;
+}
+
+.perfil-warning {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--warning-bg, rgba(230, 170, 40, 0.12));
+  color: var(--warning-color, #b7791f);
+  font-size: 0.9rem;
+}
+
+.perfil-created {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--primary-color);
+  border-radius: 10px;
+}
+
+.perfil-created-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--primary-color);
+}
+
+.perfil-created p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.perfil-temporary-password {
+  display: flex;
+  gap: 8px;
+}
+
+.perfil-temporary-password input {
+  flex: 1;
+  min-width: 0;
+  font-family: monospace;
+}
+
+.perfil-created small,
+.perfil-card form small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 850px) {
+  .perfil-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   PERFIL - DISTRIBUCIÓN VERTICAL
+========================================================= */
+
+.perfil-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.perfil-card-main,
+.perfil-card-accordion {
+  width: 100%;
+  min-width: 0;
+}
+
+.perfil-account-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* =========================================================
+   SECCIONES DESPLEGABLES
+========================================================= */
+
+.perfil-accordion {
+  width: 100%;
+}
+
+.perfil-accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.perfil-accordion-header::-webkit-details-marker {
+  display: none;
+}
+
+.perfil-accordion-header::marker {
+  content: "";
+}
+
+.perfil-accordion-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.perfil-accordion-title>i {
+  color: var(--primary-color);
+  font-size: 19px;
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.perfil-accordion-title h5 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.perfil-accordion-title p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.perfil-accordion-chevron {
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.perfil-accordion[open]>.perfil-accordion-header .perfil-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.perfil-accordion-header:hover .perfil-accordion-title h5 {
+  color: var(--primary-color);
+}
+
+/* Contenido desplegado */
+
+.perfil-accordion-content {
+  padding: 8px 0 18px;
+  animation: perfilAccordionOpen 0.22s ease;
+}
+
+@keyframes perfilAccordionOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Separación entre operaciones de seguridad */
+
+.perfil-security-section {
+  padding: 12px 0;
+}
+
+.perfil-section-heading {
+  margin-bottom: 16px;
+}
+
+.perfil-section-heading h5 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.perfil-section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.perfil-accordion-divider {
+  height: 1px;
+  background: var(--border-color);
+  opacity: 0.65;
+  margin: 10px 0;
+}
+
+/* =========================================================
+   CAMPOS DE CREDENCIALES
+========================================================= */
+
+.perfil-secret-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.perfil-secret-value input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================================================
+   CUENTAS REGISTRADAS
+========================================================= */
+
+.perfil-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cuenta-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+
+  padding: 13px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cuenta-item:hover {
+  background: var(--hover-bg);
+}
+
+/* Icono */
+
+.cuenta-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 17px;
+}
+
+/* Información */
+
+.cuenta-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cuenta-nombre {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cuenta-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cuenta-rol,
+.cuenta-username {
+  display: inline-block;
+}
+
+/* Estado y acciones */
+
+.cuenta-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cuenta-estado {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cuenta-estado.activo {
+  color: var(--success-color, #299b70);
+}
+
+.cuenta-estado.inactivo {
+  color: var(--text-secondary);
+}
+
+/* Switch */
+
+.btn-cuenta-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 34px;
+  padding: 0;
+
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+
+  color: var(--text-secondary);
+  font-size: 25px;
+  cursor: pointer;
+
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.btn-cuenta-switch.activo {
+  color: var(--success-color, #299b70);
+}
+
+.btn-cuenta-switch:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.btn-cuenta-switch:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .cuenta-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .cuenta-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cuenta-acciones {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 800px) {
+  .perfil-account-data {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
 
 @media (max-width: 1000px) {
 

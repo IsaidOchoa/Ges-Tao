@@ -1,4 +1,8 @@
+
 // src/main/handlers/index.js
+
+const auditManager = require('../audit/AuditManager');
+
 const authHandlers = require('./authHandlers');
 const docenteHandlers = require('./docenteHandlers');
 const eeHandlers = require('./eeHandlers');
@@ -19,8 +23,10 @@ const firmanteHandlers = require('./firmanteHandlers');
 const eventoAcademicoHandlers = require('./eventoAcademicoHandlers');
 
 module.exports = () => {
-  authHandlers();
-  docenteHandlers();
+  // Handlers conectados al servicio central de auditoría.
+  authHandlers(auditManager);
+  docenteHandlers(auditManager);
+
   eeHandlers();
   periodoHandlers();
   programaHandlers();
@@ -37,5 +43,8 @@ module.exports = () => {
   tesisHandlers();
   firmanteHandlers();
   eventoAcademicoHandlers();
-  console.log('[HANDLERS] Todos los handlers IPC registrados correctamente.');
+
+  console.log(
+    '[HANDLERS] Todos los handlers IPC registrados correctamente.'
+  );
 };

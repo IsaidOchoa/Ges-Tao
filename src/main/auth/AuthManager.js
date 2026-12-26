@@ -14,9 +14,9 @@ const SCRYPT_CONFIG = {
   maxmem: 64 * 1024 * 1024
 };
 
-// Retardos progresivos en milisegundos.
-// Los dos primeros fallos no generan espera.
+// Los tres primeros fallos no generan espera.
 const LOCKOUT_DELAYS = [
+  0,
   0,
   0,
   15_000,
@@ -29,16 +29,29 @@ const LOCKOUT_DELAYS = [
 ];
 
 const RESET_WINDOW = 24 * 60 * 60 * 1000;
+const RECOVERY_CODE_BYTES = 24;
+
+const RECOVERY_LOCKOUT_DELAYS = [
+  0,
+  0,
+  0,
+  15_000,
+  30_000,
+  60_000,
+  120_000,
+  300_000,
+  600_000,
+  900_000
+];
 
 class AuthManager {
   constructor() {
     this.session = null;
   }
 
-
-  // =========================================
-  // CONSULTAR SI SE REQUIERE EL REGISTRO INICIAL
-  // =========================================
+  // ============================================================
+  // CONFIGURACIÓN INICIAL
+  // ============================================================
 
   getSetupStatus() {
     try {
@@ -55,7 +68,10 @@ class AuthManager {
       };
 
     } catch (error) {
-      console.error('[AUTH] Error consultando configuración inicial:', error);
+      console.error(
+        '[AUTH] Error consultando configuración inicial:',
+        error
+      );
 
       return {
         success: false,
@@ -65,13 +81,17 @@ class AuthManager {
     }
   }
 
-  // =========================================
+  // ============================================================
   // REGISTRAR PRIMER USUARIO
-  // =========================================
+  // ============================================================
 
-  async createInitialUser({ username, password, nombreCompleto, rol }) {
+  async createInitialUser({
+    username,
+    password,
+    nombreCompleto,
+    rol
+  }) {
     try {
-      // Validaciones básicas.
       if (
         typeof username !== 'string' ||
         typeof password !== 'string' ||
@@ -95,14 +115,20 @@ class AuthManager {
         };
       }
 
-      if (nombreNormalizado.length < 2 || nombreNormalizado.length > 120) {
+      if (
+        nombreNormalizado.length < 2 ||
+        nombreNormalizado.length > 120
+      ) {
         return {
           success: false,
           error: 'Introduce un nombre completo válido.'
         };
       }
 
-      if (rolNormalizado.length < 2 || rolNormalizado.length > 80) {
+      if (
+        rolNormalizado.length < 2 ||
+        rolNormalizado.length > 80
+      ) {
         return {
           success: false,
           error: 'Introduce una función o rol válido.'
@@ -118,7 +144,6 @@ class AuthManager {
 
       const db = getDB();
 
-      // Comprobación preliminar para evitar calcular un hash innecesario.
       const existingUsers = db.prepare(`
         SELECT COUNT(*) AS total
         FROM usuarios
@@ -131,10 +156,11 @@ class AuthManager {
         };
       }
 
-      // El hash se calcula antes de abrir la transacción.
       const passwordHash = await this.hashPassword(password);
 
-      // La comprobación definitiva y la inserción son atómicas.
+      const recoveryCode = this.generateRecoveryCode();
+      const recoveryCodeHash = await this.hashPassword(recoveryCode);
+
       const createUser = db.transaction(() => {
         const total = db.prepare(`
           SELECT COUNT(*) AS total
@@ -163,12 +189,19 @@ class AuthManager {
           rolNormalizado
         );
 
-        return Number(result.lastInsertRowid);
+        const userId = Number(result.lastInsertRowid);
+
+        this.saveRecoveryCode(
+          db,
+          userId,
+          recoveryCodeHash
+        );
+
+        return userId;
       });
 
       const userId = createUser();
 
-      // Crear sesión después de confirmar la transacción.
       this.session = {
         userId,
         createdAt: Date.now()
@@ -182,7 +215,8 @@ class AuthManager {
           nombre: nombreNormalizado,
           rol: rolNormalizado,
           mustChangePassword: false
-        }
+        },
+        recoveryCode
       };
 
     } catch (error) {
@@ -200,7 +234,10 @@ class AuthManager {
         };
       }
 
-      console.error('[AUTH] Error creando usuario inicial:', error);
+      console.error(
+        '[AUTH] Error creando usuario inicial:',
+        error
+      );
 
       return {
         success: false,
@@ -209,9 +246,182 @@ class AuthManager {
     }
   }
 
-  // =========================================
-  // 1. HASH DE CONTRASEÑA
-  // =========================================
+  // ============================================================
+  // REGISTRAR NUEVA CUENTA
+  // ============================================================
+
+  async createUser(
+    { username, nombreCompleto, rol },
+    auditManager
+  ) {
+    try {
+      if (
+        typeof username !== 'string' ||
+        typeof nombreCompleto !== 'string' ||
+        typeof rol !== 'string'
+      ) {
+        return {
+          success: false,
+          error: 'Los datos proporcionados no son válidos.'
+        };
+      }
+
+      const usernameNormalizado = username.trim();
+      const nombreNormalizado = nombreCompleto.trim();
+      const rolNormalizado = rol.trim();
+
+      if (!/^[a-zA-Z0-9._-]{3,30}$/.test(usernameNormalizado)) {
+        return {
+          success: false,
+          error: 'El identificador debe tener entre 3 y 30 caracteres y solo puede contener letras, números, puntos, guiones y guiones bajos.'
+        };
+      }
+
+      if (
+        nombreNormalizado.length < 2 ||
+        nombreNormalizado.length > 120
+      ) {
+        return {
+          success: false,
+          error: 'Introduce un nombre completo válido.'
+        };
+      }
+
+      if (
+        rolNormalizado.length < 2 ||
+        rolNormalizado.length > 80
+      ) {
+        return {
+          success: false,
+          error: 'Introduce una función o rol válido.'
+        };
+      }
+
+      if (
+        !auditManager ||
+        typeof auditManager.registrar !== 'function'
+      ) {
+        throw new Error('El servicio de auditoría no está disponible.');
+      }
+
+      const creatorId = this.getAuthenticatedUserId();
+
+      if (!creatorId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para crear cuentas.'
+        };
+      }
+
+      const db = getDB();
+
+      const temporaryPassword = crypto
+        .randomBytes(18)
+        .toString('base64url');
+
+      const recoveryCode = this.generateRecoveryCode();
+
+      const passwordHash = await this.hashPassword(temporaryPassword);
+      const recoveryCodeHash = await this.hashPassword(recoveryCode);
+
+      const createAccount = db.transaction(() => {
+        const creator = db.prepare(`
+          SELECT id
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(creatorId);
+
+        if (!creator) {
+          throw new Error('CREATOR_ACCOUNT_UNAVAILABLE');
+        }
+
+        const result = db.prepare(`
+          INSERT INTO usuarios (
+            username,
+            password_hash,
+            nombre_completo,
+            rol,
+            estado,
+            must_change_password,
+            created_by_account_id
+          )
+          VALUES (?, ?, ?, ?, 'activo', 1, ?)
+        `).run(
+          usernameNormalizado,
+          passwordHash,
+          nombreNormalizado,
+          rolNormalizado,
+          creatorId
+        );
+
+        const newUserId = Number(result.lastInsertRowid);
+
+        this.saveRecoveryCode(
+          db,
+          newUserId,
+          recoveryCodeHash
+        );
+
+        auditManager.registrar(db, {
+          accion: 'CREAR_USUARIO',
+          tabla: 'usuarios',
+          registroId: newUserId,
+          detalles: {
+            username: usernameNormalizado,
+            nombreCompleto: nombreNormalizado,
+            rol: rolNormalizado
+          }
+        });
+
+        return newUserId;
+      });
+
+      const userId = createAccount();
+
+      return {
+        success: true,
+        user: {
+          id: userId,
+          username: usernameNormalizado,
+          nombre: nombreNormalizado,
+          rol: rolNormalizado,
+          mustChangePassword: true
+        },
+        temporaryPassword,
+        recoveryCode
+      };
+
+    } catch (error) {
+      if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+        return {
+          success: false,
+          error: 'El identificador institucional ya está registrado.'
+        };
+      }
+
+      if (error.message === 'CREATOR_ACCOUNT_UNAVAILABLE') {
+        return {
+          success: false,
+          error: 'La cuenta que realiza esta operación ya no está disponible.'
+        };
+      }
+
+      console.error(
+        '[AUTH] Error creando nueva cuenta:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible crear la nueva cuenta.'
+      };
+    }
+  }
+
+  // ============================================================
+  // HASH DE CONTRASEÑA
+  // ============================================================
 
   async hashPassword(password) {
     if (typeof password !== 'string' || password.length === 0) {
@@ -242,9 +452,9 @@ class AuthManager {
     ].join('$');
   }
 
-  // =========================================
-  // 2. VERIFICACIÓN DE CONTRASEÑA
-  // =========================================
+  // ============================================================
+  // VERIFICACIÓN DE CONTRASEÑA
+  // ============================================================
 
   async verifyPassword(password, storedHash) {
     try {
@@ -298,14 +508,1054 @@ class AuthManager {
       );
 
     } catch (error) {
-      console.error('[AUTH] Error verificando contraseña:', error);
+      console.error(
+        '[AUTH] Error verificando contraseña:',
+        error
+      );
+
       return false;
     }
   }
 
-  // =========================================
-  // 3. CONSULTAR ESTADO DE INTENTOS
-  // =========================================
+  // ============================================================
+  // GENERAR CÓDIGO DE RECUPERACIÓN
+  // ============================================================
+
+  generateRecoveryCode() {
+    return crypto
+      .randomBytes(RECOVERY_CODE_BYTES)
+      .toString('base64url');
+  }
+
+  // ============================================================
+  // GUARDAR O REEMPLAZAR CÓDIGO DE RECUPERACIÓN
+  // ============================================================
+
+  saveRecoveryCode(db, userId, codeHash) {
+    db.prepare(`
+      INSERT INTO codigos_recuperacion (
+        usuario_id,
+        codigo_hash,
+        created_at,
+        expires_at,
+        used_at,
+        invalidated_at,
+        failed_attempts,
+        locked_until
+      )
+      VALUES (?, ?, CURRENT_TIMESTAMP, NULL, NULL, NULL, 0, NULL)
+      ON CONFLICT(usuario_id) DO UPDATE SET
+        codigo_hash = excluded.codigo_hash,
+        created_at = CURRENT_TIMESTAMP,
+        expires_at = NULL,
+        used_at = NULL,
+        invalidated_at = NULL,
+        failed_attempts = 0,
+        locked_until = NULL
+    `).run(userId, codeHash);
+  }
+
+  // ============================================================
+  // CONSULTAR BLOQUEO DE RECUPERACIÓN
+  // ============================================================
+
+  getRecoveryRateLimit(userId) {
+    const db = getDB();
+    const now = Date.now();
+
+    const record = db.prepare(`
+      SELECT failed_attempts, locked_until
+      FROM codigos_recuperacion
+      WHERE usuario_id = ?
+    `).get(userId);
+
+    if (!record) {
+      return {
+        locked: false,
+        failedAttempts: 0,
+        remainingSeconds: 0
+      };
+    }
+
+    const remainingMs = record.locked_until
+      ? Math.max(0, record.locked_until - now)
+      : 0;
+
+    return {
+      locked: remainingMs > 0,
+      failedAttempts: record.failed_attempts,
+      remainingSeconds: Math.ceil(remainingMs / 1000)
+    };
+  }
+
+  // ============================================================
+  // REGISTRAR INTENTO FALLIDO DE RECUPERACIÓN
+  // ============================================================
+
+  registerFailedRecoveryAttempt(db, userId) {
+    const now = Date.now();
+
+    const record = db.prepare(`
+      SELECT failed_attempts
+      FROM codigos_recuperacion
+      WHERE usuario_id = ?
+    `).get(userId);
+
+    if (!record) return null;
+
+    const failedAttempts = record.failed_attempts + 1;
+
+    const delayIndex = Math.min(
+      failedAttempts - 1,
+      RECOVERY_LOCKOUT_DELAYS.length - 1
+    );
+
+    const delay = RECOVERY_LOCKOUT_DELAYS[delayIndex];
+
+    const lockedUntil = delay > 0
+      ? now + delay
+      : null;
+
+    db.prepare(`
+      UPDATE codigos_recuperacion
+      SET
+        failed_attempts = ?,
+        locked_until = ?
+      WHERE usuario_id = ?
+    `).run(
+      failedAttempts,
+      lockedUntil,
+      userId
+    );
+
+    return {
+      failedAttempts,
+      delaySeconds: Math.ceil(delay / 1000)
+    };
+  }
+
+  // ============================================================
+  // CAMBIAR CONTRASEÑA DE LA CUENTA PROPIA
+  // ============================================================
+
+  async changeOwnPassword(
+    { currentPassword, newPassword },
+    auditManager
+  ) {
+    try {
+      if (
+        typeof currentPassword !== 'string' ||
+        typeof newPassword !== 'string' ||
+        !currentPassword ||
+        newPassword.length < 10 ||
+        newPassword.length > 128
+      ) {
+        return {
+          success: false,
+          error: 'Verifica la contraseña actual y que la nueva tenga entre 10 y 128 caracteres.'
+        };
+      }
+
+      if (
+        !auditManager ||
+        typeof auditManager.registrar !== 'function'
+      ) {
+        throw new Error('El servicio de auditoría no está disponible.');
+      }
+
+      const userId = this.getAuthenticatedUserId();
+
+      if (!userId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para cambiar tu contraseña.'
+        };
+      }
+
+      const db = getDB();
+
+      const user = db.prepare(`
+        SELECT id, username, password_hash
+        FROM usuarios
+        WHERE id = ?
+          AND estado = 'activo'
+      `).get(userId);
+
+      if (!user) {
+        this.session = null;
+
+        return {
+          success: false,
+          error: 'La cuenta no está disponible.'
+        };
+      }
+
+      const currentPasswordValid = await this.verifyPassword(
+        currentPassword,
+        user.password_hash
+      );
+
+      if (!currentPasswordValid) {
+        return {
+          success: false,
+          error: 'La contraseña actual es incorrecta.'
+        };
+      }
+
+      if (currentPassword === newPassword) {
+        return {
+          success: false,
+          error: 'La nueva contraseña debe ser diferente de la actual.'
+        };
+      }
+
+      const newPasswordHash = await this.hashPassword(newPassword);
+
+      const updatePassword = db.transaction(() => {
+        const currentUser = db.prepare(`
+          SELECT password_hash
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(userId);
+
+        if (
+          !currentUser ||
+          currentUser.password_hash !== user.password_hash
+        ) {
+          throw new Error('PASSWORD_CHANGED_CONCURRENTLY');
+        }
+
+        db.prepare(`
+          UPDATE usuarios
+          SET
+            password_hash = ?,
+            must_change_password = 0,
+            password_changed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(newPasswordHash, userId);
+
+        auditManager.registrar(db, {
+          accion: 'CAMBIAR_PASSWORD',
+          tabla: 'usuarios',
+          registroId: userId,
+          detalles: {
+            username: user.username
+          }
+        });
+      });
+
+      updatePassword();
+
+      return {
+        success: true
+      };
+
+    } catch (error) {
+      if (error.message === 'PASSWORD_CHANGED_CONCURRENTLY') {
+        return {
+          success: false,
+          error: 'Las credenciales cambiaron durante la operación. Vuelve a intentarlo.'
+        };
+      }
+
+      console.error(
+        '[AUTH] Error cambiando contraseña:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible cambiar la contraseña.'
+      };
+    }
+  }
+
+  // ============================================================
+  // GENERAR O REEMPLAZAR CÓDIGO PROPIO
+  // ============================================================
+
+  async issueRecoveryCode(auditManager) {
+    try {
+      if (
+        !auditManager ||
+        typeof auditManager.registrar !== 'function'
+      ) {
+        throw new Error('El servicio de auditoría no está disponible.');
+      }
+
+      const userId = this.getAuthenticatedUserId();
+
+      if (!userId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para generar tu código de recuperación.'
+        };
+      }
+
+      const db = getDB();
+
+      const user = db.prepare(`
+        SELECT id, username
+        FROM usuarios
+        WHERE id = ?
+          AND estado = 'activo'
+      `).get(userId);
+
+      if (!user) {
+        this.session = null;
+
+        return {
+          success: false,
+          error: 'La cuenta no está disponible.'
+        };
+      }
+
+      const recoveryCode = this.generateRecoveryCode();
+      const recoveryCodeHash = await this.hashPassword(recoveryCode);
+
+      const saveCode = db.transaction(() => {
+        const activeUser = db.prepare(`
+          SELECT id
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(userId);
+
+        if (!activeUser) {
+          throw new Error('ACCOUNT_UNAVAILABLE');
+        }
+
+        this.saveRecoveryCode(
+          db,
+          userId,
+          recoveryCodeHash
+        );
+
+        auditManager.registrar(db, {
+          accion: 'GENERAR_CODIGO_RECUPERACION',
+          tabla: 'codigos_recuperacion',
+          registroId: userId,
+          detalles: {
+            username: user.username,
+            reemplazo: true
+          }
+        });
+      });
+
+      saveCode();
+
+      return {
+        success: true,
+        recoveryCode
+      };
+
+    } catch (error) {
+      if (error.message === 'ACCOUNT_UNAVAILABLE') {
+        return {
+          success: false,
+          error: 'La cuenta ya no está disponible.'
+        };
+      }
+
+      console.error(
+        '[AUTH] Error generando código de recuperación:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible generar el código de recuperación.'
+      };
+    }
+  }
+
+  // ============================================================
+  // RECUPERAR CONTRASEÑA CON CÓDIGO PERSONAL
+  // ============================================================
+
+  async recoverOwnPassword({
+    username,
+    recoveryCode,
+    newPassword
+  }) {
+    try {
+      if (
+        typeof username !== 'string' ||
+        typeof recoveryCode !== 'string' ||
+        typeof newPassword !== 'string' ||
+        !username.trim() ||
+        !recoveryCode ||
+        newPassword.length < 10 ||
+        newPassword.length > 128
+      ) {
+        return {
+          success: false,
+          error: 'No fue posible validar la solicitud. Comprueba los datos e inténtalo nuevamente.'
+        };
+      }
+
+      const usernameNormalizado = username.trim();
+      const usernameKey = usernameNormalizado.toLowerCase();
+      const db = getDB();
+
+      const user = db.prepare(`
+        SELECT id, username, password_hash
+        FROM usuarios
+        WHERE username = ? COLLATE NOCASE
+          AND estado = 'activo'
+        LIMIT 1
+      `).get(usernameNormalizado);
+
+      // No revelar si el identificador existe.
+      if (!user) {
+        await this.hashPassword(recoveryCode);
+
+        return {
+          success: false,
+          error: 'No fue posible validar la solicitud. Comprueba los datos e inténtalo nuevamente.'
+        };
+      }
+
+      const recovery = db.prepare(`
+        SELECT
+          codigo_hash,
+          expires_at,
+          used_at,
+          invalidated_at
+        FROM codigos_recuperacion
+        WHERE usuario_id = ?
+      `).get(user.id);
+
+      if (!recovery) {
+        await this.hashPassword(recoveryCode);
+
+        return {
+          success: false,
+          error: 'No fue posible validar la solicitud. Comprueba los datos e inténtalo nuevamente.'
+        };
+      }
+
+      const rateLimit = this.getRecoveryRateLimit(user.id);
+
+      if (rateLimit.locked) {
+        return {
+          success: false,
+          error: 'Se han realizado demasiados intentos. Espera antes de volver a intentarlo.',
+          locked: true,
+          remainingSeconds: rateLimit.remainingSeconds
+        };
+      }
+
+      const codeIsAvailable =
+        !recovery.used_at &&
+        !recovery.invalidated_at;
+
+      const codeIsValid = codeIsAvailable &&
+        await this.verifyPassword(
+          recoveryCode,
+          recovery.codigo_hash
+        );
+
+      if (!codeIsValid) {
+        db.transaction(() => {
+          this.registerFailedRecoveryAttempt(db, user.id);
+        })();
+
+        const currentLimit = this.getRecoveryRateLimit(user.id);
+
+        return {
+          success: false,
+          error: currentLimit.locked
+            ? 'Se han realizado demasiados intentos. Espera antes de volver a intentarlo.'
+            : 'No fue posible validar la solicitud. Comprueba los datos e inténtalo nuevamente.',
+          locked: currentLimit.locked,
+          remainingSeconds: currentLimit.remainingSeconds
+        };
+      }
+
+      const samePassword = await this.verifyPassword(
+        newPassword,
+        user.password_hash
+      );
+
+      if (samePassword) {
+        return {
+          success: false,
+          error: 'La nueva contraseña debe ser diferente de la anterior.'
+        };
+      }
+
+      const newPasswordHash = await this.hashPassword(newPassword);
+
+      const newRecoveryCode = this.generateRecoveryCode();
+      const newRecoveryCodeHash = await this.hashPassword(newRecoveryCode);
+
+      const completeRecovery = db.transaction(() => {
+        const currentUser = db.prepare(`
+          SELECT id
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(user.id);
+
+        const currentPassword = db.prepare(`
+          SELECT password_hash
+          FROM usuarios
+          WHERE id = ?
+        `).get(user.id);
+
+        if (
+          !currentPassword ||
+          currentPassword.password_hash !== user.password_hash
+        ) {
+          throw new Error('PASSWORD_CHANGED_CONCURRENTLY');
+        }
+
+        const currentRecovery = db.prepare(`
+          SELECT codigo_hash, used_at, invalidated_at
+          FROM codigos_recuperacion
+          WHERE usuario_id = ?
+        `).get(user.id);
+
+        if (
+          !currentUser ||
+          !currentRecovery ||
+          currentRecovery.codigo_hash !== recovery.codigo_hash ||
+          currentRecovery.used_at ||
+          currentRecovery.invalidated_at
+        ) {
+          throw new Error('RECOVERY_CODE_ALREADY_USED');
+        }
+
+        const stillAvailable = db.prepare(`
+          SELECT 1 AS valid
+          FROM codigos_recuperacion
+          WHERE usuario_id = ?
+            AND (
+              expires_at IS NULL
+              OR expires_at > CURRENT_TIMESTAMP
+            )
+        `).get(user.id);
+
+        if (!stillAvailable) {
+          throw new Error('RECOVERY_CODE_EXPIRED');
+        }
+
+        db.prepare(`
+          UPDATE usuarios
+          SET
+            password_hash = ?,
+            must_change_password = 0,
+            password_changed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(newPasswordHash, user.id);
+
+        this.saveRecoveryCode(
+          db,
+          user.id,
+          newRecoveryCodeHash
+        );
+
+        db.prepare(`
+          DELETE FROM auth_rate_limits
+          WHERE username_key = ?
+        `).run(usernameKey);
+
+        // La recuperación se registra sin atribuirla a otra cuenta.
+        db.prepare(`
+          INSERT INTO historial_auditoria (
+            usuario_id,
+            accion,
+            tabla_afectada,
+            registro_id,
+            detalles
+          )
+          VALUES (NULL, ?, ?, ?, ?)
+        `).run(
+          'RECUPERAR_CUENTA',
+          'usuarios',
+          user.id,
+          JSON.stringify({
+            username: user.username,
+            metodo: 'codigo_recuperacion'
+          })
+        );
+      });
+
+      completeRecovery();
+
+      return {
+        success: true,
+        recoveryCode: newRecoveryCode
+      };
+
+    } catch (error) {
+      if (
+        error.message === 'RECOVERY_CODE_ALREADY_USED' ||
+        error.message === 'RECOVERY_CODE_EXPIRED'
+      ) {
+        return {
+          success: false,
+          error: 'El código ya no es válido. Comprueba que estés utilizando tu código vigente.'
+        };
+      }
+
+      if (error.message === 'PASSWORD_CHANGED_CONCURRENTLY') {
+        return {
+          success: false,
+          error: 'Las credenciales cambiaron durante la operación. Vuelve a intentarlo.'
+        };
+      }
+
+      console.error(
+        '[AUTH] Error recuperando cuenta:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible recuperar la cuenta.'
+      };
+    }
+  }
+  // ============================================================
+  // REGENERAR CREDENCIALES DE PRIMER ACCESO
+  // ============================================================
+
+  async regenerateInitialCredentials(
+    { targetUserId },
+    auditManager
+  ) {
+    try {
+      if (
+        !Number.isSafeInteger(Number(targetUserId)) ||
+        Number(targetUserId) <= 0
+      ) {
+        return {
+          success: false,
+          error: 'La cuenta seleccionada no es válida.'
+        };
+      }
+
+      if (
+        !auditManager ||
+        typeof auditManager.registrar !== 'function'
+      ) {
+        throw new Error('El servicio de auditoría no está disponible.');
+      }
+
+      const creatorId = this.getAuthenticatedUserId();
+
+      if (!creatorId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para regenerar credenciales.'
+        };
+      }
+
+      const db = getDB();
+      const targetId = Number(targetUserId);
+
+      const temporaryPassword = crypto
+        .randomBytes(18)
+        .toString('base64url');
+
+      const recoveryCode = this.generateRecoveryCode();
+
+      const temporaryPasswordHash = await this.hashPassword(
+        temporaryPassword
+      );
+
+      const recoveryCodeHash = await this.hashPassword(
+        recoveryCode
+      );
+
+      const regenerate = db.transaction(() => {
+        const creator = db.prepare(`
+          SELECT id
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(creatorId);
+
+        if (!creator) {
+          throw new Error('CREATOR_ACCOUNT_UNAVAILABLE');
+        }
+
+        const target = db.prepare(`
+          SELECT id, username, nombre_completo, rol
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+            AND must_change_password = 1
+        `).get(targetId);
+
+        if (!target) {
+          throw new Error('TARGET_NOT_ELIGIBLE');
+        }
+
+        db.prepare(`
+          UPDATE usuarios
+          SET
+            password_hash = ?,
+            must_change_password = 1,
+            password_changed_at = NULL,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+            AND estado = 'activo'
+            AND must_change_password = 1
+        `).run(
+          temporaryPasswordHash,
+          targetId
+        );
+
+        this.saveRecoveryCode(
+          db,
+          targetId,
+          recoveryCodeHash
+        );
+
+        db.prepare(`
+          DELETE FROM auth_rate_limits
+          WHERE username_key = ?
+        `).run(target.username.toLowerCase());
+
+        auditManager.registrar(db, {
+          accion: 'REGENERAR_CREDENCIALES_INICIALES',
+          tabla: 'usuarios',
+          registroId: targetId,
+          detalles: {
+            username: target.username
+          }
+        });
+
+        return {
+          id: target.id,
+          username: target.username,
+          nombre: target.nombre_completo,
+          rol: target.rol
+        };
+      });
+
+      const user = regenerate();
+
+      return {
+        success: true,
+        user: {
+          ...user,
+          mustChangePassword: true
+        },
+        temporaryPassword,
+        recoveryCode
+      };
+
+    } catch (error) {
+      if (error.message === 'CREATOR_ACCOUNT_UNAVAILABLE') {
+        return {
+          success: false,
+          error: 'La cuenta que realiza esta operación ya no está disponible.'
+        };
+      }
+
+      if (error.message === 'TARGET_NOT_ELIGIBLE') {
+        return {
+          success: false,
+          error: 'Solo se pueden regenerar credenciales de cuentas activas que todavía no han completado su primer acceso.'
+        };
+      }
+
+      console.error(
+        '[AUTH] Error regenerando credenciales iniciales:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible regenerar las credenciales.'
+      };
+    }
+  }
+
+  // ============================================================
+  // CONSULTAR CUENTAS REGISTRADAS
+  // ============================================================
+
+  getAccounts({ page = 1 } = {}) {
+    try {
+      const accountId = this.getAuthenticatedUserId();
+
+      if (!accountId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para consultar las cuentas.'
+        };
+      }
+
+      const parsedPage = Number(page);
+
+      if (
+        !Number.isSafeInteger(parsedPage) ||
+        parsedPage < 1
+      ) {
+        return {
+          success: false,
+          error: 'La página solicitada no es válida.'
+        };
+      }
+
+      const db = getDB();
+      const pageSize = 4;
+
+      // Excluir únicamente la cuenta de la sesión actual.
+      const total = db.prepare(`
+      SELECT COUNT(*) AS total
+      FROM usuarios
+      WHERE id <> ?
+    `).get(accountId).total;
+
+      const totalPages = Math.max(
+        1,
+        Math.ceil(total / pageSize)
+      );
+
+      const currentPage = Math.min(parsedPage, totalPages);
+      const offset = (currentPage - 1) * pageSize;
+
+      const accounts = db.prepare(`
+      SELECT
+        id,
+        username,
+        nombre_completo,
+        rol,
+        estado,
+        must_change_password,
+        created_at
+      FROM usuarios
+      WHERE id <> ?
+      ORDER BY
+        CASE WHEN estado = 'activo' THEN 0 ELSE 1 END,
+        nombre_completo COLLATE NOCASE ASC
+      LIMIT ?
+      OFFSET ?
+    `).all(accountId, pageSize, offset);
+
+      return {
+        success: true,
+
+        accounts: accounts.map(account => ({
+          id: account.id,
+          username: account.username,
+          nombre: account.nombre_completo,
+          rol: account.rol,
+          estado: account.estado,
+          mustChangePassword: Boolean(
+            account.must_change_password
+          ),
+          createdAt: account.created_at
+        })),
+
+        pagination: {
+          page: currentPage,
+          pageSize,
+          total,
+          totalPages
+        }
+      };
+
+    } catch (error) {
+      console.error(
+        '[AUTH] Error consultando cuentas:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible consultar las cuentas registradas.'
+      };
+    }
+  }
+
+  // ============================================================
+  // ACTIVAR / DESACTIVAR UNA CUENTA
+  // ============================================================
+
+  setAccountStatus(
+    { targetUserId, estado },
+    auditManager
+  ) {
+    try {
+      const targetId = Number(targetUserId);
+
+      if (
+        !Number.isSafeInteger(targetId) ||
+        targetId <= 0 ||
+        !['activo', 'inactivo'].includes(estado)
+      ) {
+        return {
+          success: false,
+          error: 'La cuenta o el estado seleccionado no son válidos.'
+        };
+      }
+
+      if (
+        !auditManager ||
+        typeof auditManager.registrar !== 'function'
+      ) {
+        throw new Error('El servicio de auditoría no está disponible.');
+      }
+
+      const actorId = this.getAuthenticatedUserId();
+
+      if (!actorId) {
+        return {
+          success: false,
+          error: 'Necesitas una sesión activa para administrar cuentas.'
+        };
+      }
+
+      const db = getDB();
+
+      const updateStatus = db.transaction(() => {
+        const actor = db.prepare(`
+          SELECT id
+          FROM usuarios
+          WHERE id = ?
+            AND estado = 'activo'
+        `).get(actorId);
+
+        if (!actor) {
+          throw new Error('ACTOR_ACCOUNT_UNAVAILABLE');
+        }
+
+        const target = db.prepare(`
+          SELECT id, username, nombre_completo, estado
+          FROM usuarios
+          WHERE id = ?
+        `).get(targetId);
+
+        if (!target) {
+          throw new Error('TARGET_NOT_FOUND');
+        }
+
+        if (target.estado === estado) {
+          throw new Error('STATUS_UNCHANGED');
+        }
+
+        if (estado === 'inactivo') {
+          const activeCount = db.prepare(`
+            SELECT COUNT(*) AS total
+            FROM usuarios
+            WHERE estado = 'activo'
+          `).get().total;
+
+          if (activeCount <= 1) {
+            throw new Error('LAST_ACTIVE_ACCOUNT');
+          }
+        }
+
+        db.prepare(`
+          UPDATE usuarios
+          SET
+            estado = ?,
+            deactivated_at = CASE
+              WHEN ? = 'inactivo' THEN CURRENT_TIMESTAMP
+              ELSE NULL
+            END,
+            deactivated_by_account_id = CASE
+              WHEN ? = 'inactivo' THEN ?
+              ELSE NULL
+            END,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(
+          estado,
+          estado,
+          estado,
+          actorId,
+          targetId
+        );
+
+        auditManager.registrar(db, {
+          accion: estado === 'activo'
+            ? 'ACTIVAR_USUARIO'
+            : 'DESACTIVAR_USUARIO',
+          tabla: 'usuarios',
+          registroId: targetId,
+          detalles: {
+            username: target.username,
+            nombreCompleto: target.nombre_completo,
+            estadoAnterior: target.estado,
+            estadoNuevo: estado
+          }
+        });
+
+        return {
+          id: target.id,
+          username: target.username,
+          estado
+        };
+      });
+
+      const updatedAccount = updateStatus();
+
+      const sessionEnded =
+        updatedAccount.id === actorId &&
+        estado === 'inactivo';
+
+      if (sessionEnded) {
+        this.session = null;
+      }
+
+      return {
+        success: true,
+        account: updatedAccount,
+        sessionEnded
+      };
+
+    } catch (error) {
+      const errors = {
+        ACTOR_ACCOUNT_UNAVAILABLE:
+          'La cuenta que realiza esta operación ya no está disponible.',
+
+        TARGET_NOT_FOUND:
+          'La cuenta seleccionada ya no existe.',
+
+        STATUS_UNCHANGED:
+          'La cuenta ya tiene ese estado.',
+
+        LAST_ACTIVE_ACCOUNT:
+          'No puedes desactivar la última cuenta activa de Ges-TAO.'
+      };
+
+      if (errors[error.message]) {
+        if (error.message === 'ACTOR_ACCOUNT_UNAVAILABLE') {
+          this.session = null;
+        }
+
+        return {
+          success: false,
+          error: errors[error.message]
+        };
+      }
+
+      console.error(
+        '[AUTH] Error actualizando estado de cuenta:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible actualizar el estado de la cuenta.'
+      };
+    }
+  }
+
+  // ============================================================
+  // CONSULTAR ESTADO DE INTENTOS DE INICIO DE SESIÓN
+  // ============================================================
 
   getRateLimit(usernameKey) {
     const db = getDB();
@@ -350,9 +1600,9 @@ class AuthManager {
     };
   }
 
-  // =========================================
-  // 4. REGISTRAR INTENTO FALLIDO
-  // =========================================
+  // ============================================================
+  // REGISTRAR INTENTO FALLIDO DE INICIO DE SESIÓN
+  // ============================================================
 
   registerFailedAttempt(usernameKey) {
     const db = getDB();
@@ -398,9 +1648,9 @@ class AuthManager {
     };
   }
 
-  // =========================================
-  // 5. REINICIAR INTENTOS
-  // =========================================
+  // ============================================================
+  // REINICIAR INTENTOS FALLIDOS
+  // ============================================================
 
   clearFailedAttempts(usernameKey) {
     const db = getDB();
@@ -411,9 +1661,9 @@ class AuthManager {
     `).run(usernameKey);
   }
 
-  // =========================================
-  // 6. INICIAR SESIÓN
-  // =========================================
+  // ============================================================
+  // INICIAR SESIÓN
+  // ============================================================
 
   async login(username, password) {
     try {
@@ -434,7 +1684,6 @@ class AuthManager {
 
       const db = getDB();
 
-      // Comprobar primero si existe una espera activa.
       const rateLimit = this.getRateLimit(usernameKey);
 
       if (rateLimit.locked) {
@@ -460,7 +1709,6 @@ class AuthManager {
         LIMIT 1
       `).get(usernameNormalizado);
 
-      // Cuenta inexistente o inactiva.
       if (!user || user.estado !== 'activo') {
         const attempt = this.registerFailedAttempt(usernameKey);
 
@@ -488,7 +1736,7 @@ class AuthManager {
         };
       }
 
-      // Confirmar nuevamente que la cuenta continúa activa.
+      // Confirmar que la cuenta continúa activa.
       const result = db.prepare(`
         UPDATE usuarios
         SET last_login_at = CURRENT_TIMESTAMP
@@ -505,10 +1753,8 @@ class AuthManager {
         };
       }
 
-      // Reiniciar contador después de una autenticación correcta.
       this.clearFailedAttempts(usernameKey);
 
-      // Crear sesión en memoria.
       this.session = {
         userId: user.id,
         createdAt: Date.now()
@@ -521,12 +1767,17 @@ class AuthManager {
           username: user.username,
           nombre: user.nombre_completo,
           rol: user.rol,
-          mustChangePassword: Boolean(user.must_change_password)
+          mustChangePassword: Boolean(
+            user.must_change_password
+          )
         }
       };
 
     } catch (error) {
-      console.error('[AUTH] Error durante el inicio de sesión:', error);
+      console.error(
+        '[AUTH] Error durante el inicio de sesión:',
+        error
+      );
 
       return {
         success: false,
@@ -535,9 +1786,9 @@ class AuthManager {
     }
   }
 
-  // =========================================
-  // 7. CONSULTAR SESIÓN
-  // =========================================
+  // ============================================================
+  // CONSULTAR SESIÓN
+  // ============================================================
 
   getSession() {
     try {
@@ -582,12 +1833,17 @@ class AuthManager {
           username: user.username,
           nombre: user.nombre_completo,
           rol: user.rol,
-          mustChangePassword: Boolean(user.must_change_password)
+          mustChangePassword: Boolean(
+            user.must_change_password
+          )
         }
       };
 
     } catch (error) {
-      console.error('[AUTH] Error consultando sesión:', error);
+      console.error(
+        '[AUTH] Error consultando sesión:',
+        error
+      );
 
       this.session = null;
 
@@ -600,9 +1856,9 @@ class AuthManager {
     }
   }
 
-  // =========================================
-  // 8. CERRAR SESIÓN
-  // =========================================
+  // ============================================================
+  // CERRAR SESIÓN
+  // ============================================================
 
   logout() {
     this.session = null;
@@ -612,9 +1868,9 @@ class AuthManager {
     };
   }
 
-  // =========================================
-  // 9. OBTENER ID DE USUARIO AUTENTICADO
-  // =========================================
+  // ============================================================
+  // OBTENER ID DEL USUARIO AUTENTICADO
+  // ============================================================
 
   getAuthenticatedUserId() {
     const result = this.getSession();

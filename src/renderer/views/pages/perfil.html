@@ -1,19 +1,320 @@
-<div class="fade-in">
-  <div class="card">
-    <h4>Información Personal</h4>
-    <p>Aquí podrá editar su nombre, correo y cambiar contraseña.</p>
-    <form class="form-row">
-      <div class="form-group">
-        <label>Nombre Completo</label>
-        <input type="text" value="Directora MSICU" readonly>
+<div class="fade-in perfil-container">
+  <div class="perfil-layout">
+
+    <!-- =====================================================
+         MI CUENTA
+    ====================================================== -->
+    <section class="card perfil-card perfil-card-main">
+
+      <div class="perfil-card-header">
+        <div class="perfil-accordion-title">
+          <i class="fa-solid fa-user-circle"></i>
+          <div>
+            <h5>Mi cuenta</h5>
+            <p>Información de la sesión actual.</p>
+          </div>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Correo Electrónico</label>
-        <input type="email" value="directora@uv.mx">
+
+      <div id="perfil-loading" class="perfil-loading">
+        Cargando información...
       </div>
-      <div class="form-actions">
-        <button type="button" class="btn btn-primary">Guardar Cambios</button>
+
+      <div id="perfil-info" class="perfil-info hidden">
+
+        <!-- INFORMACIÓN PERSONAL -->
+        <div class="perfil-account-data">
+
+          <div class="form-group">
+            <label>Identificador institucional</label>
+            <input id="perfil-username" type="text" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input id="perfil-nombre" type="text" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Función institucional</label>
+            <input id="perfil-rol" type="text" readonly>
+          </div>
+
+        </div>
+
+        <div id="perfil-password-warning" class="perfil-warning hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Debes cambiar tu contraseña temporal.
+        </div>
+
+        <!-- SEGURIDAD DESPLEGABLE -->
+        <details class="perfil-accordion" id="perfil-seguridad">
+
+          <summary class="perfil-accordion-header">
+            <div class="perfil-accordion-title">
+              <i class="fa-solid fa-shield-halved"></i>
+              <div>
+                <h5>Seguridad de la cuenta</h5>
+                <p>Contraseña y código de recuperación.</p>
+              </div>
+            </div>
+
+            <i class="fa-solid fa-chevron-down perfil-accordion-chevron"></i>
+          </summary>
+
+          <div class="perfil-accordion-content">
+
+            <!-- CAMBIAR CONTRASEÑA -->
+            <div class="perfil-security-section">
+
+              <div class="perfil-section-heading">
+                <h5>Cambiar contraseña</h5>
+                <p>Actualiza las credenciales de tu cuenta.</p>
+              </div>
+
+              <form id="form-cambiar-password" novalidate>
+
+                <div class="form-group">
+                  <label for="password-actual">Contraseña actual</label>
+                  <input id="password-actual" type="password" autocomplete="current-password" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="password-nueva">Nueva contraseña</label>
+                  <input id="password-nueva" type="password" minlength="10" maxlength="128" autocomplete="new-password"
+                    required>
+                </div>
+
+                <div class="form-group">
+                  <label for="password-confirmacion">Confirmar nueva contraseña</label>
+                  <input id="password-confirmacion" type="password" minlength="10" maxlength="128"
+                    autocomplete="new-password" required>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="btn-cambiar-password" class="btn btn-primary">
+                    <i class="fa-solid fa-key"></i>
+                    Actualizar contraseña
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+            <div class="perfil-accordion-divider"></div>
+
+            <!-- CÓDIGO DE RECUPERACIÓN -->
+            <div class="perfil-security-section">
+
+              <div class="perfil-section-heading">
+                <h5>Código de recuperación</h5>
+                <p>
+                  Genera un código nuevo para recuperar el acceso si olvidas
+                  tu contraseña. El código anterior dejará de funcionar.
+                </p>
+              </div>
+
+              <button type="button" id="btn-generar-codigo" class="btn btn-secondary">
+                <i class="fa-solid fa-shield-halved"></i>
+                Generar código de recuperación
+              </button>
+
+              <div id="perfil-codigo-generado" class="perfil-created hidden">
+
+                <div class="perfil-created-header">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <strong>Código generado</strong>
+                </div>
+
+                <p>
+                  Guárdalo en un lugar seguro. Solo se mostrará esta vez.
+                </p>
+
+                <div class="perfil-secret-value">
+                  <input id="perfil-codigo-valor" type="text" readonly autocomplete="off">
+
+                  <button type="button" id="btn-copiar-codigo" class="btn btn-secondary" title="Copiar código"
+                    aria-label="Copiar código">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </details>
+
       </div>
-    </form>
+
+      <div id="perfil-error" class="hidden"></div>
+    </section>
+
+
+    <!-- =====================================================
+         CREAR CUENTA
+    ====================================================== -->
+    <section class="card perfil-card perfil-card-accordion">
+
+      <details class="perfil-accordion" id="perfil-crear-cuenta">
+
+        <summary class="perfil-accordion-header">
+
+          <div class="perfil-accordion-title">
+            <i class="fa-solid fa-user-plus"></i>
+            <div>
+              <h5>Crear cuenta</h5>
+              <p>Registra a otra persona autorizada para utilizar Ges-TAO.</p>
+            </div>
+          </div>
+
+          <i class="fa-solid fa-chevron-down perfil-accordion-chevron"></i>
+
+        </summary>
+
+        <div class="perfil-accordion-content">
+
+          <form id="form-crear-usuario" novalidate>
+
+            <div class="form-group">
+              <label for="nuevo-username">Identificador institucional</label>
+              <input id="nuevo-username" type="text" maxlength="30" placeholder="Identificador de la persona"
+                autocomplete="off" required>
+              <small>
+                Entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="nuevo-nombre">Nombre completo</label>
+              <input id="nuevo-nombre" type="text" maxlength="120" placeholder="Nombre y apellidos" required>
+            </div>
+
+            <div class="form-group">
+              <label for="nuevo-rol">Función institucional</label>
+              <input id="nuevo-rol" type="text" maxlength="80" placeholder="Ej. Personal administrativo" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-crear-usuario" class="btn btn-primary">
+                <i class="fa-solid fa-user-plus"></i>
+                Crear cuenta
+              </button>
+            </div>
+
+          </form>
+
+          <!-- CREDENCIALES INICIALES -->
+          <div id="usuario-creado" class="perfil-created hidden">
+
+            <div class="perfil-created-header">
+              <i class="fa-solid fa-circle-check"></i>
+              <strong>Cuenta creada correctamente</strong>
+            </div>
+
+            <p>
+              Entrega ambas credenciales a la persona registrada.
+              La contraseña deberá cambiarse durante su primer inicio de sesión.
+            </p>
+
+            <div class="form-group">
+              <label>Contraseña temporal</label>
+
+              <div class="perfil-secret-value">
+                <input id="usuario-password-temporal" type="text" readonly autocomplete="off">
+
+                <button type="button" id="btn-copiar-password" class="btn btn-secondary" title="Copiar contraseña"
+                  aria-label="Copiar contraseña">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Código de recuperación</label>
+
+              <div class="perfil-secret-value">
+                <input id="usuario-codigo-recuperacion" type="text" readonly autocomplete="off">
+
+                <button type="button" id="btn-copiar-codigo-nuevo" class="btn btn-secondary" title="Copiar código"
+                  aria-label="Copiar código">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <small>
+              Las credenciales no podrán consultarse nuevamente desde Ges-TAO.
+              Asegúrate de entregarlas de forma segura.
+            </small>
+
+          </div>
+
+        </div>
+      </details>
+    </section>
+
+
+    <!-- =====================================================
+         CUENTAS REGISTRADAS
+    ====================================================== -->
+    <section class="card perfil-card perfil-card-accordion">
+
+      <details class="perfil-accordion" id="perfil-cuentas-registradas">
+
+        <summary class="perfil-accordion-header">
+
+          <div class="perfil-accordion-title">
+            <i class="fa-solid fa-users"></i>
+            <div>
+              <h5>Cuentas registradas</h5>
+              <p>Consulta y administra el acceso de las personas registradas.</p>
+            </div>
+          </div>
+
+          <i class="fa-solid fa-chevron-down perfil-accordion-chevron"></i>
+
+        </summary>
+
+        <div class="perfil-accordion-content">
+
+          <div id="cuentas-loading" class="perfil-loading hidden">
+            Cargando cuentas...
+          </div>
+
+          <div id="cuentas-error" class="hidden"></div>
+
+          <div id="cuentas-lista" class="perfil-users-list">
+            <!-- Los registros se generan desde PerfilModule.js -->
+          </div>
+
+          <div id="cuentas-empty" class="hidden">
+            No hay cuentas registradas.
+          </div>
+
+          <div id="cuentas-paginacion" class="perfil-pagination hidden">
+
+            <span id="cuentas-pagina-info">
+              Página 1 de 1
+            </span>
+
+            <div class="perfil-pagination-actions">
+
+              <button type="button" id="btn-cuentas-anterior" class="btn btn-secondary" disabled
+                aria-label="Página anterior">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+
+              <button type="button" id="btn-cuentas-siguiente" class="btn btn-secondary" aria-label="Página siguiente">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </details>
+    </section>
+
   </div>
 </div>

@@ -142,10 +142,10 @@ function initSchema(db) {
     invalidated_at DATETIME,
     failed_attempts INTEGER NOT NULL DEFAULT 0
       CHECK(failed_attempts >= 0),
+    locked_until INTEGER,
     FOREIGN KEY (usuario_id)
       REFERENCES usuarios(id) ON DELETE RESTRICT
-    )
-  `);
+  )`);
   // 1.2. PROTECCIÓN DE LA ÚLTIMA CUENTA ACTIVA
   db.exec(`
     DROP TRIGGER IF EXISTS trg_usuarios_ultima_cuenta_activa;

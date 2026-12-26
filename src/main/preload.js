@@ -13,20 +13,45 @@ try {
 
   contextBridge.exposeInMainWorld("electronAPI", {
 
+
     // ==========================================
     // 1. AUTENTICACIÓN
     // ==========================================
-    loginUser: (creds) => {
-      return ipcRenderer.invoke('login-user', creds);
-    },
-    getSession: () => {
-      return ipcRenderer.invoke('get-session');
-    },
-    logoutUser: () => {
-      return ipcRenderer.invoke('logout-user');
-    },
-    getSetupStatus: () => ipcRenderer.invoke('get-setup-status'),
-    createInitialUser: (data) => ipcRenderer.invoke('create-initial-user', data),
+
+    loginUser: (creds) =>
+      ipcRenderer.invoke('login-user', creds),
+
+    getSession: () =>
+      ipcRenderer.invoke('get-session'),
+
+    logoutUser: () =>
+      ipcRenderer.invoke('logout-user'),
+
+    getSetupStatus: () =>
+      ipcRenderer.invoke('get-setup-status'),
+
+    createInitialUser: (data) =>
+      ipcRenderer.invoke('create-initial-user', data),
+
+    createUser: (data) =>
+      ipcRenderer.invoke('create-user', data),
+
+    // Seguridad de cuenta
+    changeOwnPassword: (data) =>
+      ipcRenderer.invoke('change-own-password', data),
+
+    issueRecoveryCode: () =>
+      ipcRenderer.invoke('issue-recovery-code'),
+
+    recoverOwnPassword: (data) =>
+      ipcRenderer.invoke('recover-own-password', data),
+
+    regenerateInitialCredentials: (data) =>
+      ipcRenderer.invoke('regenerate-initial-credentials', data),
+    getAccounts: (data) =>
+      ipcRenderer.invoke('get-accounts', data),
+    setAccountStatus: (data) =>
+      ipcRenderer.invoke('set-account-status', data),
 
     // ==========================================
     // 2. GESTIÓN DE DOCENTES
