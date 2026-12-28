@@ -36,6 +36,12 @@ try {
     createUser: (data) =>
       ipcRenderer.invoke('create-user', data),
 
+    getAccounts: (data) =>
+      ipcRenderer.invoke('get-accounts', data),
+
+    setAccountStatus: (data) =>
+      ipcRenderer.invoke('set-account-status', data),
+
     // Seguridad de cuenta
     changeOwnPassword: (data) =>
       ipcRenderer.invoke('change-own-password', data),
@@ -43,15 +49,14 @@ try {
     issueRecoveryCode: () =>
       ipcRenderer.invoke('issue-recovery-code'),
 
-    recoverOwnPassword: (data) =>
-      ipcRenderer.invoke('recover-own-password', data),
+    verifyRecoveryCode: (data) =>
+      ipcRenderer.invoke('verify-recovery-code', data),
+
+    completePasswordRecovery: (data) =>
+      ipcRenderer.invoke('complete-password-recovery', data),
 
     regenerateInitialCredentials: (data) =>
       ipcRenderer.invoke('regenerate-initial-credentials', data),
-    getAccounts: (data) =>
-      ipcRenderer.invoke('get-accounts', data),
-    setAccountStatus: (data) =>
-      ipcRenderer.invoke('set-account-status', data),
 
     // ==========================================
     // 2. GESTIÓN DE DOCENTES

@@ -30,6 +30,7 @@ const LOCKOUT_DELAYS = [
 
 const RESET_WINDOW = 24 * 60 * 60 * 1000;
 const RECOVERY_CODE_BYTES = 24;
+const RECOVERY_CHALLENGE_DURATION = 5 * 60 * 1000;
 
 const RECOVERY_LOCKOUT_DELAYS = [
   0,
@@ -47,6 +48,10 @@ const RECOVERY_LOCKOUT_DELAYS = [
 class AuthManager {
   constructor() {
     this.session = null;
+
+    // Autorizaciones temporales de recuperación.
+    // Se asocian al ID de la ventana, no al renderer.
+    this.recoveryChallenges = new Map();
   }
 
   // ============================================================
@@ -872,23 +877,21 @@ class AuthManager {
   }
 
   // ============================================================
-  // RECUPERAR CONTRASEÑA CON CÓDIGO PERSONAL
+  // VALIDAR CÓDIGO DE RECUPERACIÓN
   // ============================================================
 
-  async recoverOwnPassword({
-    username,
-    recoveryCode,
-    newPassword
-  }) {
+  async verifyRecoveryCode(
+    { username, recoveryCode },
+    senderId
+  ) {
     try {
       if (
+        !Number.isSafeInteger(senderId) ||
+        senderId <= 0 ||
         typeof username !== 'string' ||
         typeof recoveryCode !== 'string' ||
-        typeof newPassword !== 'string' ||
         !username.trim() ||
-        !recoveryCode ||
-        newPassword.length < 10 ||
-        newPassword.length > 128
+        !recoveryCode
       ) {
         return {
           success: false,
@@ -896,8 +899,10 @@ class AuthManager {
         };
       }
 
+      // Eliminar cualquier autorización anterior de esta ventana.
+      this.recoveryChallenges.delete(senderId);
+
       const usernameNormalizado = username.trim();
-      const usernameKey = usernameNormalizado.toLowerCase();
       const db = getDB();
 
       const user = db.prepare(`
@@ -958,7 +963,20 @@ class AuthManager {
           recovery.codigo_hash
         );
 
-      if (!codeIsValid) {
+      // Comprobar también que el código no haya vencido.
+      const codeIsNotExpired = codeIsValid
+        ? Boolean(db.prepare(`
+            SELECT 1 AS valid
+            FROM codigos_recuperacion
+            WHERE usuario_id = ?
+              AND (
+                expires_at IS NULL
+                OR expires_at > CURRENT_TIMESTAMP
+              )
+          `).get(user.id))
+        : false;
+
+      if (!codeIsValid || !codeIsNotExpired) {
         db.transaction(() => {
           this.registerFailedRecoveryAttempt(db, user.id);
         })();
@@ -975,9 +993,115 @@ class AuthManager {
         };
       }
 
+      // Revalidar la cuenta y el código después de la operación
+      // asíncrona de verificación.
+      const currentState = db.prepare(`
+        SELECT
+          u.password_hash,
+          u.estado,
+          c.codigo_hash,
+          c.used_at,
+          c.invalidated_at,
+          CASE
+            WHEN c.expires_at IS NULL
+              OR c.expires_at > CURRENT_TIMESTAMP
+            THEN 1
+            ELSE 0
+          END AS code_not_expired
+        FROM usuarios u
+        INNER JOIN codigos_recuperacion c
+          ON c.usuario_id = u.id
+        WHERE u.id = ?
+      `).get(user.id);
+
+      if (
+        !currentState ||
+        currentState.estado !== 'activo' ||
+        currentState.password_hash !== user.password_hash ||
+        currentState.codigo_hash !== recovery.codigo_hash ||
+        currentState.used_at ||
+        currentState.invalidated_at ||
+        !currentState.code_not_expired
+      ) {
+        return {
+          success: false,
+          error: 'No fue posible validar la solicitud. Comprueba los datos e inténtalo nuevamente.'
+        };
+      }
+
+      // La autorización permanece exclusivamente en Main Process.
+      this.recoveryChallenges.set(senderId, {
+        userId: user.id,
+        username: user.username,
+        passwordHash: user.password_hash,
+        recoveryCodeHash: recovery.codigo_hash,
+        expiresAt: Date.now() + RECOVERY_CHALLENGE_DURATION
+      });
+
+      return {
+        success: true
+      };
+
+    } catch (error) {
+      console.error(
+        '[AUTH] Error validando código de recuperación:',
+        error
+      );
+
+      return {
+        success: false,
+        error: 'No fue posible validar la solicitud. Inténtalo nuevamente.'
+      };
+    }
+  }
+
+  // ============================================================
+  // COMPLETAR RECUPERACIÓN DE CONTRASEÑA
+  // ============================================================
+
+  async completePasswordRecovery(
+    { newPassword },
+    senderId
+  ) {
+    try {
+      if (
+        !Number.isSafeInteger(senderId) ||
+        senderId <= 0 ||
+        typeof newPassword !== 'string' ||
+        newPassword.length < 10 ||
+        newPassword.length > 128
+      ) {
+        return {
+          success: false,
+          error: 'La nueva contraseña debe tener entre 10 y 128 caracteres.'
+        };
+      }
+
+      const challenge = this.recoveryChallenges.get(senderId);
+
+      if (!challenge) {
+        return {
+          success: false,
+          error: 'La autorización de recuperación no está disponible. Valida nuevamente tu código.'
+        };
+      }
+
+      // Comprobar vencimiento.
+      if (Date.now() >= challenge.expiresAt) {
+        this.recoveryChallenges.delete(senderId);
+
+        return {
+          success: false,
+          error: 'La autorización de recuperación ha vencido. Valida nuevamente tu código.'
+        };
+      }
+
+      const db = getDB();
+
+      // Evitar que se establezca la misma contraseña anterior.
       const samePassword = await this.verifyPassword(
         newPassword,
-        user.password_hash
+        challenge.passwordHash
       );
 
       if (samePassword) {
@@ -987,60 +1111,50 @@ class AuthManager {
         };
       }
 
+      // Consumir la autorización antes de iniciar el cambio.
+      // Si algo falla, será necesario validar nuevamente el código.
+      this.recoveryChallenges.delete(senderId);
+
       const newPasswordHash = await this.hashPassword(newPassword);
 
       const newRecoveryCode = this.generateRecoveryCode();
-      const newRecoveryCodeHash = await this.hashPassword(newRecoveryCode);
+      const newRecoveryCodeHash = await this.hashPassword(
+        newRecoveryCode
+      );
 
       const completeRecovery = db.transaction(() => {
-        const currentUser = db.prepare(`
-          SELECT id
-          FROM usuarios
-          WHERE id = ?
-            AND estado = 'activo'
-        `).get(user.id);
-
-        const currentPassword = db.prepare(`
-          SELECT password_hash
-          FROM usuarios
-          WHERE id = ?
-        `).get(user.id);
-
-        if (
-          !currentPassword ||
-          currentPassword.password_hash !== user.password_hash
-        ) {
-          throw new Error('PASSWORD_CHANGED_CONCURRENTLY');
-        }
-
-        const currentRecovery = db.prepare(`
-          SELECT codigo_hash, used_at, invalidated_at
-          FROM codigos_recuperacion
-          WHERE usuario_id = ?
-        `).get(user.id);
+        const currentState = db.prepare(`
+          SELECT
+            u.id,
+            u.username,
+            u.password_hash,
+            u.estado,
+            c.codigo_hash,
+            c.used_at,
+            c.invalidated_at,
+            CASE
+              WHEN c.expires_at IS NULL
+                OR c.expires_at > CURRENT_TIMESTAMP
+              THEN 1
+              ELSE 0
+            END AS code_not_expired
+          FROM usuarios u
+          INNER JOIN codigos_recuperacion c
+            ON c.usuario_id = u.id
+          WHERE u.id = ?
+        `).get(challenge.userId);
 
         if (
-          !currentUser ||
-          !currentRecovery ||
-          currentRecovery.codigo_hash !== recovery.codigo_hash ||
-          currentRecovery.used_at ||
-          currentRecovery.invalidated_at
+          !currentState ||
+          currentState.estado !== 'activo' ||
+          currentState.password_hash !== challenge.passwordHash ||
+          currentState.codigo_hash !== challenge.recoveryCodeHash ||
+          currentState.used_at ||
+          currentState.invalidated_at ||
+          Date.now() >= challenge.expiresAt ||
+          !currentState.code_not_expired
         ) {
-          throw new Error('RECOVERY_CODE_ALREADY_USED');
-        }
-
-        const stillAvailable = db.prepare(`
-          SELECT 1 AS valid
-          FROM codigos_recuperacion
-          WHERE usuario_id = ?
-            AND (
-              expires_at IS NULL
-              OR expires_at > CURRENT_TIMESTAMP
-            )
-        `).get(user.id);
-
-        if (!stillAvailable) {
-          throw new Error('RECOVERY_CODE_EXPIRED');
+          throw new Error('RECOVERY_AUTHORIZATION_INVALID');
         }
 
         db.prepare(`
@@ -1051,20 +1165,27 @@ class AuthManager {
             password_changed_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
-        `).run(newPasswordHash, user.id);
+            AND estado = 'activo'
+        `).run(
+          newPasswordHash,
+          challenge.userId
+        );
 
+        // El código anterior queda invalidado y se sustituye
+        // por uno nuevo que se mostrará una sola vez.
         this.saveRecoveryCode(
           db,
-          user.id,
+          challenge.userId,
           newRecoveryCodeHash
         );
 
+        // Limpiar también los intentos fallidos del inicio de sesión.
         db.prepare(`
           DELETE FROM auth_rate_limits
           WHERE username_key = ?
-        `).run(usernameKey);
+        `).run(currentState.username.toLowerCase());
 
-        // La recuperación se registra sin atribuirla a otra cuenta.
+        // No atribuir la recuperación a otra cuenta.
         db.prepare(`
           INSERT INTO historial_auditoria (
             usuario_id,
@@ -1077,9 +1198,9 @@ class AuthManager {
         `).run(
           'RECUPERAR_CUENTA',
           'usuarios',
-          user.id,
+          challenge.userId,
           JSON.stringify({
-            username: user.username,
+            username: currentState.username,
             metodo: 'codigo_recuperacion'
           })
         );
@@ -1093,34 +1214,25 @@ class AuthManager {
       };
 
     } catch (error) {
-      if (
-        error.message === 'RECOVERY_CODE_ALREADY_USED' ||
-        error.message === 'RECOVERY_CODE_EXPIRED'
-      ) {
+      if (error.message === 'RECOVERY_AUTHORIZATION_INVALID') {
         return {
           success: false,
-          error: 'El código ya no es válido. Comprueba que estés utilizando tu código vigente.'
-        };
-      }
-
-      if (error.message === 'PASSWORD_CHANGED_CONCURRENTLY') {
-        return {
-          success: false,
-          error: 'Las credenciales cambiaron durante la operación. Vuelve a intentarlo.'
+          error: 'La autorización de recuperación ya no es válida. Valida nuevamente tu código.'
         };
       }
 
       console.error(
-        '[AUTH] Error recuperando cuenta:',
+        '[AUTH] Error completando recuperación de contraseña:',
         error
       );
 
       return {
         success: false,
-        error: 'No fue posible recuperar la cuenta.'
+        error: 'No fue posible recuperar la cuenta. Inténtalo nuevamente.'
       };
     }
   }
+
   // ============================================================
   // REGENERAR CREDENCIALES DE PRIMER ACCESO
   // ============================================================
@@ -1755,6 +1867,9 @@ class AuthManager {
 
       this.clearFailedAttempts(usernameKey);
 
+      // Una autenticación nueva invalida las recuperaciones pendientes.
+      this.recoveryChallenges.clear();
+
       this.session = {
         userId: user.id,
         createdAt: Date.now()
@@ -1862,6 +1977,7 @@ class AuthManager {
 
   logout() {
     this.session = null;
+    this.recoveryChallenges.clear();
 
     return {
       success: true

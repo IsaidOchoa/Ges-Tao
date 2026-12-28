@@ -1,4 +1,3 @@
-<!-- app.html -->
 <!doctype html>
 <html lang="es">
 
@@ -29,58 +28,234 @@
           <p>Gestión de Constancias MSICU</p>
         </div>
 
+        <!-- =========================================
+             LOGIN
+        ========================================== -->
         <form id="loginForm">
 
-          <div class="input-group">
-            <label for="username">Identificador institucional</label>
-            <input type="text" id="username" placeholder="Matrícula o Numero de personal" autocomplete="username" required />
-          </div>
+          <!-- SELECTOR DEL PERFIL RECORDADO -->
+          <div id="loginProfileSelector" class="login-profile-selector hidden">
 
-          <div class="input-group password-group">
-            <label for="password">Contraseña</label>
+            <button type="button" id="loginSelectedProfile" class="login-profile-card">
+              <span class="login-profile-avatar">
+                <i class="fa-solid fa-user"></i>
+              </span>
 
-            <div class="password-input-wrapper">
-              <input type="password" id="password" placeholder="**********" autocomplete="current-password"
-                required />
+              <span class="login-profile-details">
+                <strong id="loginProfileName">Nombre de la persona</strong>
+                <small id="loginProfileUsername">Identificador institucional</small>
+              </span>
 
-              <button type="button" class="password-toggle login-password-toggle" data-password-target="password"
-                aria-label="Mostrar contraseña" title="Mostrar contraseña">
-                <i class="fa-solid fa-eye"></i>
+              <i class="fa-solid fa-chevron-right login-profile-arrow"></i>
+            </button>
+
+            <div class="login-profile-actions">
+              <span>¿No eres tú?</span>
+              <button type="button" id="loginChangeProfile">
+                Cambiar de perfil
               </button>
             </div>
           </div>
 
-          <!-- ACCIONES SECUNDARIAS -->
-          <div class="login-options">
-            <label class="login-remember">
-              <input type="checkbox" id="rememberProfile" />
-              <span>Recordar perfil en este equipo</span>
-            </label>
+          <!-- LISTA DE PERFILES RECORDADOS -->
+          <div id="loginProfileList" class="login-profile-list hidden">
 
-            <a href="#" id="forgotPasswordLink">
-              ¿Olvidaste tu contraseña?
-            </a>
+            <div class="login-profile-list-heading">
+              <strong>Perfiles recordados</strong>
+              <span>Selecciona una cuenta para continuar.</span>
+            </div>
+
+            <div id="loginProfileItems" class="login-profile-items"></div>
+
+            <button type="button" id="loginUseAnotherAccount" class="login-use-another">
+              <i class="fa-solid fa-plus"></i>
+              Usar otra cuenta
+            </button>
+
           </div>
 
+          <!-- LOGIN: CREDENCIALES -->
+          <div id="loginCredentialsView" class="login-credentials-view">
+
+            <button type="button" id="loginBackToProfiles" class="login-back-profiles hidden"
+              aria-label="Volver a los perfiles recordados" title="Volver a los perfiles">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <div id="loginUsernameGroup" class="input-group">
+              <label for="username">Identificador institucional</label>
+              <input type="text" id="username" placeholder="Ingresa tu identificador" autocomplete="username"
+                required />
+            </div>
+
+            <div id="loginPasswordGroup" class="input-group password-group">
+              <label for="password">Contraseña</label>
+
+              <div class="password-input-wrapper">
+                <input type="password" id="password" placeholder="Ingresa tu contraseña" autocomplete="current-password"
+                  required />
+
+                <button type="button" class="password-toggle login-password-toggle" data-password-target="password"
+                  aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="login-options">
+
+              <label class="login-remember">
+                <input type="checkbox" id="rememberProfile" />
+                <span>Recordar perfil en este equipo</span>
+              </label>
+
+              <a href="#" id="forgotPasswordLink">
+                ¿Olvidaste tu contraseña?
+              </a>
+
+            </div>
+
+          </div>
+
+          <!-- BOTÓN NORMAL DE LOGIN -->
           <button type="submit" id="btnLogin">
             Ingresar
           </button>
 
           <div id="errorMsg" class="error-msg hidden"></div>
 
-          <!-- CAMBIO DE PERFIL: SE MOSTRARÁ CUANDO EXISTA
-             UN PERFIL RECORDADO -->
-          <div id="loginSwitchProfile" class="login-switch-profile hidden">
-            <span>¿No es tu cuenta?</span>
-            <a href="#" id="switchProfileLink">Cambiar de cuenta</a>
+        </form>
+
+        <!-- =========================================
+             RECUPERACIÓN DE CONTRASEÑA
+             FUERA DE loginForm
+        ========================================== -->
+
+        <!-- PASO 1: CÓDIGO PERSONAL -->
+        <div id="recoveryCodeView" class="recovery-view hidden">
+
+          <button type="button" id="recoveryBackToLogin" class="login-back-profiles"
+            aria-label="Volver al inicio de sesión" title="Volver al inicio de sesión">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+
+          <div class="recovery-heading">
+            <h3>Verifica tu identidad</h3>
+            <p>
+              Introduce el código de recuperación de la cuenta
+              <strong class="recovery-account-identifier"></strong>
+              para continuar.
+            </p>
           </div>
 
-        </form>
-      </section>
+          <div class="input-group">
+            <label for="recoveryCode">Código de recuperación</label>
+            <input type="text" id="recoveryCode" placeholder="Clave generada en la creación de la cuenta"
+              autocomplete="off" spellcheck="false" required />
+          </div>
 
+          <button type="button" id="btnVerifyRecoveryCode">
+            Verificar código
+            <i class="fa-solid fa-shield-halved"></i>
+          </button>
+
+        </div>
+
+        <!-- PASO 2: NUEVA CONTRASEÑA -->
+        <div id="recoveryPasswordView" class="recovery-view hidden">
+
+          <button type="button" id="recoveryBackToCode" class="login-back-profiles"
+            aria-label="Volver al código de recuperación" title="Volver">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+
+          <div class="recovery-heading">
+            <h3>Crear nueva contraseña</h3>
+            <p>
+              Estás restableciendo la contraseña de la cuenta
+              <strong class="recovery-account-identifier"></strong>.
+            </p>
+          </div>
+
+          <div class="input-group password-group">
+            <label for="recoveryNewPassword">Nueva contraseña</label>
+
+            <div class="password-input-wrapper">
+              <input type="password" id="recoveryNewPassword" placeholder="Mínimo 10 caracteres" minlength="10"
+                maxlength="128" autocomplete="new-password" required />
+
+              <button type="button" class="password-toggle" data-password-target="recoveryNewPassword"
+                aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="input-group password-group">
+            <label for="recoveryConfirmPassword">Confirmar contraseña</label>
+
+            <div class="password-input-wrapper">
+              <input type="password" id="recoveryConfirmPassword" placeholder="Confirma tu nueva contraseña"
+                minlength="10" maxlength="128" autocomplete="new-password" required />
+
+              <button type="button" class="password-toggle" data-password-target="recoveryConfirmPassword"
+                aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="btnCompleteRecovery">
+            Guardar nueva contraseña
+          </button>
+
+        </div>
+
+        <!-- PASO 3: RECUPERACIÓN COMPLETADA -->
+        <div id="recoverySuccessView" class="recovery-view hidden">
+
+          <div class="recovery-heading">
+            <div class="recovery-heading-title">
+              <h3>Contraseña actualizada</h3>
+              <span class="recovery-success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+            </div>
+
+            <p>
+              Tu contraseña se cambió correctamente. Guarda tu nuevo código de recuperación.
+            </p>
+          </div>
+
+          <div class="recovery-code-result">
+            <label for="newRecoveryCode">Nuevo código de recuperación</label>
+
+            <div class="recovery-code-display">
+              <code id="newRecoveryCode"></code>
+
+              <button type="button" id="btnCopyRecoveryCode" class="recovery-copy-button" aria-label="Copiar código"
+                title="Copiar código">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+
+            <small>
+              Este código de recuperación es personal y se mostrará una sola vez.
+              Consérvalo en un lugar seguro; lo necesitarás si olvidas tu contraseña.
+            </small>
+          </div>
+
+          <button type="button" id="btnRecoveryFinish">
+            Volver al inicio de sesión
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+        </div>
+        <div id="recoveryErrorMsg" class="error-msg hidden"></div>
+
+      </section>
     </div>
   </div>
-
 
   <!-- VISTA 1.5: CONFIGURACIÓN INICIAL -->
   <div id="view-setup" class="app-view hidden">
@@ -117,7 +292,6 @@
           </div>
         </section>
 
-
         <!-- PANEL DERECHO: FORMULARIO -->
         <section class="setup-form-panel">
 
@@ -125,8 +299,11 @@
             <h2>Crea tu perfil</h2>
             <p>Completa los datos para registrar tu primer cuenta de acceso.</p>
           </div>
+
           <form id="setupForm">
+
             <div class="setup-fields-grid">
+
               <div class="input-group">
                 <label for="setupNombre">Nombre completo</label>
                 <input type="text" id="setupNombre" placeholder="Nombre y apellidos" maxlength="120" autocomplete="name"
@@ -137,6 +314,7 @@
                 <label for="setupUsername">Identificador Institucional</label>
                 <input type="text" id="setupUsername" placeholder="Ej. S1234567890" minlength="3" maxlength="30"
                   pattern="[a-zA-Z0-9._-]{3,30}" autocomplete="username" required />
+
                 <small class="setup-field-help">
                   Identificador que usarás para iniciar sesión.
                 </small>
@@ -145,18 +323,20 @@
               <div class="input-group setup-field-full">
                 <label for="setupRol">Cargo o función institucional</label>
                 <input type="text" id="setupRol" placeholder="Ej. Coordinador" maxlength="80" required />
+
                 <small class="setup-field-help">
                   La función aparecerá asociada a tu perfil.
                 </small>
               </div>
 
-
               <!-- CONTRASEÑA -->
               <div class="input-group password-group">
                 <label for="setupPassword">Contraseña</label>
+
                 <div class="password-input-wrapper">
                   <input type="password" id="setupPassword" placeholder="**********" minlength="10" maxlength="128"
                     autocomplete="new-password" required />
+
                   <button type="button" class="password-toggle" data-password-target="setupPassword"
                     aria-label="Mostrar contraseña" title="Mostrar contraseña">
                     <i class="fa-solid fa-eye"></i>
@@ -171,13 +351,14 @@
                 </div>
               </div>
 
-
               <!-- CONFIRMACIÓN -->
               <div class="input-group password-group">
                 <label for="setupConfirmPassword">Confirmar contraseña</label>
+
                 <div class="password-input-wrapper">
                   <input type="password" id="setupConfirmPassword" placeholder="**********" minlength="10"
                     maxlength="128" autocomplete="new-password" required />
+
                   <button type="button" class="password-toggle" data-password-target="setupConfirmPassword"
                     aria-label="Mostrar contraseña" title="Mostrar contraseña">
                     <i class="fa-solid fa-eye"></i>
@@ -189,31 +370,36 @@
                     <i class="fa-regular fa-circle"></i>
                     <span>Al menos 10 caracteres</span>
                   </div>
+
                   <div class="password-rule" data-rule="password-match">
                     <i class="fa-regular fa-circle"></i>
                     <span>Las contraseñas coinciden</span>
                   </div>
                 </div>
               </div>
+
             </div>
 
             <button type="submit" id="btnSetup" class="setup-submit">
               Crear cuenta e ingresar
               <i class="fa-solid fa-arrow-right"></i>
             </button>
+
             <div id="setupErrorMsg" class="error-msg hidden"></div>
+
           </form>
         </section>
       </div>
     </div>
   </div>
 
-
   <!-- VISTA 2: DASHBOARD -->
   <div id="view-dashboard" class="app-view hidden">
     <div class="app-container">
+
       <!-- SIDEBAR -->
       <aside class="sidebar collapsed" id="main-sidebar">
+
         <div class="sidebar-header">
           <div class="sidebar-brand">
             <img alt="Ges-TAO" class="sidebar-logo" />
@@ -232,20 +418,24 @@
         </div>
 
         <nav class="sidebar-nav">
+
           <a href="#" class="nav-item active" onclick="navigate('home')" title="Inicio">
             <span class="icon"><i class="fa-regular fa-house"></i></span>
             <span class="text">Inicio</span>
           </a>
+
           <div class="nav-item" id="gestion-datos-trigger" onclick="navigate('catalogos')" title="Gestión de Datos">
             <span class="icon">
               <i class="fa-solid fa-database"></i>
             </span>
             <span class="text">Gestión de Datos</span>
           </div>
+
           <a href="#" class="nav-item" onclick="navigate('emision')" title="Emitir Constancia">
             <span class="icon"><i class="fa-regular fa-file-lines"></i></span>
             <span class="text">Emitir Constancia</span>
           </a>
+
           <a class="nav-item" onclick="navigate('biblioteca')" title="Biblioteca">
             <span class="icon"><i class="fa-solid fa-folder-open"></i></span>
             <span class="text">Biblioteca</span>
@@ -257,33 +447,41 @@
             <span class="icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
             <span class="text">Historial</span>
           </a>
+
           <a href="#" class="nav-item settings-link" onclick="navigate('configuracion')" title="Configuración">
             <span class="icon"><i class="fa-solid fa-gear"></i></span>
             <span class="text">Configuración</span>
           </a>
+
         </nav>
       </aside>
 
       <!-- MAIN CONTENT -->
       <main class="main-content">
+
         <header class="top-bar">
+
           <div class="header-left">
             <h2 id="pageTitle">Panel Principal</h2>
           </div>
 
           <div class="header-right">
-            <!-- Perfil -->
+
+            <!-- PERFIL -->
             <div class="user-profile-wrapper" style="position: relative">
+
               <div class="user-profile-trigger" id="user-avatar-btn">
                 <div class="user-details">
                   <span id="userNameDisplay">Usuario</span>
                   <small id="userRoleDisplay">Rol</small>
                 </div>
+
                 <i class="fa-solid fa-circle-user user-avatar-icon"></i>
               </div>
 
-              <!-- Dropdown -->
+              <!-- DROPDOWN -->
               <div id="profile-dropdown" class="dropdown-menu hidden">
+
                 <a href="#" class="dropdown-item" onclick="navigate('perfil'); toggleProfileMenu();">
                   <i class="fa-regular fa-id-card"></i>
                   Mi Cuenta
@@ -293,20 +491,24 @@
                   <i class="fa-solid fa-right-from-bracket"></i>
                   Cerrar Sesión
                 </a>
+
               </div>
             </div>
 
-            <!-- Separador -->
+            <!-- SEPARADOR -->
             <div style="width: 1px; height: 24px; background: var(--border-color); margin: 0 10px;"></div>
 
-            <!-- Indicador de Conexión -->
+            <!-- INDICADOR DE CONEXIÓN -->
             <div class="connection-indicator" id="connection-status" title="Estado de la conexión">
+
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
               </svg>
+
               <span class="status-dot"></span>
             </div>
+
           </div>
         </header>
 
@@ -315,9 +517,11 @@
             Cargando módulo...
           </p>
         </div>
+
       </main>
     </div>
   </div>
+
 </body>
 
 </html>

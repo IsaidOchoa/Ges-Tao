@@ -111,21 +111,47 @@ module.exports = (auditManager) => {
   });
 
   // =========================================
-  // RECUPERAR CONTRASEÑA
+  // VALIDAR CÓDIGO DE RECUPERACIÓN
   // =========================================
 
-  ipcMain.handle('recover-own-password', async (event, data) => {
+  ipcMain.handle('verify-recovery-code', async (event, data) => {
     try {
-      console.log('[IPC] Solicitud de recuperación de cuenta.');
+      console.log('[IPC] Solicitud de validación de código de recuperación.');
 
-      return await AuthManager.recoverOwnPassword(data || {});
+      return await AuthManager.verifyRecoveryCode(
+        data || {},
+        event.sender.id
+      );
 
     } catch (error) {
-      console.error('[IPC] Error en recover-own-password:', error);
+      console.error('[IPC] Error en verify-recovery-code:', error);
 
       return {
         success: false,
-        error: 'No fue posible recuperar la cuenta.'
+        error: 'No fue posible validar el código de recuperación.'
+      };
+    }
+  });
+
+  // =========================================
+  // COMPLETAR RECUPERACIÓN DE CONTRASEÑA
+  // =========================================
+
+  ipcMain.handle('complete-password-recovery', async (event, data) => {
+    try {
+      console.log('[IPC] Solicitud para completar la recuperación de contraseña.');
+
+      return await AuthManager.completePasswordRecovery(
+        data || {},
+        event.sender.id
+      );
+
+    } catch (error) {
+      console.error('[IPC] Error en complete-password-recovery:', error);
+
+      return {
+        success: false,
+        error: 'No fue posible completar la recuperación de la cuenta.'
       };
     }
   });

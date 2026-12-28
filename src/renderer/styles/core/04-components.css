@@ -1360,21 +1360,20 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
 ============================================================ */
 
 .login-brand {
-  width: 100%;
+  min-height: 105px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .login-brand-title {
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
 }
 
 .login-logo {
@@ -1390,9 +1389,8 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
 }
 
 .login-brand p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  min-height: 20px;
+  margin: 5px 0 0;
 }
 
 .login-options {
@@ -1446,6 +1444,7 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.4px;
 }
+
 /* ============================================================
    LOGIN — CAMPO DE CONTRASEÑA
 ============================================================ */
@@ -1499,8 +1498,454 @@ label:has(input[type="checkbox"]):not(.radio-option-compact) {
 .login-password-toggle i {
   pointer-events: none;
 }
+
 .login-password-toggle:active {
   transform: translateY(-50%);
+}
+
+/* ============================================================
+   LOGIN — SELECTOR DE PERFILES
+============================================================ */
+
+.login-profile-selector,
+.login-profile-list,
+.login-credentials-view {
+  width: 100%;
+}
+
+.login-profile-card,
+.login-profile-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  background: var(--input-bg, var(--card-bg));
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-color);
+  text-align: left;
+  cursor: pointer;
+}
+
+.login-profile-card:hover,
+.login-profile-option:hover {
+  border-color: var(--accent-color);
+  background: var(--hover-bg, var(--input-bg));
+}
+
+.login-profile-avatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: white;
+  font-size: 1.2rem;
+}
+
+.login-profile-details {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.login-profile-details strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.login-profile-details small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.login-profile-arrow {
+  color: var(--text-muted);
+}
+
+.login-profile-actions {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.login-profile-actions button,
+.login-use-another {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-profile-list-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.login-profile-list-heading span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.login-profile-items {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.login-use-another {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* ============================================================
+   TRANSICIONES
+============================================================ */
+
+.login-profile-selector,
+.login-profile-list,
+.login-credentials-view {
+  animation-duration: 0.35s;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+.login-sweep-out {
+  animation: loginSweepOut 0.35s ease forwards;
+}
+
+.login-sweep-in {
+  animation: loginSweepIn 0.35s ease forwards;
+}
+
+.login-back-profiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.login-back-profiles:hover {
+  background: var(--hover-bg);
+  color: var(--accent-color);
+}
+
+.login-back-profiles i {
+  font-size: 1rem;
+}
+
+
+/* ============================================================
+   RECUPERACIÓN DE CONTRASEÑA
+============================================================ */
+
+.recovery-view {
+  width: 100%;
+  animation: loginSweepIn 0.3s ease both;
+}
+
+.recovery-heading {
+  margin: 24px 0 18px;
+}
+
+.recovery-heading h3 {
+  margin: 0 0 5px;
+  color: var(--text-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.recovery-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.recovery-account-identifier {
+  display: inline;
+  color: var(--accent-color);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Botones de regreso */
+
+.recovery-view .login-back-profiles {
+  margin: 0 0 12px;
+  width: 36px;
+  height: 36px;
+  font-size: 1.1rem;
+}
+
+/* Campos */
+
+.recovery-view .input-group {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.recovery-view .input-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.recovery-view .input-group input {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+/* Botones principales de recuperación */
+
+#btnVerifyRecoveryCode,
+#btnCompleteRecovery,
+#btnRecoveryFinish {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: var(--accent-color);
+  color: #fff;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#btnVerifyRecoveryCode:hover,
+#btnCompleteRecovery:hover,
+#btnRecoveryFinish:hover {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+}
+
+#btnVerifyRecoveryCode:disabled,
+#btnCompleteRecovery:disabled,
+#btnRecoveryFinish:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#btnVerifyRecoveryCode i,
+#btnCompleteRecovery i,
+#btnRecoveryFinish i {
+  font-size: 0.95rem;
+}
+
+/* Iconos de contraseña */
+
+.recovery-view .password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.recovery-view .password-input-wrapper input {
+  padding-right: 46px;
+}
+
+.recovery-view .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.recovery-view .password-toggle:hover {
+  background: transparent;
+  color: var(--accent-color);
+}
+
+/* Resultado de recuperación */
+
+.recovery-success-icon {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 18px;
+  color: var(--accent-color);
+  font-size: 3rem;
+}
+
+.recovery-code-result {
+  margin: 22px 0;
+}
+
+.recovery-code-result>label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.recovery-code-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg, var(--card-bg));
+}
+
+.recovery-code-display code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.recovery-copy-button {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--text-muted);
+
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.recovery-copy-button:hover {
+  border: none;
+  background: var(--hover-bg);
+  color: var(--accent-color);
+}
+
+.recovery-copy-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.recovery-copy-button i {
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+
+.recovery-code-result small {
+  display: block;
+  margin-top: 9px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* Error de recuperación */
+
+#recoveryErrorMsg {
+  margin-top: 14px;
+}
+
+.recovery-success-heading {
+  margin-bottom: 28px;
+}
+
+.recovery-heading-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.recovery-heading-title h3 {
+  margin: 0;
+}
+
+.recovery-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 2.6rem;
+  color: var(--accent-color);
+}
+
+.recovery-success-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+#recoveryErrorMsg {
+  display: block;
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e05252;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+#recoveryErrorMsg.hidden {
+  display: none;
 }
 
 /* Mensajes de autenticación sin contenedor */
